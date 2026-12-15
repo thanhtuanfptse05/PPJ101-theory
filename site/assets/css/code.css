@@ -1,0 +1,82 @@
+/* Tô màu sẵn lúc build: không tải CDN, không cần JavaScript để xem code. */
+:root {
+  --code-bg: #f8fafc;
+  --code-ink: #243247;
+  --code-bar: #edf2f7;
+  --code-line: #d8e1ec;
+  --code-keyword: #7c3aed;
+  --code-string: #126c38;
+  --code-number: #b45309;
+  --code-comment: #64748b;
+  --code-title: #1457b8;
+  --code-type: #0e7490;
+}
+[data-theme='dark'] {
+  --code-bg: #0f172a;
+  --code-ink: #e2e8f0;
+  --code-bar: #182438;
+  --code-line: #334155;
+  --code-keyword: #c4b5fd;
+  --code-string: #86efac;
+  --code-number: #fdba74;
+  --code-comment: #94a3b8;
+  --code-title: #93c5fd;
+  --code-type: #67e8f9;
+}
+.code-block {
+  max-width: 100%;
+  min-width: 0;
+  margin: 16px 0;
+  border: 1px solid var(--code-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-language {
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--code-line);
+  background: var(--code-bar);
+  color: var(--code-comment);
+  font: 600 12px/1.5 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: .025em;
+}
+.code-block pre {
+  margin: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+  overflow-x: auto;
+  max-width: 100%;
+  tab-size: 4;
+}
+.code-block pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--code-ink);
+  font: 15px/1.8 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+  white-space: pre;
+  overflow-wrap: normal;
+  font-variant-ligatures: none;
+}
+.hljs-keyword, .hljs-selector-tag, .hljs-meta .hljs-keyword {
+  color: var(--code-keyword);
+  font-weight: 600;
+}
+.hljs-string, .hljs-regexp, .hljs-template-tag { color: var(--code-string); }
+.hljs-number, .hljs-literal, .hljs-symbol { color: var(--code-number); }
+.hljs-comment, .hljs-quote { color: var(--code-comment); font-style: italic; }
+.hljs-title, .hljs-title.function_, .hljs-title.class_ { color: var(--code-title); }
+.hljs-type, .hljs-built_in, .hljs-attr, .hljs-attribute { color: var(--code-type); }
+.hljs-meta, .hljs-doctag { color: var(--code-keyword); }
+.hljs-variable, .hljs-params, .hljs-subst { color: var(--code-ink); }
+.inline-code { font-family: 'Cascadia Code', Consolas, 'Liberation Mono', monospace; }
+@media (max-width: 520px) {
+  .code-block pre code { font-size: 14px; }
+}
+@media print {
+  .code-block { overflow: visible; break-inside: avoid; }
+  .code-block pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9pt; }
+}

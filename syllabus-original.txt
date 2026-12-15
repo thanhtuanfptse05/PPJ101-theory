@@ -1,0 +1,364 @@
+FPT University Learning Materials
+
+English
+Syllabus Details
+Syllabus ID:	14752
+Syllabus Name:	Nguyên lý lập trình với Java_Programming Principles with Java
+Course Name English:	Programming Principles with Java
+Subject Code:	PPJ101
+Learning-Teaching Method:	Problem-based active learning: worked examples and live coding; deliberate practice; Constructive Participation; team-based Language Exploration Workshop.
+NoCredit:	3
+Degree Level:	Bachelor
+Time Allocation:	Study hour (150h) = 45h contact hours + 2h final exam + 103h self-study .
+Pre-Requisite:	None
+Description:	This course introduces the fundamental principles of programming. Students learn how a programming language is specified and how programs are translated and executed, how to analyze a problem, identify inputs and outputs, decompose a solution into manageable steps, express an algorithm using pseudocode (or a flowchart) and trace tables, and implement, test and debug the solution as a working program. Java is used as the illustrating language; concepts are presented so that they transfer to other imperative languages, and students explore one other language in a team workshop.
+The course covers:
+1. Knowledge
+- Distinguish the lexical, syntactic and semantic levels of a programming language.
+- Explain how programs are translated and executed: compilation, interpretation, bytecode and virtual machine, JIT compilation; distinguish static and dynamic typing.
+- Explain program state with a conceptual machine model: variables, call stack and stack frames, heap, references and garbage collection.
+- Understand primitive data types, expressions and basic input and output.
+- Understand selection, iteration, strings, arrays and methods; explain how recursive calls are executed.
+- Explain the basic concepts of classes, objects, constructors and encapsulation.
+- Understand common compile-time, runtime and logic errors and the fundamental principles of testing and debugging.
+2. Programming skills
+- Analyze and decompose small programming problems.
+- Design algorithms using pseudocode (or flowcharts) and check them with trace tables.
+- Develop Java console programs using variables, selection, loops, methods, strings and arrays.
+- Design simple classes and objects for a small problem domain.
+- Organize code using meaningful names, methods, packages and clear responsibilities.
+- Design and run test cases for normal, invalid and boundary inputs.
+- Debug programs by reading error messages and stack traces, tracing program state and testing hypotheses.
+- Use an IDE, the Java API documentation and a code visualizer.
+- Present and explain their own source code and design decisions.
+3. Learning and professional skills
+- Apply systematic learning strategies when facing unfamiliar programming problems.
+- Read technical documentation and independently locate relevant information.
+- Research an unfamiliar programming language in a team and map the constructs learned in this course onto it (Language Exploration Workshop).
+- Work in pairs and small teams (Constructive Participation, Workshop, Group Project); present, explain and defend one's own code.
+- Use AI responsibly: attempt first, verify, and declare AI use where it is allowed.
+StudentTasks:	- Students must attend at least 80% of contact sessions in order to be accepted to the final examination.
+- Student is responsible to do all assigned exercises given by instructor in class or at home and submit on time.
+- Use laptop in class only for learning purpose.
+- Promptly access to the https://flm.fpt.edu.vn/ for up-to-date course information.
+Tools:	Development Kit: JDK 21
+IDE (choose one):
++ IntelliJ IDEA Community Edition 2025.3; or
++ Visual Studio Code with Java extensions; or
++ Eclipse IDE.
+Scoring Scale:	10
+DecisionNo MM/dd/yyyy:	1554/QĐ-ĐHFPT dated 11/27/2026
+IsApproved:	True
+Note:	AI policy – Not allowed: Progress Tests, Lab 1, Lab 2, Practical Exam and individual viva. Allowed with declaration: CP3 (CQ3.4), CP5, the Language Exploration Workshop and the Group Project. Always allowed: course materials, Java documentation, compiler and IDE messages, code visualizers. Students must be able to trace, test and explain any AI-assisted work.
+Is Scored:	True
+MinAvgMarkToPass:	5
+IsActive:	True
+ApprovedDate:	11/27/2026
+
+8 material(s)
+No.	Material Description	Author	Publisher	Published Date	Edition	ISBN	Is Main Material	Is Hard Copy	Is Online	Note
+1	Java SE Documentation (Oracle): The Java Tutorials (Getting Started; Learning the Java Language; Essential Java Classes; Collections), JDK 21 Installation Guide, Java SE 21 API Specification, Java Language Specification (JLS) and JVM Specification SE 21, JDK 21 Tool Specifications (javac, java, javadoc, javap), How to Write Doc Comments for the Javadoc Tool, Code Conventions for the Java Programming Language	Oracle	Oracle	Continuously updated	Java Documentation - Get Started		False	False	False	The Java Tutorials were written for JDK 8 – use together with the Java SE 21 API. JLS/JVMS are for lecturers (JLS Ch.2–5 for language specification levels and typing; JVMS §2.5–2.6 for run-time data areas and frames).
+2	Principled Programming: Introduction to Coding in Any Imperative Language	Tim Teitelbaum	Cornell University	Online edition (updated)	https://www.cs.cornell.edu/info/people/tt/Principled_Programming.html		False	False	False	Selected: Preface, Ch.1, 3–7, 18, 19 and Appendices I–II. Strongly aligned with the course philosophy – principles first, Java as the illustrating language.
+3	Java Programming I (MOOC.fi)	Agile Education Research group, University of Helsinki	University of Helsinki / MOOC.fi		https://java-programming.mooc.fi/		False	False	False	Parts 1–4 are core. Selected sections of Part 5 (5.2–5.4) and Part 6 (6.1–6.4) support Chapters 8–11; these Parts belong to POP201 in Phụ lục 2 – coordinate with POP201.
+4	Think Java: How to Think Like a Computer Scientist, 2nd ed.	Allen B. Downey; Chris Mayfield	O'Reilly / Green Tea Press	2020	2nd ed.; https://greenteapress.com/wp/think-java-2e/	9781492072508	False	False	False	Selected: Ch.1–8, 10–12 and Appendices A (Tools), B (Javadoc), D (Debugging). Ch.8 Recursive Methods added in v2.0.
+5	Introduction to Programming Using Java (Javanotes), Version 9	David J. Eck	Hobart and William Smith Colleges	2022	Version 9.0; https://math.hws.edu/javanotes/		False	False	False	Selected: Ch.1–5, Ch.8 and §9.1 Recursion. Version 9 (2022, Java 17).
+6	Java: An Introduction to Problem Solving and Programming, 8th ed.	Walter Savitch; Kenrick Mock	Pearson	2018	8th ed.	9780134462035	False	False	False	Supplementary use; full coverage not required.
+7	Learn to Teach Java Specialization	Beth Simon / UC San Diego	Coursera		https://www.coursera.org/specializations/teach-java		False	False	False	For lecturers only; not required student material.
+8	Online Python Tutor – program visualization tool (Java, Python, C, C++, JavaScript)	Philip J. Guo	pythontutor.com	Continuously updated	https://pythontutor.com/		False	False	False	Used in S16, S28, S30–S31, S36 and the Workshop (S52–S53). Free and browser-based; no installation.
+
+10 LO(s)
+No.	CLO Name	CLO Details
+1	CLO1	Distinguish the lexical, syntactic and semantic levels of a programming language, and recognise the basic lexical elements and syntactic structures of a program and violations of code conventions when reading code.
+2	CLO2	Explain how programs are translated and executed (compilation, interpretation, bytecode and virtual machine, JIT compilation) and the roles of the development tools (compiler, runtime environment, IDE); classify programming languages by translation model and by typing discipline (static or dynamic).
+3	CLO3	Explain how program state changes during execution using a conceptual machine model (call stack, stack frames, heap, garbage collection), including variables, scope, pass-by-value parameters, primitive values versus references, and the execution of recursive calls.
+4	CLO4	Distinguish compile-time errors (lexical, syntactic, semantic), runtime errors and logic errors, and explain the principles for selecting test cases (valid, invalid and boundary).
+5	CLO5	Analyze a small problem into inputs, outputs, constraints and processing steps; represent the solution in pseudocode or a flowchart and check it with a trace table.
+6	CLO6	Implement Java console programs that use variables, expressions, input/output, selection and repetition for an analyzed problem, passing a given set of test cases.
+7	CLO7	Use methods and one-dimensional arrays to organize programs and process collections of data (traversal, aggregation, search).
+8	CLO8	Implement simple encapsulated classes from a given specification and use collections of objects (ArrayList) in a multi-class console application.
+9	CLO9	Explain the capabilities and limitations of generative AI tools in programming (code generation, error explanation, fix suggestions; logic errors, hallucination, bias, over-reliance) and the boundary between using AI as a learning aid and violating academic integrity.
+10	CLO10	Evaluate the correctness of a program – written by oneself or generated by an AI tool from a prompt built on an IPO specification and test cases – based on test results and debugging evidence; justify the proposed changes and transparently record AI use.
+View mapping of CLOs to PLOs
+
+ 
+Session	Topic	Learning-Teaching Type	LO	ITU	Student Materials	S-Download	Student's Tasks	URLs
+1	Chapter 1: How Programs Run: from Source Code to Execution | Course orientation	Offline	CLO2, CLO9	I	1. Java SE Docs – Java Tutorials: Getting Started › The Java Technology Phenomenon
+3. MOOC.fi Java Programming I – Part 1.1 Getting started with programming
+4. Think Java 2e – Ch.1 Computer Programming
+Lecturer-provided: syllabus, course AI-use & academic-integrity policy, entry survey		In class: Read the syllabus, identify the course workflow and integrity rules, and complete the entry survey.
+At home (self-study ≈ 1.5 h): Read the syllabus and the AI-use policy; install the JDK and an IDE on your own laptop; read 3. MOOC.fi Part 1.1.	
+2	Chapter 1: How Programs Run: from Source Code to Execution | JDK and IDE setup (Q&A clinic; installation done at home)	Offline	CLO2	I	1. Java SE Docs – JDK 21 Installation Guide; Java Tutorials: Getting Started › The "Hello World!" Application
+3. MOOC.fi Java Programming I – Part 1.1 Getting started with programming
+4. Think Java 2e – Appendix A Tools
+Lecturer-provided: setup guide		In class: Bring a laptop with the JDK and IDE already installed at home; verify the installation, create a Java project and resolve remaining environment problems with the lecturer; submit setup evidence.
+At home (self-study ≈ 1.5 h): Install the JDK and an IDE following the setup guide before class; read 1. Java Tutorials: The "Hello World!" Application and 4. Think Java Ch.1.	
+3	Chapter 1: How Programs Run: from Source Code to Execution | First Java program & execution model	Offline	CLO1, CLO2	I	1. Java SE Docs – Java Tutorials: Getting Started › A Closer Look at the "Hello World!" Application; Common Problems (and Their Solutions)
+3. MOOC.fi Java Programming I – Part 1.2 Printing
+4. Think Java 2e – Ch.1 Computer Programming
+Lecturer-provided: HelloWorld example		In class: Write, compile and run a first console program; explain the source file, the class file (bytecode) and the output; and draw the execution path through the JVM.
+At home (self-study ≈ 1.5 h): Write and run three small printing programs; complete the exercises of 3. MOOC.fi Part 1.2.	
+4	Chapter 1: How Programs Run: from Source Code to Execution | Levels of language specification (lexical, syntactic, semantic) and program translation: compilation, interpretation, bytecode and JIT	Offline	CLO1, CLO2, CLO4	I	4. Think Java 2e – Ch.1 Computer Programming (programming languages; compiling and interpreting)
+5. Eck, Javanotes 9 – §1.1 Machine Language; §1.3 The Java Virtual Machine; §2.1 The Basic Java Application (syntax and semantics)
+Lecturer-provided: slides 'From source code to execution'; Java vs C vs Python translation-model sheet; error-level worksheet		In class: Classify fragments of a program as lexical elements (keywords, identifiers, literals, operators, separators), syntactic structures or semantic rules; read two simple grammar rules (identifier, simple expression) at concept level; follow one statement through the translation steps (tokens → syntax tree → bytecode) and compare how Java (compiled to bytecode, then interpreted/JIT-compiled by the JVM), C (compiled to machine code) and Python (interpreted) run the same program; classify sample error messages by the level at which they are detected.
+At home (self-study ≈ 1.5 h): Complete the error-level worksheet; read 4. Think Java Ch.1 and 5. Javanotes §1.3; run javap -c on your HelloWorld class and annotate what you see.	
+5	Chapter 2: Computational Problem Solving and Algorithm Design | Problem framing	Offline	CLO5	I	2. Principled Programming – Ch.1 Introduction; Ch.3 Specifications and Implementations
+4. Think Java 2e – Ch.1 Computer Programming
+Lecturer-provided: problem-framing (IPO) worksheet		In class: Define a problem context, identify inputs, outputs and constraints, and complete an IPO worksheet.
+At home (self-study ≈ 1.5 h): Complete the IPO worksheet for two new everyday problems; read 2. Principled Programming Ch.3.	
+6	Chapter 2: Computational Problem Solving and Algorithm Design | Decomposition and abstraction	Offline	CLO5	T	2. Principled Programming – Ch.4 Stepwise Refinement
+Lecturer-provided: decomposition guide		In class: Decompose a real-world task into smaller computational steps and explain the chosen abstraction.
+At home (self-study ≈ 1.5 h): Decompose one more real-world task at two levels; read 2. Principled Programming Ch.4.	
+7	Chapter 2: Computational Problem Solving and Algorithm Design | Pseudocode and flowcharts	Offline	CLO5	T	2. Principled Programming – Ch.4 Stepwise Refinement
+5. Eck, Javanotes 9 – Ch.3 Programming in the Small II: Control (algorithm development, pseudocode)
+Lecturer-provided: pseudocode guide; flowchart symbols		In class: Write pseudocode and draw a flowchart for the same problem; compare the two representations.
+At home (self-study ≈ 1.5 h): Write pseudocode and draw a flowchart for two practice problems.	
+8	Chapter 2: Computational Problem Solving and Algorithm Design | Trace tables	Offline	CLO5	T	2. Principled Programming – Ch.4 Stepwise Refinement
+Lecturer-provided: trace-table examples; sample data		In class: Complete trace tables for sample inputs and explain each variable state and predicted output.
+At home (self-study ≈ 2 h): Complete the trace tables of the practice set; revise your Chapter 2 algorithms (IPO, decomposition, pseudocode) to prepare for CP1.	
+9	Chapter 2: Computational Problem Solving and Algorithm Design | Constructive Participation 1	Offline	CLO5	U	2. Principled Programming – Ch.3 Specifications and Implementations; Ch.4 Stepwise Refinement; Appendix I Precepts
+Lecturer-provided: CP1 constructive guide (questions CQ1.1–CQ1.5, pair allocation, peer-review protocol and checklist)		In class: Work in pairs on the CP1 constructive questions (CQ1.1–CQ1.5) following the lecturer's constructive guide: IPO, decomposition, pseudocode/flowchart, trace tables and test cases; peer-review another pair's output with the checklist.
+At home (self-study ≈ 1.5 h): Revise CP1 outputs using peer-review feedback; read 3. MOOC.fi Part 1.4 and 4. Think Java Ch.2.	
+10	Chapter 3: Values, variables and input/output | Primitive types and variables	Offline	CLO1, CLO3, CLO6	I	1. Java SE Docs – Java Tutorials: Language Basics › Variables › Primitive Data Types; Operators › Assignment, Arithmetic, and Unary Operators
+3. MOOC.fi Java Programming I – Part 1.4 Variables
+4. Think Java 2e – Ch.2 Variables and Operators
+Lecturer-provided: variable exercises; naming guide		In class: Select suitable primitive types for given values; declare, initialize and update variables with meaningful names; predict and record the resulting state changes.
+At home (self-study ≈ 1.5 h): Complete the exercises of 3. MOOC.fi Part 1.4; predict-and-check ten short statements about types and state.	
+11	Chapter 3: Values, variables and input/output | Operators, console input and formatted output	Offline	CLO1, CLO6	T	1. Java SE Docs – Java Tutorials: Language Basics › Operators; Expressions, Statements, and Blocks; Basic I/O › Scanning and Formatting; Java SE 21 API – java.util.Scanner
+3. MOOC.fi Java Programming I – Part 1.3 Reading input; Part 1.5 Calculating with numbers
+4. Think Java 2e – Ch.2 Variables and Operators; Ch.3 Input and Output
+Lecturer-provided: Scanner examples		In class: Build a calculation program that reads numeric and text input with Scanner, evaluates expressions and prints formatted output; record normal and boundary test results.
+At home (self-study ≈ 2 h): Complete the exercises of 3. MOOC.fi Parts 1.3 and 1.5; prepare Java versions of your Chapter 2 algorithms for Lab 1.	
+12	Chapter 3: Values, variables and input/output | Strings and characters	Offline	CLO1, CLO3, CLO6	T	1. Java SE Docs – Java Tutorials: Numbers and Strings › Characters; Strings; Manipulating Characters in a String
+3. MOOC.fi Java Programming I – Part 3.4 Using strings
+4. Think Java 2e – Ch.6 Loops and Strings		In class: Use String and char operations (length, charAt, substring, indexOf, concatenation) and explain the output of edge cases (empty string, out-of-range index).
+At home (self-study ≈ 1.5 h): Complete string-manipulation exercises from 3. MOOC.fi Part 3.4.	
+13	Lab 1 – From problem to algorithm and executable program	Offline	CLO5, CLO6	U	2. Principled Programming – Ch.3 Specifications and Implementations
+3. MOOC.fi Java Programming I – Part 1.2 Printing; Part 1.3 Reading input; Part 1.5 Calculating with numbers
+Lecturer-provided: Lab 1 task sheet; test cases		In class: Lab 1 (individual, no AI, 1 session): implement in Java two algorithms analysed in Chapter 2 (sequential problems with input, calculation and formatted output); run the given test cases and submit source code with test evidence.
+At home (self-study ≈ 1.5 h): Prepare questions about your Lab 1 test results for the review session.	
+14	Lab 1 review and repair	Offline	CLO5, CLO6	U	3. MOOC.fi Java Programming I – Part 1.3 Reading input; Part 1.5 Calculating with numbers
+Lecturer-provided: graded Lab 1 feedback; model solution		In class: Review the graded Lab 1 results and the most common defects with the lecturer; repair your own solution using the failed test cases and record the fix (formative, not re-graded).
+At home (self-study ≈ 1.5 h): Complete the Lab 1 repair if not finished; read 3. MOOC.fi Part 3.4 Using strings.	
+15	Chapter 3: Values, variables and input/output | Type conversion and casting; static versus dynamic typing	Offline	CLO2, CLO3, CLO6	T	1. Java SE Docs – Java Tutorials: Numbers and Strings › Converting Between Numbers and Strings; Language Basics › Operators
+3. MOOC.fi Java Programming I – Part 1.5 Calculating with numbers
+4. Think Java 2e – Ch.3 Input and Output
+Lecturer-provided: casting examples; Java vs Python typing comparison sheet		In class: Apply implicit and explicit conversions (int/double, char/int, String ↔ number) and predict the result of mixed-type expressions; explain edge cases (integer division, overflow, loss of precision). Compare static type checking in Java (a type mismatch is rejected by the compiler) with dynamic type checking in Python (the same error appears only at run time) and explain the trade-offs.
+At home (self-study ≈ 1.5 h): Redo the prediction exercises; complete the static-vs-dynamic typing comparison sheet.	
+16	Chapter 3: Values, variables and input/output | Conceptual machine model: call stack, stack frames, heap and garbage collection	Offline	CLO2, CLO3	I	3. MOOC.fi Java Programming I – Part 5.3 Primitive and reference variables
+4. Think Java 2e – Ch.4 Methods and Testing (stack diagrams)
+5. Eck, Javanotes 9 – §5.1 Objects, Instance Methods, and Instance Variables; §5.2 Constructors and Object Initialization (garbage collection)
+8. Online Python Tutor – code visualizer (Java mode)
+Lecturer-provided: memory-diagram notation sheet		In class: Step through short programs in a code visualizer; draw the call stack, the stack frame of main and the heap; show where primitive values, references and String objects are stored; predict when an object becomes unreachable and eligible for garbage collection; compare automatic memory management (Java, Python) with manual memory management in C (malloc/free) at concept level.
+At home (self-study ≈ 2 h): Draw memory diagrams for three given programs and check them in the visualizer; review Chapters 1–3 (sessions 1–16) with the PT1 review sheet.	
+17	Progress Test 1 (Chapters 1–3)	Offline	CLO1, CLO2, CLO3, CLO5	U	Review of Chapters 1–3 (sessions 1–16): 1. Java SE Docs – Java Tutorials: Getting Started; Language Basics (Variables, Operators); Numbers and Strings
+2. Principled Programming – Ch.3 Specifications and Implementations; Ch.4 Stepwise Refinement
+3. MOOC.fi Java Programming I – Part 1.1–1.5; Part 3.4
+4. Think Java 2e – Ch.1–3
+5. Eck, Javanotes 9 – §1.3; §2.1
+Lecturer-provided: PT1 review sheet		In class: Complete Progress Test 1 (Chapters 1–3) individually under secure conditions (30 minutes, no AI); review the answers with the lecturer and correct misconceptions.
+At home (self-study ≈ 1.5 h): Review PT1 feedback; read 3. MOOC.fi Part 1.6 and 4. Think Java Ch.5.	
+18	Chapter 4: Decisions and branch testing | Boolean expressions	Offline	CLO1, CLO6	I	1. Java SE Docs – Java Tutorials: Language Basics › Operators › Equality, Relational, and Conditional Operators
+3. MOOC.fi Java Programming I – Part 1.6 Conditional statements and conditional operation
+4. Think Java 2e – Ch.5 Conditionals and Logic
+Lecturer-provided: Boolean worksheet		In class: Construct and evaluate Boolean expressions using truth tables and output-prediction questions.
+At home (self-study ≈ 1.5 h): Complete truth-table and Boolean prediction exercises.	
+19	Chapter 4: Decisions and branch testing | if and nested decisions	Offline	CLO5, CLO6	T	1. Java SE Docs – Java Tutorials: Control Flow Statements › The if-then and if-then-else Statements
+3. MOOC.fi Java Programming I – Part 1.6 Conditional statements and conditional operation
+4. Think Java 2e – Ch.5 Conditionals and Logic
+Lecturer-provided: selection examples; decision checklist		In class: Implement if, if-else and nested decisions for a small problem; trace each branch.
+At home (self-study ≈ 1.5 h): Complete the exercises of 3. MOOC.fi Part 1.6 using nested decisions.	
+20	Chapter 4: Decisions and branch testing | switch and string comparison	Offline	CLO1, CLO6	T	1. Java SE Docs – Java Tutorials: Control Flow Statements › The switch Statement; Numbers and Strings › Comparing Strings and Portions of Strings
+3. MOOC.fi Java Programming I – Part 1.6 Conditional statements and conditional operation; Part 3.4 Using strings
+4. Think Java 2e – Ch.5 Conditionals and Logic; Ch.6 Loops and Strings		In class: Implement a condition-based program using switch or String comparison and test every branch; use a memory diagram to explain why == compares references while equals() compares content.
+At home (self-study ≈ 1.5 h): Rewrite one if-else-if program with switch and compare the test results.	
+21	Chapter 4: Decisions and branch testing | Branch testing and debugging	Offline	CLO4, CLO10	I	2. Principled Programming – Ch.19 Debugging
+3. MOOC.fi Java Programming I – Part 3.1 Discovering errors
+4. Think Java 2e – Ch.5 Conditionals and Logic; Appendix D Debugging
+Lecturer-provided: test-case template; boundary-value guide; debugging-log template		In class: Design valid, invalid and boundary test cases for a branching program and justify the partitions; use the failing tests to form a debugging hypothesis, locate and fix a logic defect, re-run all tests and document the evidence in a debugging log.
+At home (self-study ≈ 2 h): Design test cases for two more branching programs and keep a debugging log for one of them;	
+22	Chapter 5: Loops and algorithmic patterns | while and do-while	Offline	CLO5, CLO6	I	1. Java SE Docs – Java Tutorials: Control Flow Statements › The while and do-while Statements
+3. MOOC.fi Java Programming I – Part 2.2 Repeating functionality
+4. Think Java 2e – Ch.6 Loops and Strings		In class: Choose and trace while or do-while for a repeated task; state the termination condition.
+At home (self-study ≈ 1.5 h): Complete the exercises of 3. MOOC.fi Part 2.2; state the termination condition of every loop.	
+23	Chapter 5: Loops and algorithmic patterns | for loops and counters	Offline	CLO6	T	1. Java SE Docs – Java Tutorials: Control Flow Statements › The for Statement; Branching Statements
+3. MOOC.fi Java Programming I – Part 2.3 More loops
+4. Think Java 2e – Ch.6 Loops and Strings
+Lecturer-provided: counter exercises		In class: Implement counters and controlled repetition with for loops; verify initialization, condition and update.
+At home (self-study ≈ 1.5 h): Complete the for-loop exercises of 3. MOOC.fi Part 2.3.	
+24	Chapter 5: Loops and algorithmic patterns | Loop patterns: accumulators and sentinels (practice lab)	Offline	CLO5, CLO6, CLO10	T	2. Principled Programming – Ch.5 Online Algorithms; Ch.6 Enumeration Patterns
+3. MOOC.fi Java Programming I – Part 2.1 Recurring problems and patterns to solve them; Part 2.2 Repeating functionality
+4. Think Java 2e – Ch.6 Loops and Strings
+Lecturer-provided: practice-lab task sheet; test-data set		In class: Select and implement counter, accumulator and sentinel patterns for a stream of inputs; justify each choice with a trace and test the practice-lab tasks.
+At home (self-study ≈ 1.5 h): Finish the practice-lab tasks; solve three accumulator/sentinel problems from 3. MOOC.fi Part 2.1.	
+25	Chapter 5: Loops and algorithmic patterns | Min/max and nested loops	Offline	CLO6, CLO10	T	2. Principled Programming – Ch.5 Online Algorithms; Ch.6 Enumeration Patterns
+3. MOOC.fi Java Programming I – Part 2.3 More loops
+4. Think Java 2e – Ch.6 Loops and Strings		In class: Compute statistics and repair an infinite or incorrectly nested loop; submit tests and a debugging log.
+At home (self-study ≈ 1.5 h): Read 3. MOOC.fi Part 2.4 and 4. Think Java Ch.4.	
+26	Chapter 6: Methods and decomposition | Method basics and overloading	Offline	CLO1, CLO7	I	1. Java SE Docs – Java Tutorials: Classes and Objects › Classes › Defining Methods (incl. Overloading Methods)
+3. MOOC.fi Java Programming I – Part 2.4 Methods and dividing the program into smaller parts; Part 5.2 Removing repetitive code (overloading)
+4. Think Java 2e – Ch.4 Methods and Testing		In class: Declare and invoke methods with meaningful responsibilities; explain each method contract; apply basic method overloading and explain how the compiler selects an overloaded method.
+At home (self-study ≈ 1.5 h): Write three small methods with clear contracts; complete the exercises of 3. MOOC.fi Part 2.4.	
+27	Chapter 6: Methods and decomposition | Parameters, returns and scope	Offline	CLO3, CLO7	T	1. Java SE Docs – Java Tutorials: Classes › Passing Information to a Method or a Constructor; More on Classes › Returning a Value from a Method
+3. MOOC.fi Java Programming I – Part 2.4 Methods and dividing the program into smaller parts; Part 5.3 Primitive and reference variables
+4. Think Java 2e – Ch.4 Methods and Testing
+Lecturer-provided: scope worksheet		In class: Use parameters, return values and scope correctly; draw one stack frame per method call to show parameter copies, local variables and returned values; solve the scope puzzles and test the result.
+At home (self-study ≈ 1.5 h): Solve the scope worksheet; draw the call stack for two programs with nested calls; test each method with at least three cases.	
+28	Chapter 6: Methods and decomposition | Functional decomposition and method contracts (Javadoc) – practice lab	Offline	CLO5, CLO7	U	2. Principled Programming – Ch.3 Specifications and Implementations; Ch.4 Stepwise Refinement
+3. MOOC.fi Java Programming I – Part 2.4 Methods and dividing the program into smaller parts
+1. Java SE Docs – How to Write Doc Comments for the Javadoc Tool
+4. Think Java 2e – Appendix B Javadoc
+Lecturer-provided: practice-lab task sheet; decomposition checklist		In class: Refactor a small program into cohesive methods, write a Javadoc contract (purpose, @param, @return, precondition) for each public method and submit the working practice-lab solution.
+At home (self-study ≈ 1.5 h): Finish the decomposition practice lab and its Javadoc.	
+29	Chapter 6: Methods and decomposition | Recursion: base case, recursive case and the call stack	Offline	CLO3	I	4. Think Java 2e – Ch.8 Recursive Methods
+5. Eck, Javanotes 9 – §9.1 Recursion
+8. Online Python Tutor – code visualizer (Java mode)
+Lecturer-provided: recursion tracing worksheet		In class: Identify the base case and the recursive case of given recursive methods; trace calls such as factorial(4) by drawing one stack frame per call (winding and unwinding); predict the output and explain why a missing base case leads to a StackOverflowError.
+At home (self-study ≈ 1.5 h): Trace three recursive methods with stack diagrams and check them in the visualizer; read 4. Think Java Ch.8.	
+30	Chapter 6: Methods and decomposition | Recursion versus iteration	Offline	CLO3	T	4. Think Java 2e – Ch.8 Recursive Methods
+5. Eck, Javanotes 9 – §9.1 Recursion
+Lecturer-provided: paired recursive/iterative examples; recursion-vs-iteration worksheet		In class: Match recursive definitions with code; compare recursive and iterative versions of the same computation; predict results and the number of calls; discuss when recursion is natural (self-similar problems) and what it costs (stack depth, repeated calls).
+At home (self-study ≈ 2 h): Complete the recursion-vs-iteration worksheet; prepare for CP3 (methods, parameters, scope, recursion). Prepare for CP2.	
+31	Chapter 6: Methods and decomposition | Constructive Participation 2	Offline	CLO3, CLO7, CLO10	U	1. Java SE Docs – Java Tutorials: Classes › Defining Methods
+3. MOOC.fi Java Programming I – Part 2.4 Methods and dividing the program into smaller parts
+4. Think Java 2e – Ch.4 Methods and Testing
+Lecturer-provided: CP3 constructive guide (questions CQ3.1–CQ3.5, pair allocation, peer-review checklist)		In class: Work in pairs on the CP3 constructive questions (CQ3.1–CQ3.5) following the lecturer's constructive guide; submit the refactored methods, tests and debugging log; peer-review another pair's output; explain one design decision.
+At home (self-study ≈ 1.5 h): Revise CP3 work using peer feedback; read 3. MOOC.fi Part 3.3 Arrays and 4. Think Java Ch.7.	
+32	Chapter 7: Arrays and structured data | Array creation and indexing	Offline	CLO1, CLO3, CLO7	I	1. Java SE Docs – Java Tutorials: Language Basics › Variables › Arrays
+3. MOOC.fi Java Programming I – Part 3.3 Arrays
+4. Think Java 2e – Ch.7 Arrays and References		In class: Create arrays, access valid indices and explain the result of index-boundary examples.
+At home (self-study ≈ 1.5 h): Complete the indexing exercises of 3. MOOC.fi Part 3.3; record off-by-one cases.	
+33	Chapter 7: Arrays and structured data | Traversal and search	Offline	CLO7	T	2. Principled Programming – Ch.7 Sequential Search
+3. MOOC.fi Java Programming I – Part 3.3 Arrays
+4. Think Java 2e – Ch.7 Arrays and References
+Lecturer-provided: test-data set		In class: Traverse an array and implement a linear search; verify loop bounds and search outcomes.
+At home (self-study ≈ 1.5 h): Implement linear search and aggregation on arrays using 3. MOOC.fi Part 3.3.	
+34	Chapter 7: Arrays and structured data | Array algorithms: counting, aggregation, min/max	Offline	CLO5, CLO7	T	2. Principled Programming – Ch.5 Online Algorithms; Ch.7 Sequential Search
+3. MOOC.fi Java Programming I – Part 3.3 Arrays
+4. Think Java 2e – Ch.7 Arrays and References
+Lecturer-provided: statistics worksheet		In class: Implement and test array algorithms (count, sum/average, min/max, frequency) and justify each loop bound; record normal and boundary results (empty array, one element).
+At home (self-study ≈ 1.5 h): Solve two array problems from 3. MOOC.fi Part 3.3.	
+35	Chapter 7: Arrays and structured data | Arrays, methods and references	Offline	CLO3, CLO7, CLO10	T	1. Java SE Docs – Java Tutorials: Language Basics › Variables › Arrays
+3. MOOC.fi Java Programming I – Part 5.3 Primitive and reference variables
+4. Think Java 2e – Ch.7 Arrays and References		In class: Pass arrays to and return arrays from methods; draw the stack and the heap to predict the effect of aliasing and in-place modification; locate off-by-one and aliasing defects using tests.
+At home (self-study ≈ 2 h): Review Chapters 4–7 (sessions 18–36) with the PT2 review sheet.	
+36	Chapter 7: Arrays and structured data | Progress Test 2 (Chapters 4–7)	Offline	CLO1, CLO3, CLO4, CLO6, CLO7	U	Review of Chapters 4–7 (sessions 18–36): 1. Java SE Docs – Java Tutorials: Control Flow Statements; Classes › Defining Methods; Language Basics › Variables › Arrays
+2. Principled Programming – Ch.5–7
+3. MOOC.fi Java Programming I – Part 1.6; Part 2.1–2.4; Part 3.3
+4. Think Java 2e – Ch.4–8
+Lecturer-provided: PT2 review sheet		In class: Complete Progress Test 2 (Chapters 4–7) individually under secure conditions (30 minutes, no AI); review the answers with the lecturer and correct misconceptions.
+At home (self-study ≈ 1.5 h): Review PT2 feedback; read 1. Java Tutorials: Object-Oriented Programming Concepts and 3. MOOC.fi Part 4.1.	
+37	Lab 2 – Methods, arrays and classes	Offline	CLO7, CLO8, CLO10	U	3. MOOC.fi Java Programming I – Part 3.3 Arrays; Part 4.1–4.2
+4. Think Java 2e – Ch.7 Arrays and References; Ch.11 Designing Classes
+Lecturer-provided: Lab 2 task sheet; test cases		In class: Lab 2 (individual, no AI, 1 session): implement a small multi-class console program that stores data in an array or ArrayList and processes it with methods; run the given tests and submit source code with test evidence.
+At home (self-study ≈ 1.5 h): Note the test cases you could not pass and prepare questions for the review session.	
+38	Lab 2 review and repair	Offline	CLO8, CLO10	U	Lecturer-provided: graded Lab 2 feedback; model solution		In class: Review the Lab 2 results and the most common defects; repair your solution using the failed tests and document the fix (formative, not re-graded).
+At home (self-study ≈ 1.5 h): Read 2. Principled Programming Ch.19 Debugging and 1. Java Tutorials: Exceptions › What Is an Exception?	
+39	Chapter 8: Classes and objects | State and behavior	Offline	CLO8	I	1. Java SE Docs – Java Tutorials: Object-Oriented Programming Concepts › What Is an Object?; What Is a Class?
+2. Principled Programming – Ch.18 Classes and Objects
+3. MOOC.fi Java Programming I – Part 4.1 Introduction to object-oriented programming
+4. Think Java 2e – Ch.11 Designing Classes		In class: Identify state, behavior and candidate classes in a simple domain; submit a domain model.
+At home (self-study ≈ 1.5 h): Complete the exercises of 3. MOOC.fi Part 4.1; model one more simple domain.	
+40	Chapter 8: Classes and objects | Constructors, this and static members	Offline	CLO3, CLO8	T	1. Java SE Docs – Java Tutorials: Classes › Providing Constructors for Your Classes; More on Classes › Using the this Keyword; Understanding Class Members
+3. MOOC.fi Java Programming I – Part 4.1 Introduction to object-oriented programming
+4. Think Java 2e – Ch.11 Designing Classes
+5. Eck, Javanotes 9 – Ch.5 Programming in the Large II: Objects and Classes
+Lecturer-provided: object lifecycle notes		In class: Implement fields, constructors, methods and this in a small class; verify object creation with a heap diagram; use instance members and basic static members appropriately and explain the difference in state ownership.
+At home (self-study ≈ 1.5 h): Implement two classes with constructors; complete exercises on instance versus static members.	
+41	Chapter 8: Classes and objects | Encapsulation and class design	Offline	CLO3, CLO8	T	1. Java SE Docs – Java Tutorials: More on Classes › Controlling Access to Members of a Class
+2. Principled Programming – Ch.18 Classes and Objects
+3. MOOC.fi Java Programming I – Part 4.1 Introduction to object-oriented programming
+4. Think Java 2e – Ch.11 Designing Classes
+Lecturer-provided: class-design case & rubric		In class: Apply private and public access to protect simple invariants; produce a class design, object model and code skeleton for a given case and justify each access decision (formative).
+At home (self-study ≈ 1.5 h): Refine your class design based on feedback; apply private/public access in your own classes.	
+42	Chapter 8: Classes and objects | Object collaboration and Collection of objects (ArrayList)	Offline	CLO8	T	1. Java SE Docs – Java SE 21 API – java.util.ArrayList; Java Tutorials: Collections › Interfaces › The List Interface
+3. MOOC.fi Java Programming I – Part 3.2 Lists; Part 4.2 Objects in a list; Part 6.1 Objects on a list and a list as part of an object
+4. Think Java 2e – Ch.12 Arrays of Objects		In class: Connect classes through clear responsibilities and composition; submit a collaboration diagram.
+At home (self-study ≈ 2 h): Complete the exercises of 3. MOOC.fi Part 4.2;	
+43	Chapter 9: Encapsulation and program organization | Encapsulation	Offline	CLO4	ITU	1. Java SE Docs – Java Tutorials: Packages › Creating and Using Packages
+2. Principled Programming – Ch.3 Specifications and Implementations
+3. MOOC.fi Java Programming I – Part 6.2 Separating the user interface from program logic; Part 6.4 Complex programs
+Lecturer-provided: project brief; proposal template		In class: Organise classes into packages with clear responsibilities; with your team, submit the project proposal, class diagram and milestone plan including individual contribution evidence.
+At home (self-study ≈ 2 h): Finalise the project proposal; set up the shared project folder and team change log	
+44	Chapter 9: Encapsulation and program organization | Packages and composition	Offline	CLO4, CLO6	ITU	1. Java SE Docs – Java Tutorials: Packages › Creating and Using Packages
+2. Principled Programming – Ch.3 Specifications and Implementations
+3. MOOC.fi Java Programming I – Part 6.2 Separating the user interface from program logic; Part 6.4 Complex programs
+Lecturer-provided: project brief; proposal template		In class: Organise classes into packages with clear responsibilities; with your team, submit the project proposal, class diagram and milestone plan including individual contribution evidence.
+At home (self-study ≈ 2 h): Finalise the project proposal; set up the shared project folder and team change log	
+45	Chapter 9: Encapsulation and program organization | Project proposal	Offline	CLO4	ITU	1. Java SE Docs – Java Tutorials: Packages › Creating and Using Packages
+2. Principled Programming – Ch.3 Specifications and Implementations
+3. MOOC.fi Java Programming I – Part 6.2 Separating the user interface from program logic; Part 6.4 Complex programs
+Lecturer-provided: project brief; proposal template		In class: Organise classes into packages with clear responsibilities; with your team, submit the project proposal, class diagram and milestone plan including individual contribution evidence.
+At home (self-study ≈ 2 h): Finalise the project proposal; set up the shared project folder and team change log	
+46	Chapter 10: Errors, testing and debugging | Errors, exceptions and the debugging process	Offline	CLO4, CLO10	T	1. Java SE Docs – Java Tutorials: Essential Java Classes › Exceptions › What Is an Exception?; Catching and Handling Exceptions
+2. Principled Programming – Ch.19 Debugging
+3. MOOC.fi Java Programming I – Part 3.1 Discovering errors
+4. Think Java 2e – Appendix D Debugging		In class: Distinguish compile-time errors (lexical, syntactic, semantic), runtime errors and logic errors; read a stack trace using the call-stack model; handle basic invalid input in a Java program.
+At home (self-study ≈ 1.5 h): Add input validation and exception handling to one program; read 2. Principled Programming Ch.19.	
+47	Chapter 10: Errors, testing and debugging | Test cases and boundary testing; generative AI in programming (mini-lecture)	Offline	CLO4, CLO9, CLO10	T	3. MOOC.fi Java Programming I – Part 6.3 Introduction to testing
+4. Think Java 2e – Ch.4 Methods and Testing
+5. Eck, Javanotes 9 – Ch.8 Correctness, Robustness, Efficiency
+Lecturer-provided: AI mini-lecture slides; course AI-use policy; test-script template; AI-suggestion evaluation sheet		In class: Mini-lecture (10–15 minutes): how generative AI tools produce code, what they do well (code generation, error explanation, fix suggestions) and their limitations (logic errors, hallucinated APIs, bias, over-reliance), and the course AI policy. Then write repeatable console test scripts, test boundary cases, evaluate an AI-generated suggestion against the tests and submit verification evidence.
+At home (self-study ≈ 1.5 h): Write repeatable test scripts for two methods; read 3. MOOC.fi Part 6.3; note one example where an AI answer looked correct but failed a test.	
+48	Chapter 10: Errors, testing and debugging | Debugging clinic and practical repair	Offline	CLO9, CLO10	U	2. Principled Programming – Ch.19 Debugging
+4. Think Java 2e – Appendix D Debugging
+Lecturer-provided: AI-generated solution pack; AI-use declaration form		In class: Critique, test, repair and document an AI-generated Java solution.
+At home (self-study ≈ 1.5 h): Complete the AI-solution critique report and the AI-use declaration.	
+49	Chapter 11: Reading, refactoring and documenting code | Reading API documentation and generating documentation	Offline	CLO1, CLO2	T	1. Java SE Docs – Java SE 21 API Specification (reading a class page); How to Write Doc Comments for the Javadoc Tool
+4. Think Java 2e – Appendix B Javadoc
+Lecturer-provided: API-reading task		In class: Find relevant information in the Java SE API Specification, apply it correctly, and generate HTML documentation from your Javadoc comments with the javadoc tool.
+At home (self-study ≈ 1.5 h): Complete the Javadoc of your project's public methods and generate the documentation; practise reading two API class pages.	
+50	Chapter 11: Reading, refactoring and documenting code | Refactoring for readability	Offline	CLO1, CLO10	T	1. Java SE Docs – Code Conventions for the Java Programming Language
+2. Principled Programming – Appendix I Precepts
+Lecturer-provided: refactoring examples		In class: Perform small refactorings (rename, extract method, remove duplication), prove that behaviour is unchanged by re-running the same tests, and record each change in a change log.
+At home (self-study ≈ 2 h): Refactor one module of your project and update the change log; review Chapters 8–11 (sessions 38–50) with the PT3 review sheet.	
+51	Chapter 11: Reading, refactoring and documenting code | Progress Test 3 (Chapters 8–11)	Offline	CLO1, CLO2, CLO3, CLO4, CLO8, CLO9	U	Review of Chapters 8–11 (sessions 38–50): 1. Java SE Docs – Java Tutorials: Object-Oriented Programming Concepts; Classes and Objects; Packages; Exceptions
+2. Principled Programming – Ch.18 Classes and Objects; Ch.19 Debugging
+3. MOOC.fi Java Programming I – Part 4.1–4.2; Part 6.2–6.3
+4. Think Java 2e – Ch.10–11; Appendix B Javadoc; Appendix D Debugging
+Lecturer-provided: PT3 review sheet		In class: Complete Progress Test 3 (Chapters 8–11) individually under secure conditions (30 minutes, no AI); review the answers with the lecturer and correct misconceptions.
+At home (self-study ≈ 2 h): Review PT3 feedback; complete your team's research on the assigned language for the Language Exploration Workshop (history, classification, construct mapping).	
+52	Language Exploration Workshop | Team research and construct-mapping studio	Offline	CLO1, CLO2	U	Lecturer-provided: workshop brief (one language per team, e.g. Python, C, C++, C#, JavaScript, Go, Kotlin); research guide; classification-criteria sheet; construct-mapping template; rubric
+Official documentation or tutorial of the assigned language (e.g. The Python Tutorial – docs.python.org; cppreference.com; Microsoft Learn – C# documentation)
+8. Online Python Tutor – code visualizer (Java, Python, C, C++, JavaScript)		In class: In teams, consolidate your research on the assigned language: brief history and purpose; classification by several criteria (compiled / interpreted / hybrid; procedural-structured / object-oriented / multi-paradigm; static / dynamic typing; open / closed source); strengths, weaknesses and real-world applications. Build the construct-mapping table Java ↔ assigned language (lexical elements, data types, variables and declarations, operators and expressions, input/output, selection, repetition, methods/functions, arrays/lists) with a short code snippet for each row, and check that each snippet runs.
+At home (self-study ≈ 2.5 h): Finish the mapping table and the slides or poster; rehearse the presentation; complete the AI-use declaration and the source list.	
+53	Language Exploration Workshop | Team presentations and cross-language synthesis
+Introduction to the Group presentation project	Offline	CLO1, CLO2	U	Lecturer-provided: presentation schedule; peer-feedback form; consolidated comparison template		In class: Each team presents its language (≈ 5 minutes, stage or gallery-walk format) and answers questions; the class completes a consolidated comparison table across languages and identifies which concepts transfer unchanged (variables, selection, repetition, functions) and which differ (typing, translation model, memory management).
+At home (self-study ≈ 1.5 h): Submit the final workshop report (classification, mapping table, sources, AI-use declaration); continue the project implementation.	
+54	Constructive Participation 3: Reading, reviewing, refactoring and documenting code	Offline	CLO3, CLO4, CLO6, CLO9, CLO10	U	3. MOOC.fi Java Programming I – Part 6.3 Introduction to testing
+Lecturer-provided: CP3 constructive guide (questions CQ5.1–CQ5.5, pair allocation, peer-review checklist)
+Lecturer-provided: README template; test plan; AI-use declaration form		In class: Work in pairs on the CP3 constructive questions (CQ5.1–CQ5.5) following the lecturer's constructive guide; submit the project source code, README, tests, change log and AI-use declaration for the project checkpoint.
+At home (self-study ≈ 1.5 h): Address checkpoint feedback; update README, tests and change log. Prepare for group project.	
+55	Group Project and Presentation | Implementation studio 1	Offline	CLO6, CLO7, CLO8, CLO10	U	3. MOOC.fi Java Programming I – Part 6.4 Complex programs
+Lecturer-provided: project brief; milestone plan		In class: Implement project features within the team; run the tests after each feature; update the team change log and record any AI use.
+At home (self-study ≈ 2 h): Continue implementation; prepare the project source code, README, tests and AI-use declaration for the CP5 checkpoint.	
+56	Group Project and Presentation | Implementation studio 2: integration and testing	Offline	CLO4, CLO6, CLO7, CLO8, CLO10	U	3. MOOC.fi Java Programming I – Part 6.3 Introduction to testing; Part 6.4 Complex programs
+Lecturer-provided: project brief; test plan; README template		In class: Integrate the features of all team members; run normal, invalid and boundary tests; fix integration defects; update the README and the change log.
+At home (self-study ≈ 2.5 h): Complete the remaining features and tests; rehearse the demonstration; each member prepares to explain the parts they wrote.	
+57	Group Project and Presentation | Demonstration and presentation (teams 1–4)	Offline	CLO5, CLO6, CLO7, CLO8, CLO10	U	Lecturer-provided: project rubric; demo script		In class: Teams 1–4 demonstrate their console application and explain key design and implementation decisions (10–12 minutes per team including Q&A; every member answers at least one question about their own code).
+At home (self-study ≈ 1.5 h): Teams 5–8 finalise their demonstration; teams 1–4 address feedback in the README.	
+58	Group Project and Presentation | Demonstration and presentation (teams 5–8)	Offline	CLO5, CLO6, CLO7, CLO8, CLO10	U	Lecturer-provided: project rubric; demo script		In class: Teams 5–8 demonstrate their console application and explain key design and implementation decisions (10–12 minutes per team including Q&A; every member answers at least one question about their own code).
+At home (self-study ≈ 2 h): Prepare for the individual viva: re-read, explain and practise modifying your own code.	
+59	Group Project and Presentation | Individual viva	Offline	CLO2, CLO3, CLO9, CLO10	U	Lecturer-provided: viva guidelines		In class: Explain submitted code, predict behavior and modify or debug a selected part during the individual viva.
+At home (self-study ≈ 2 h): Complete and submit the learning portfolio and the AI-use reflection.	
+60	Course summary and Practical Exam (PE) review	Offline	CLO5, CLO6, CLO7, CLO10	U	Review: 1. Java SE Docs – Java SE 21 API Specification
+3. MOOC.fi Java Programming I – Part 1–4 exercises
+Lecturer-provided: PE practice set; CLO self-assessment checklist		In class: Review the course map (CLO1–CLO10) and the PE format and rules (individual, no AI, coding standards); follow a sample PE problem from analysis to a tested solution; self-assess readiness per CLO.
+At home (self-study ≈ 6 h): PE revision: solve the PE practice set under exam conditions (85 minutes per set) and review course materials by CLO.	
+
+0 Constructive question(s)
+5 assessment(s)
+No.	Category	Type	Part	Weight	Completion Criteria	Duration	CLO	Question Type	No Question	Knowledge and Skill	Grading Guide	Note
+1	Practical Exam	Final exam	1	50.0%	4	85 minutes	CLO5, CLO6, CLO7, CLO10	Practical coding and debugging questions	2–3 tasks	Integrated Java programming, algorithm implementation, testing, and debugging	Individual computer-based examination	No collaboration; students must follow the required coding standards
+2	Constructive Participation	Ongoing	3	10.0%	>0	In class	CP1 (S9): CLO5
+CP2 (S31): CLO3, CLO7, CLO10
+CP3 (S54): CLO3, CLO4, CLO6, CLO9, CLO10	Q&A, discussion, and short coding exercises	Throughout class sessions	Concept understanding, problem-solving, coding practice, and collaboration	Instructor issues a task checklist in advance; each pair (2 students) completes the assigned activity within 30–45 minutes; a different pair then conducts a cross-group peer review, evaluating the output against the checklist criteria; the instructor randomly audits the groups' results and consolidates peer-review findings with direct observation to finalize participation scores.	Cross-group peer review (checklist-based); instructor validates/moderates peer scores before recording individual participation marks.
+For every CP (S9, S31, S54) the lecturer provides a constructive guide (5 questions, pair allocation, peer-review checklist) – see sheet 'Constructive Questions'.
+3	Group Project/Presentation	Ongoing	1	10.0%	>0	At home; 30-minute presentation per group	Project & demo (S55–S59): CLO5, CLO8, CLO10
+Individual viva (S59): CLO2, CLO3, CLO9	Project demonstration, presentation, and Q&A	1 project, 1 presentation, and 3–5 Q&A questions	Program development, teamwork, communication, problem-solving, and code quality	Group project, presentation, and instructor evaluation	Individual contribution should be documented
+4	Lab	Ongoing	2	20.0%	>0	1 session (≈45 minutes) + 1 review session	Lab 1 (S13, review S14): CLO5, CLO6
+Lab 2 (S37, review S38): CLO7, CLO8, CLO10	Practical programming tasks	1–2 tasks	Algorithm design, Java implementation, testing, and debugging	Hands-on coding in the class	Individual work; no AI tools allowed (Lab 1 and Lab 2); source code and test evidence must be submitted.
+5	Progress Test	Ongoing	3	10.0%	>0	30 minutes + review in the same session	PT1 (S17, Ch.1–3): CLO1, CLO2, CLO3, CLO5
+PT2 (S36, Ch.4–7): CLO1, CLO3, CLO4, CLO6, CLO7
+PT3 (S51, Ch.8–11): CLO1, CLO2, CLO3, CLO4, CLO8, CLO9	Multiple-choice, short-answer, and code-tracing questions	20-30 questions	PT1: Chapters 1–3.
+PT2: Chapters 4–7.
+PT3: Chapters 8–11.	Written in-class test	Individual assessment

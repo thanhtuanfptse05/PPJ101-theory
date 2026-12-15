@@ -1,0 +1,4 @@
+node_modules/
+dist/
+preview/
+.claude/settings.local.json

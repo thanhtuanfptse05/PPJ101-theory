@@ -1,0 +1,101 @@
+{
+  "passed": 19,
+  "failed": 0,
+  "checks": [
+    {
+      "page": "lesson",
+      "name": "Đánh dấu đã học thay đổi trạng thái",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Tiến độ dùng khóa PPJ101",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Mở toàn bộ lời giải",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Đóng toàn bộ lời giải",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Nút sáng tối thay đổi theme",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Tìm kiếm không dấu tìm bài chuỗi",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Truy vấn không kết quả có thông báo",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Escape đóng tìm kiếm",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Bài có đủ10vídụ và6đápán",
+      "ok": true
+    },
+    {
+      "page": "home",
+      "name": "Trang chủ có55bài",
+      "ok": true
+    },
+    {
+      "page": "home",
+      "name": "Có thanh tiến độ",
+      "ok": true
+    },
+    {
+      "page": "home",
+      "name": "Không tràn ngang desktop",
+      "ok": true
+    },
+    {
+      "page": "glossary",
+      "name": "Lọc thuật ngữ không dấu có kết quả",
+      "ok": true
+    },
+    {
+      "page": "glossary",
+      "name": "Lọc ẩn các dòng không khớp",
+      "ok": true
+    },
+    {
+      "page": "mobile",
+      "name": "Viewport mobile đúng390px",
+      "ok": true
+    },
+    {
+      "page": "mobile",
+      "name": "Không tràn ngang mobile",
+      "ok": true
+    },
+    {
+      "page": "mobile",
+      "name": "Nút menu hiển thị",
+      "ok": true
+    },
+    {
+      "page": "mobile",
+      "name": "Menu mở với aria-expanded",
+      "ok": true
+    },
+    {
+      "page": "mobile",
+      "name": "Overlay đóng menu",
+      "ok": true
+    }
+  ]
+}
