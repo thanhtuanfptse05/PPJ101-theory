@@ -15,19 +15,58 @@ next: [v1-8-3]
 
 # 8.2 Hàm tạo, this và static (Constructors This and Static)
 
-:::summary Tóm tắt 1 phút
-Hàm tạo (constructor) thiết lập trạng thái ban đầu khi new tạo đối tượng. this chỉ đối tượng đang nhận thao tác; static gắn với lớp thay vì từng thể hiện. Phân biệt ba điều này giúp bạn giải vết khởi tạo, che khuất tên và dữ liệu dùng chung.
+## Thử ngay · Tạo vé với giá ban đầu
+
+Bạn tạo một vé và muốn vé có giá ngay từ đầu, không phải tạo xong rồi nhớ gán riêng. Hãy xem price của vé nhận số nào.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        class Ticket {
+
+            int price;
+
+            Ticket(int price) {
+                this.price = price;
+            }
+        }
+        int offer = 15;
+        Ticket ticket = new Ticket(offer);
+        System.out.println("Giá vé: " + ticket.price);
+    }
+}
+```
+
+```text
+Giá vé: 15
+```
+
+Ticket(int price) chạy khi new Ticket(offer) tạo vé. offer đang là 15 nên tham số price nhận 15.
+
+this.price là trường của vé mới; price ở bên phải là tham số. this.price = price chép số được đưa vào cho đúng trường của đối tượng.
+
+**Thử sửa.** Đổi `int offer = 15;` thành `int offer = 0;`. Vì sao vé mới nhận giá 0 chứ không tự giữ 15?
+
+```text
+Giá vé: 0
+```
+
+offer đổi thành 0 nên lần tạo này đưa 0 vào hàm tạo. Ví dụ chưa cấm giá 0, nên kết quả là 0. Hàm tạo giúp thiết lập trạng thái; quy tắc hợp lệ cần do bạn viết rõ.
+
+:::summary Bài này giúp bạn làm gì?
+Hàm tạo giúp đối tượng có dữ liệu ban đầu đúng ý bạn. this giúp phân biệt trường với tham số cùng tên. Bạn cũng sẽ phân biệt dữ liệu thuộc từng đối tượng với dữ liệu static dùng chung ở lớp.
 :::
-:::goals Học xong làm được
-- Viết constructor có tham số và dùng this để chọn field.
-- Phân biệt constructor mặc định, không tham số tự viết và nạp chồng.
-- Dự đoán fields thể hiện/static và mô hình vòng đời đối tượng.
+:::goals Học xong, bạn tự làm được
+- Viết và đọc hàm tạo có tham số.
+- Dùng this đúng khi tên tham số trùng tên trường.
+- Theo dõi thứ tự khởi tạo và phân biệt trường riêng với static.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-8-1]].
 :::
-:::intuition Bức tranh lớn
-Mỗi vé được tạo với mã và giá riêng, còn bộ đếm vé đã phát hành dùng chung cho cả loại vé. Constructor giống bước bàn giao vé đủ dữ liệu; nó không phải phương thức trả một vé mới sau khi gọi thông thường.
+:::intuition Hình dung trước khi đọc tên gọi
+Mỗi vé nhận một giá riêng lúc phát hành, nhưng tổng số vé đã phát hành là con số chung. Cùng một lớp có thể cần cả dữ liệu riêng của vé và bộ đếm dùng chung; đừng tự đặt tất cả thành static.
 :::
 :::figure v1-8-2-h1
 Đi từ trái sang phải theo thứ tự trong lớp đơn giản của bài.
@@ -36,7 +75,7 @@ Mỗi vé được tạo với mã và giá riêng, còn bộ đếm vé đã ph
 ## 1. Cú pháp và vai trò constructor
 
 :::definition Cú pháp và vai trò constructor
-Constructor có cùng tên lớp, không ghi kiểu trả về, được gọi trong quá trình new. Nó có thể có tham số và nạp chồng theo danh sách tham số. `void Ticket()` là phương thức tên Ticket, không phải constructor. Với lớp thường, nếu không khai báo constructor nào, trình biên dịch cung cấp constructor mặc định không tham số phù hợp quyền truy cập lớp.
+Trong new Ticket(15), phần Ticket(int price) được chọn là hàm tạo (constructor). Nó có cùng tên lớp và không có kiểu trả về, kể cả void. Viết void Ticket() sẽ tạo một phương thức thường chứ không phải hàm tạo. Nếu lớp thường không khai báo hàm tạo nào, trình biên dịch cung cấp hàm tạo mặc định không tham số với quyền phù hợp.
 :::
 :::figure v1-8-2-h2
 this chỉ đúng field khi tham số cùng tên che khuất nó.
@@ -45,51 +84,51 @@ this chỉ đúng field khi tham số cùng tên che khuất nó.
 ## 2. Khởi tạo và this
 
 :::definition Khởi tạo và this
-Fields nhận giá trị mặc định trước phần khởi tạo fields và thân constructor. Với `Box(int size){this.size=size;}`, vế trái this.size là field; size bên phải là tham số đang che khuất tên (shadowing). Gán `size=size` chỉ tự gán tham số, field không được cập nhật. this không dùng được trong ngữ cảnh static.
+Trường nhận giá trị mặc định trước, rồi các phần khởi tạo trường và thân hàm tạo của lớp đơn giản trong bài chạy. Với Box(int size), this.size là trường của đối tượng còn size là tham số. size = size chỉ gán tham số cho chính nó, không đi tới trường. this là đối tượng hiện tại, nên không dùng nó trong phương thức static.
 :::
 
 ## 3. Constructor có tham số và ủy quyền
 
 :::definition Constructor có tham số và ủy quyền
-Khi tự khai báo một constructor có tham số, Java không tự thêm constructor không tham số. Có thể tự viết nhiều constructor. Trong Java21, `this(...)` gọi constructor khác của cùng lớp phải là câu lệnh đầu của constructor đó; chuỗi gọi không được tạo vòng. Các ví dụ chỉ dùng lớp đơn giản, không đi vào kế thừa.
+Nếu bạn đã viết Box(int size), Java không tự thêm Box(). Muốn tạo theo hai cách, bạn viết hai hàm tạo. Trong Java 21, this(...) để gọi hàm tạo khác của cùng lớp phải là câu lệnh đầu; không được tạo chuỗi gọi vòng. Ví dụ Box() có thể gọi this(1) để chọn kích thước mặc định. Bài này chưa yêu cầu bạn học kế thừa.
 :::
 
 ## 4. Instance và static
 
 :::definition Instance và static
-Field thể hiện có một bộ cho mỗi đối tượng; field static có một bộ gắn với lớp trong ngữ cảnh lớp được nạp đó. Gọi thành viên static qua tên lớp như Ticket.created để thể hiện quyền sở hữu. Method static không có this và không đọc trực tiếp field thể hiện nếu chưa có đối tượng. Không dùng static cho dữ liệu cần độc lập ở mỗi đối tượng.
+Hai vé có thể có price khác nhau vì price là trường thể hiện (instance field). Ngược lại, static int created giữ bộ đếm thuộc lớp trong ngữ cảnh lớp được nạp đó. Hãy gọi Ticket.created để nhắc người đọc ai sở hữu dữ liệu. Phương thức static không có this; muốn đọc trường riêng của một vé, nó cần một đối tượng cụ thể.
 :::
 
 ## 5. Vòng đời và khả năng thu gom
 
 :::definition Vòng đời và khả năng thu gom
-new khởi tạo đối tượng và trả tham chiếu; đối tượng được dùng qua các tham chiếu reachable. Khi không còn đường truy cập mạnh từ các gốc đang sống theo mô hình đơn giản, đối tượng có thể đủ điều kiện GC. Không suy ra nó bị xóa ngay khi biến ra khỏi scope; không gọi System.gc như bảo đảm thu gom tức thời. Mô hình heap không mô tả mọi tối ưu JIT.
+new tạo và khởi tạo đối tượng rồi trả tham chiếu để chương trình dùng. Khi không còn đường tham chiếu mạnh từ những nơi đang sống đi tới đối tượng, nó có thể được bộ thu gom rác (garbage collector) thu hồi. Đừng kết luận ra khỏi scope là đối tượng biến mất ngay, hoặc System.gc() bắt máy thu gom ngay. Sơ đồ heap là cách hiểu hoạt động, không khẳng định mọi tối ưu JIT bố trí bộ nhớ y hệt hình.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Quyền sở hữu quyết định chia sẻ trạng thái
-**Điều kiện.** count khai báo static; value là field thể hiện; mọi constructor tăng count đúng một lần cho mỗi lần new thành công của ví dụ.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** count là static; value là trường riêng; mỗi lần new thành công trong ví dụ tăng count đúng một lần.
 
-**Kết luận.** Các đối tượng có value riêng nhưng quan sát cùng count thuộc lớp.
+**Điều bạn có thể tin vào.** Mỗi đối tượng có value của mình nhưng cùng quan sát count thuộc lớp.
 
-**Nếu bỏ điều kiện.** Nếu value bị khai báo static, tạo đối tượng thứ hai rồi gán value có thể làm thay trạng thái nhìn qua đối tượng thứ nhất.
+**Nếu làm sai điều kiện.** Nếu khai báo value là static, việc gán khi tạo đối tượng sau có thể ảnh hưởng số nhìn qua đối tượng trước.
 :::
-:::proof Giải thích quy tắc
-static không được nhân bản theo thể hiện; fields thể hiện được khởi tạo cho từng đối tượng. Constructor nhận this để ghi vào đối tượng mới, còn tên lớp truy cập bộ đếm chung.
+:::proof Giải thích bằng những bước bạn vừa làm
+Trường riêng được tạo cho từng đối tượng; trường static không được nhân một bản mỗi lần new. Hàm tạo dùng this để đi tới đối tượng mới và dùng tên lớp để đi tới dữ liệu chung.
 :::
 :::figure v1-8-2-h3
 Hai price độc lập; created thuộc lớp, không có bản riêng cho từng vé.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Kiểm constructor đúng tên và không có kiểu trả về.
-2. Liệt kê fields mặc định, field initializers rồi thân constructor.
-3. Phân biệt this.field với tham số cùng tên.
-4. Tách bảng state theo đối tượng và theo lớp.
-5. Vết từng new/gọi method; không suy thời điểm GC.
+:::strategy Làm lần lượt, đừng đoán
+1. Kiểm hàm tạo đúng tên lớp và không có kiểu trả về.
+2. Ghi giá trị mặc định, phần khởi tạo trường và việc thân hàm tạo làm.
+3. Với tên trùng, chỉ rõ bên nào là this.field và bên nào là tham số.
+4. Vẽ bảng riêng cho từng đối tượng và một ô riêng cho static.
+5. Đi từng lần new và lời gọi; không tự đoán thời điểm thu gom rác.
 :::
 :::figure v1-8-2-h4
 Khả năng thu gom không bảo đảm thời điểm bộ nhớ được thu hồi.
@@ -98,9 +137,7 @@ Khả năng thu gom không bảo đảm thời điểm bộ nhớ được thu h
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Tham số constructor {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống tham số constructor.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Box {
@@ -113,7 +150,7 @@ static class Box {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Box b = new Box(5);
@@ -121,24 +158,15 @@ Box b = new Box(5);
 System.out.print(b.size);
 ```
 
-:::solution 
-**Nhận dạng.** this.size phân biệt field và tham số.
+:::solution
+size của đối tượng mới bắt đầu là 0. Tham số nhận 5, và this.size = size ghi 5 vào trường. Bởi vậy đọc b.size được 5.
 
-**Giải.**
-
-1. Field size mặc định0.
-2. Constructor chép tham số5 vào field.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `5`.
+**Kết quả để đối chiếu.** Chương trình in: `5`.
 :::
 
 :::
 :::example Ví dụ 2 — Che khuất gây tự gán {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống che khuất gây tự gán.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Box {
@@ -151,7 +179,7 @@ static class Box {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Box b = new Box(5);
@@ -159,24 +187,15 @@ Box b = new Box(5);
 System.out.print(b.size);
 ```
 
-:::solution 
-**Nhận dạng.** size=size chỉ tác động tham số.
+:::solution
+Trong size = size, cả hai tên đều chỉ tham số đang che trường cùng tên. Tham số tự gán lại chính nó; trường vẫn giữ 0. Sửa vế trái thành this.size mới ghi vào đối tượng.
 
-**Giải.**
-
-1. Tên size không kèm this được hiểu là tham số trong constructor.
-2. Field chưa được ghi nên vẫn0. Sửa vế trái thành this.size.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `0`.
+**Kết quả để đối chiếu.** Chương trình in: `0`.
 :::
 
 :::
 :::example Ví dụ 3 — Constructor mặc định {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống constructor mặc định.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Box {
@@ -185,7 +204,7 @@ static class Box {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Box b = new Box();
@@ -193,24 +212,15 @@ Box b = new Box();
 System.out.print(b.size);
 ```
 
-:::solution 
-**Nhận dạng.** Không khai báo constructor nào.
+:::solution
+Lớp Box không viết hàm tạo nào nên Java cung cấp hàm tạo mặc định không tham số. Field int chưa gán riêng nên nhận 0. Đây không phải quy tắc tự thêm Box() sau mọi hàm tạo có tham số.
 
-**Giải.**
-
-1. Trình biên dịch cung cấp constructor mặc định không tham số.
-2. Field int nhận0.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `0`.
+**Kết quả để đối chiếu.** Chương trình in: `0`.
 :::
 
 :::
 :::example Ví dụ 4 — Ủy quyền constructor {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống ủy quyền constructor.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Box {
@@ -227,7 +237,7 @@ static class Box {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Box a = new Box(),
@@ -238,24 +248,15 @@ System.out.println(a.size);
 System.out.print(b.size);
 ```
 
-:::solution 
-**Nhận dạng.** Constructor không tham số chọn giá trị mặc định hợp đồng.
+:::solution
+Box() gọi this(1), nên a nhận size bằng 1. Box(7) nhận tham số 7 nên b có size riêng bằng 7. Hai cách tạo cùng dùng phần gán ở hàm tạo có tham số.
 
-**Giải.**
-
-1. Box() gọi this(1).
-2. Box(7) chép7 vào field riêng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `1` rồi `7`.
+**Kết quả để đối chiếu.** Chương trình in: `1` rồi `7`.
 :::
 
 :::
 :::example Ví dụ 5 — Static đếm thể hiện {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống static đếm thể hiện.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Ticket {
@@ -270,7 +271,7 @@ static class Ticket {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Ticket a = new Ticket(10),
@@ -281,24 +282,15 @@ System.out.println(a.price + ":" + b.price);
 System.out.print(Ticket.created);
 ```
 
-:::solution 
-**Nhận dạng.** Bộ đếm dùng chung, giá thể hiện riêng.
+:::solution
+Lần tạo đầu đặt price của a là 10 và tăng created lên 1. Lần sau đặt price của b là 20 và tăng bộ đếm chung lên 2. a.price vẫn là 10 vì giá không khai báo static.
 
-**Giải.**
-
-1. Lần new đầu tăng created1 và price10.
-2. Lần sau tăng created2, price20; a.price vẫn10.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `10:20` rồi `2`.
+**Kết quả để đối chiếu.** Chương trình in: `10:20` rồi `2`.
 :::
 
 :::
 :::example Ví dụ 6 — Field initializer trước thân {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống field initializer trước thân.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Box {
@@ -311,7 +303,7 @@ static class Box {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Box b = new Box();
@@ -319,24 +311,15 @@ Box b = new Box();
 System.out.print(b.size);
 ```
 
-:::solution 
-**Nhận dạng.** Giá trị khai báo field được xử lý trước thân constructor.
+:::solution
+Trước thân hàm tạo, size được gán 2 tại dòng khai báo trường. Thân sau đó cộng thêm 3. Vì thế giá trị cuối là 5, không phải chỉ 3.
 
-**Giải.**
-
-1. size được đặt2 tại khai báo.
-2. Thân cộng3 nên được5.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `5`.
+**Kết quả để đối chiếu.** Chương trình in: `5`.
 :::
 
 :::
 :::example Ví dụ 7 — Cập nhật thể hiện không đổi hàng xóm {level=2 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống cập nhật thể hiện không đổi hàng xóm.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Box {
@@ -353,7 +336,7 @@ static class Box {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Box a = new Box(4),
@@ -366,27 +349,20 @@ System.out.println(a.size);
 System.out.print(b.size);
 ```
 
-:::solution 
-**Nhận dạng.** Method thể hiện ghi field của receiver.
+:::solution
+a nhận size 4, b nhận 9. a.grow() dùng this của a để tăng riêng size của nó lên 5. Không có lời gọi tới b nên size của b vẫn là 9.
 
-**Giải.**
-
-1. a.size4 tăng1 thành5.
-2. b.size9 giữ nguyên.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `5` rồi `9`.
+**Kết quả để đối chiếu.** Chương trình in: `5` rồi `9`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Viết void Box() để làm constructor. **Đúng:** Bỏ void; constructor không có kiểu trả về.
-- **Sai:** Đã có Box(int) nhưng gọi new Box() mà không tự khai báo Box(). **Đúng:** Tự viết constructor không tham số hoặc truyền đúng đối số.
-- **Sai:** Đặt mọi field static cho gọi tiện. **Đúng:** Chọn static chỉ khi trạng thái thực sự thuộc lớp.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Viết void Box() để tạo hàm tạo. **Hãy sửa thế này:** Bỏ void; hàm tạo không có kiểu trả về.
+- **Dễ viết nhầm:** Đã viết Box(int) nhưng vẫn nghĩ new Box() tự có. **Hãy sửa thế này:** Tự viết hàm tạo không tham số hoặc truyền đối số phù hợp.
+- **Dễ viết nhầm:** Đặt trường nào cũng static cho dễ gọi. **Hãy sửa thế này:** Chỉ dùng static khi dữ liệu thật sự thuộc lớp và cần dùng chung.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -399,16 +375,17 @@ System.out.print(b.size);
 Dùng kiến thức này ở [[v1-8-3]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Nội dung | Quy tắc Java21 |
+:::formulas Mở lại khi bạn quên cú pháp
+| Cần nhớ | Cách dùng |
 |---|---|
-| Constructor | Cùng tên lớp; không kiểu trả về |
-| Mặc định | Chỉ tự sinh nếu không khai báo constructor |
-| this(...) | Đầu constructor, không gọi vòng |
-| static | Không có this; gọi qua tên lớp |
-| GC | Unreachable ⇒ có thể thu gom, không hứa tức thời |
+| Hàm tạo | Cùng tên lớp, không kiểu trả về |
+| Hàm tạo mặc định | Chỉ được tự cung cấp nếu không khai báo hàm tạo nào |
+| this.field | Trường của đối tượng đang nhận thao tác |
+| this(...) trong Java 21 | Đứng đầu hàm tạo, không gọi vòng |
+| static | Thuộc lớp; không có this |
+| Đủ điều kiện GC | Không có nghĩa được thu gom tức thì |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -425,52 +402,46 @@ Dùng kiến thức này ở [[v1-8-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Box(int x) đã có; new Box() luôn hợp lệ?
+Lớp đã có Box(int x). Gọi new Box() có luôn được không?
 
 :::answer Không
-Không tự sinh constructor mặc định khi đã khai báo constructor bất kỳ.
+Không. Khi có hàm tạo do bạn khai báo, Java không tự thêm bản không tham số.
 :::
-
 :::
 :::quiz Câu 2
-int x; field của đối tượng ban đầu là?
+Trường int x của đối tượng mới nhận gì trước khi bạn gán?
 
 :::answer 0
-Field có giá trị mặc định trước thân constructor.
+Nhận 0 theo quy tắc giá trị mặc định của trường.
 :::
-
 :::
 :::quiz Câu 3
-Constructor B(){this(6);} B(int n){x=n;} cho x?
+B() gọi this(6), còn B(int n) gán x = n. Tạo new B() có x bằng gì?
 
 :::answer 6
-Lời gọi this(6) ủy quyền cùng đối tượng.
+Bằng 6: hàm tạo đầu chuyển việc khởi tạo cho hàm tạo có tham số.
 :::
-
 :::
 :::quiz Câu 4
-Một static field có bản riêng mỗi instance không?
+Mỗi đối tượng có bản static field riêng không?
 
 :::answer Không
-Nó thuộc lớp trong ngữ cảnh nạp lớp đang xét.
+Không. Trường static thuộc lớp trong ngữ cảnh nạp lớp đang xét.
 :::
-
 :::
 :::quiz Câu 5
-Có dùng this trong method static không?
+Bạn có thể dùng this trong phương thức static không?
 
 :::answer Không
-Method static không có receiver this.
+Không. Phương thức static không nhận một đối tượng this.
 :::
-
 :::
 :::quiz Câu 6
-Gán biến cuối cùng thành null bảo đảm GC chạy ngay?
+Gán biến cuối cùng thành null có bảo đảm thu gom rác ngay không?
 
 :::answer Không
-Mới có thể làm đối tượng không reachable; thời điểm GC do runtime quyết định.
+Không. Đối tượng có thể trở nên không truy cập được, nhưng runtime quyết định khi nào thu gom.
 :::
-
 :::
 
 ## Nguồn đối chiếu

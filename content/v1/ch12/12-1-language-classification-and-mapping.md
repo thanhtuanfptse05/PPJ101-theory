@@ -18,56 +18,102 @@ next: [v1-12-2]
 :::note Phạm vi và lưu ý
 Buổi 52: bài nghiên cứu mẫu chọn Python 3 để minh họa đầy đủ bảng ánh xạ. Nhóm được phân ngôn ngữ khác phải thay bằng tài liệu chính thức của ngôn ngữ đó. Workshop cho phép AI có khai báo nhưng không có trọng số tách riêng trong bảng đánh giá syllabus.
 :::
-:::summary Tóm tắt 1 phút
-Khám phá một ngôn ngữ mới bằng cách ánh xạ các khái niệm đã biết: giá trị, biến, biểu thức, nhánh, lặp, hàm và tập dữ liệu. Bài này đối chiếu Java 21 với Python 3 bằng snippet chạy thật. Phân loại kiểu và mô hình dịch là các trục riêng; không gắn một nhãn “biên dịch” hay “thông dịch” tuyệt đối cho mọi cài đặt.
+
+## Thử ngay · Cộng số trang đã đọc trong ba ngày
+
+Ngày đầu bạn đọc 1 trang, ngày thứ hai đọc 2 trang, ngày thứ ba đọc 3 trang. Thay vì cộng tay, hãy để Java cộng từ 1 đến n. Bạn đoán ba ngày đọc được bao nhiêu trang?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 3;
+        int total = 0;
+        for (int day = 1; day <= n; day++) {
+            total = total + day;
+        }
+        System.out.println("Tong so trang: " + total);
+    }
+}
+```
+
+```text
+Tong so trang: 6
+```
+
+1. n=3 nói rằng ta có ba ngày. total=0 nghĩa là chưa cộng ngày nào.
+2. Khi day=1, total thành 0+1=1. Khi day=2, total thành 1+2=3. Khi day=3, total thành 3+3=6.
+3. day tăng thành 4 thì day<=n sai, nên vòng lặp dừng và in 6.
+4. Python cũng làm được đúng ý tưởng này: bắt đầu tổng bằng 0 rồi đi qua `range(1, n+1)`. Cách viết khác Java, nhưng các bước cộng vẫn giống nhau. Ta so ý nghĩa, không chỉ so các từ khóa.
+
+**Thử sửa.** Đổi `int n = 3;` thành `int n = 0;`. Nếu chưa có ngày nào thì vòng lặp có chạy một lượt không?
+
+```text
+Tong so trang: 0
+```
+
+day bắt đầu là 1 nhưng n=0, nên điều kiện sai ngay. Không có số nào được cộng, total vẫn 0. Bài này dùng cách đối chiếu một việc đơn giản như vậy để học ngôn ngữ mới.
+
+:::summary Bài này giúp bạn làm được gì?
+Bạn đã biết cách cộng, rẽ nhánh, lặp và viết hàm trong Java. Khi gặp Python, hãy hỏi từng việc ấy được viết ra sao thay vì học thuộc một loạt từ mới. Ta thử mã ở cả hai phía và đặc biệt để ý những chỗ trông giống nhau nhưng tính khác nhau.
 :::
-:::goals Học xong làm được
-- Nghiên cứu lịch sử, mục đích, phân loại, điểm mạnh/yếu và ứng dụng của Python.
-- Lập bảng Java↔Python đủ lexical, kiểu, biến, toán tử, I/O, nhánh, lặp, hàm, mảng/list.
-- Chạy từng snippet và giải thích các chỗ cùng ký hiệu nhưng khác nghĩa.
-- Ghi nguồn, phiên bản thử và khai báo AI đúng phạm vi.
+:::goals Sau bài này, bạn có thể
+- Nói ngắn gọn Python được tạo ra để làm gì và thường dùng vào việc nào.
+- Đối chiếu biến, phép tính, nhập/xuất, nhánh, lặp, hàm và danh sách giữa Java với Python.
+- Giải thích khác biệt về kiểu dữ liệu và cách chạy, kèm một ví dụ tự kiểm.
+- Ghi nguồn và việc dùng AI đúng quy định của workshop.
 :::
-:::recall Dùng lại kiến thức
-Dịch chương trình [[v1-1-4]], hệ kiểu [[v1-3-4]], truyền giá trị và tham chiếu [[v1-6-2]], mảng [[v1-7-4]].
+:::recall Nhớ lại một chút
+Nếu quên kiểu dữ liệu hoặc cách chạy Java, xem [[v1-1-4]] và [[v1-3-4]]. Cách truyền tham số và xử lý mảng ở [[v1-6-2]]/[[v1-7-4]] sẽ giúp bạn hiểu nhiều ví dụ Python.
 :::
-:::intuition Bức tranh lớn
-Đừng bắt đầu bằng học thuộc toàn bộ cú pháp mới. Hỏi “khái niệm tôi dùng trong Java được biểu diễn bằng cách nào ở đây?”. Cùng ý tưởng lặp qua dữ liệu có thể dùng for với chỉ số hoặc for qua từng phần tử, nhưng kiểu số và quy tắc chia cần kiểm riêng.
+:::intuition Hiểu bằng một tình huống gần gũi
+Hãy coi việc học Python như sang một căn bếp mới. Bạn vẫn cần đo, trộn và nấu, nhưng nút bấm và đồ đựng có thể khác. Biết ý tưởng “lặp qua từng phần tử” sẽ giúp bạn nhận ra nó dù Java và Python viết bằng hai cách khác nhau.
 :::
 :::figure v1-12-1-h1
-Java có bytecode không có nghĩa kiểu động; Python kiểu động không có nghĩa không tồn tại bước biên dịch.
+Mỗi ô là một câu hỏi riêng: chạy thế nào, kiểm kiểu khi nào, tổ chức chương trình ra sao. Không suy câu này từ câu kia.
 :::
 
-## 1. Lịch sử, mục đích và nguồn mở
+## 1. Biết một chút về Python trước khi dùng
 
-:::definition Lịch sử, mục đích và nguồn mở
-Python do Guido van Rossum khởi tạo tại CWI, công bố các bản đầu từ đầu thập niên 1990; bản 0.9.0 thuộc năm 1991 trong lịch sử giấy phép. Python hướng tới mã dễ đọc và lập trình đa dụng; ngày nay dùng cho script tự động hóa, xử lý dữ liệu, backend và giáo dục. Các bản Python phát hành là mã nguồn mở theo lịch sử giấy phép PSF. **Ngôn ngữ** là quy tắc; **implementation** như CPython là phần mềm hiện thực quy tắc đó. Java cũng cần tách đặc tả ngôn ngữ khỏi OpenJDK/Oracle JDK.
+:::definition Biết một chút về Python trước khi dùng
+Python do Guido van Rossum khởi tạo tại CWI; các bản đầu xuất hiện vào đầu thập niên 1990, với bản 0.9.0 trong năm 1991. Ngôn ngữ này hướng tới mã dễ đọc và việc lập trình đa dụng. Bạn thường gặp nó trong tự động hóa, xử lý dữ liệu, ứng dụng máy chủ và dạy học. Các bản Python được phát hành dưới giấy phép mã nguồn mở trong lịch sử giấy phép của Python.
+
+Cần phân biệt ngôn ngữ với phần mềm dùng để chạy nó. Python là bộ quy tắc; CPython là một bản cài đặt (bản cài đặt) thực hiện những quy tắc ấy. Tương tự, Java là ngôn ngữ, còn OpenJDK hay Oracle JDK là bộ phần mềm cụ thể bạn cài trên máy.
 :::
 :::figure v1-12-1-h2
-Hai đường có trung gian nhưng định dạng và bảo đảm khác nhau; không gọi bytecode CPython là bytecode JVM.
+Java và CPython đều có các bước trung gian nhưng là hai đường riêng. Bytecode của chúng không chạy thay cho nhau.
 :::
 
-## 2. Phân loại trên nhiều trục
+## 2. So sánh từng câu hỏi, không dán một nhãn cho tất cả
 
-:::definition Phân loại trên nhiều trục
-Java có kiểm tra kiểu tĩnh, hỗ trợ cấu trúc mệnh lệnh và hướng đối tượng; Java không được mô tả tốt chỉ bằng “thuần OO” vì có kiểu primitive. Python có kiểu động: tên được gắn với đối tượng lúc chạy; đối tượng vẫn có kiểu và phép toán sai kiểu vẫn báo lỗi. Python hỗ trợ thủ tục, OO và nhiều phong cách khác. CPython thường dịch source thành bytecode nội bộ rồi thực thi; Java thường javac→bytecode→JVM với thông dịch/JIT tùy runtime. Các nhãn dịch mô tả quy trình/cài đặt, không quyết định hệ kiểu.
+:::definition So sánh từng câu hỏi, không dán một nhãn cho tất cả
+Hãy hỏi riêng: kiểu được kiểm lúc nào, mã đi qua những bước chạy nào, chương trình thường tổ chức ra sao và phần mềm chạy nó có giấy phép gì. Một câu trả lời không tự quyết câu còn lại.
+
+Java kiểm kiểu tĩnh: compiler biết kiểu biến/biểu thức trước khi chạy. Python kiểm nhiều phép tương thích khi thực hiện; tên có thể gắn với đối tượng kiểu khác nhưng đối tượng vẫn có kiểu. Cả hai hỗ trợ viết các bước lệnh; Java tổ chức qua lớp, còn Python còn thuận tiện cho các hàm và nhiều phong cách khác. CPython thường dịch sang bytecode riêng rồi thực thi; Java thường đi từ javac tới bytecode rồi JVM, có thể thông dịch/JIT. Không lấy nhãn “có bytecode” để suy ra “kiểu động”.
 :::
 
-## 3. Từ vựng, cú pháp và dữ liệu
+## 3. Nhìn một dòng mã và cách chia khối
 
-:::definition Từ vựng, cú pháp và dữ liệu
-Java dùng `//`, `/*...*/`, dấu chấm phẩy và cặp ngoặc nhọn cho block; Python dùng `#`, dấu hai chấm và thụt lề có ý nghĩa. Tên phân biệt hoa/thường ở cả hai. Java int hữu hạn 32 bit; Python int hỗ trợ số nguyên độ lớn tùy bộ nhớ, không tràn 32 bit như int. Java boolean dùng true/false, Python bool dùng True/False. Python không có char riêng như Java: một ký tự thường biểu diễn bằng str độ dài 1.
+:::definition Nhìn một dòng mã và cách chia khối
+Trong Java, bạn quen với `//`, dấu chấm phẩy và ngoặc nhọn. Python dùng `#` để chú thích và dùng dấu hai chấm cùng thụt lề để chia khối. Viết sai thụt lề có thể làm mã không chạy hoặc làm thay khối lệnh. Tên đều phân biệt hoa/thường.
+
+Java int có miền 32 bit; Python int có thể lớn hơn tùy bộ nhớ, nên không tràn ở đúng mốc int của Java. Java viết true/false, Python viết True/False. Python thường dùng chuỗi dài 1 cho một ký tự chứ không có kiểu char riêng tương ứng Java.
 :::
 
-## 4. Các điểm khác phải kiểm chứng
+## 4. Cùng dấu chia nhưng có thể khác kết quả
 
-:::definition Các điểm khác phải kiểm chứng
-Java int `/` cắt về 0; Python `/` trả phép chia thực và `//` làm tròn xuống âm vô cùng. Vì thế -7/3 trong Java là -2 còn -7//3 trong Python là -3. Java String== so tham chiếu, equals so nội dung; Python str== so nội dung, is so đồng nhất. Java array có độ dài cố định; Python list thay đổi độ dài và chứa tham chiếu đối tượng. Python list.append là thêm cuối, không phải phép gán theo chỉ số.
+:::definition Cùng dấu chia nhưng có thể khác kết quả
+Với số âm, hãy thật sự thử thay vì đoán. Java `-7/3` với int cho -2 vì cắt phần lẻ về 0. Python `-7//3` cho -3 vì lấy phía thấp hơn; `/` của Python là phép chia thực.
+
+So chuỗi cũng cần chú ý: Java dùng equals để so nội dung, còn == so tham chiếu. Python dùng == cho nội dung chuỗi, is cho đồng nhất đối tượng. Mảng Java có độ dài cố định, còn danh sách Python (list) có thể thêm/bớt; append là thêm một mục cuối, không thay ô đang có.
 :::
 
-## 5. Bảng ánh xạ bắt buộc
+## 5. Lập một bảng để học không bỏ sót
 
-:::definition Bảng ánh xạ bắt buộc
-Bảng dưới đây dùng như checklist để nhóm điền thêm snippet và evidence. Mỗi hàng phải có ví dụ chạy ở cả hai phía, không chỉ ghi từ khóa.
+:::definition Lập một bảng để học không bỏ sót
+Mỗi hàng trong bảng dưới là một việc bạn cần thử: ghi chú, tạo biến, tính toán, đọc/in, rẽ nhánh, lặp, viết hàm hoặc xử lý tập dữ liệu. Bắt đầu bằng một dữ liệu thật nhỏ, viết mã ở cả hai ngôn ngữ rồi dự đoán trước khi chạy.
+
+Bảng đối chiếu cấu trúc (construct mapping) không chỉ là hai cột từ khóa. Bên cạnh mỗi cặp, hãy ghi kết quả thử và một điều khác cần nhớ, như chia số âm hoặc cách so chuỗi. Nếu nhóm được giao ngôn ngữ khác, thay cột Python bằng tài liệu chính thức của ngôn ngữ ấy.
 :::
 | Mục | Java 21 | Python 3 |
 |---|---|---|
@@ -75,52 +121,54 @@ Bảng dưới đây dùng như checklist để nhóm điền thêm snippet và 
 | Kiểu số/logic/chuỗi | int, double, boolean, String, char | int, float, bool, str; không char riêng |
 | Biến/khai báo | int n=6; | n=6; tên gắn đối tượng |
 | Toán tử/biểu thức | &&, &#124;&#124;, !, chia int/ | and, or, not; / và // khác |
-| Input/output | Scanner, println, printf | input, print, f-string |
+| dữ liệu vào/ra | Scanner, println, printf | dữ liệu đầu vào, print, f-string |
 | Rẽ nhánh | if/else if/else | if/elif/else |
 | Lặp | while; for; enhanced for | while; for x in iterable |
 | Hàm/phương thức | static int f(int n) | def f(n): |
 | Mảng/list | int []; ArrayList<Integer> | list; append; len |
 | Tham chiếu | Sao chép giá trị tham chiếu | Name binding tới đối tượng |
 
-## 6. Ưu nhược và chọn ứng dụng
+## 6. Chọn công cụ theo việc mình cần làm
 
-:::definition Ưu nhược và chọn ứng dụng
-Python ít cú pháp khai báo, thư viện phong phú và thuận tiện thử ý tưởng; đánh đổi là một số lỗi kiểu xuất hiện khi chạy và vòng lặp thuần Python có thể chậm hơn mã native/JIT cho tác vụ tương tự. Java có kiểm tra kiểu sớm, hệ công cụ và runtime rộng, phù hợp ứng dụng backend lâu dài; thường cần nhiều cấu trúc khai báo hơn và môi trường JVM. Không kết luận tốc độ chỉ từ tên ngôn ngữ: workload, thuật toán, implementation và thư viện quyết định. Báo cáo chọn ứng dụng phải nêu tiêu chí cụ thể, nguồn và giới hạn.
+:::definition Chọn công cụ theo việc mình cần làm
+Nếu cần thử nhanh một ý tưởng hoặc làm một đoạn tự động hóa nhỏ, Python thường ít dòng khai báo và có nhiều thư viện. Nhưng một số lỗi kiểu chỉ lộ khi chạy; vòng lặp viết thuần Python cũng có thể chậm hơn cách làm khác cho cùng công việc.
+
+Java có kiểm kiểu sớm và bộ công cụ rộng, thường hợp với ứng dụng máy chủ phát triển lâu dài; đổi lại có thể cần nhiều phần khai báo và môi trường JVM. Không nói một ngôn ngữ luôn nhanh hoặc luôn tốt hơn. Hãy nêu việc cần làm, thuật toán, thư viện, bản cài đặt và điều bạn chưa đo.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Chuyển khái niệm cần giữ ngữ nghĩa, không chỉ cú pháp
-**Điều kiện.** Đầu vào, miền kiểu, thứ tự đánh giá, quy ước chia/chỉ số và tác dụng phụ đã được xác định ở cả hai phía.
+:::theorem Dịch ý tưởng, đừng chỉ thay từ khóa
+**Khi nào dùng được?** Bạn đã chốt cùng yêu cầu, đầu vào và cách hiểu về phép chia, kiểu số, chỉ số, thứ tự tính và các thay đổi lên dữ liệu ở hai phía.
 
-**Kết luận.** Hai snippet được xem là tương đương cho tác vụ khi cùng ánh xạ input hợp lệ thành output và trạng thái đúng đặc tả; không buộc source phải giống từng dòng.
+**Điều bạn có thể kết luận.** Hai đoạn mã giải cùng việc khi chúng cho kết quả và trạng thái đúng yêu cầu trên dữ liệu đang xét. Chúng không cần giống nhau từng dòng.
 
-**Nếu bỏ điều kiện.** Thay Java -7/3 bằng Python -7//3 giữ “chia nguyên” về tên nhưng cho kết quả khác. Thay Java String== bằng Python str== cũng đổi ý nghĩa đồng nhất thành nội dung.
+**Thử bỏ một điều kiện xem sao.** Thay Java -7/3 bằng Python -7//3 chỉ vì cùng được gọi là “chia nguyên” sẽ cho kết quả khác. Thay Java String== bằng Python str== cũng đổi điều đang được so sánh.
 :::
-:::proof Giải thích quy tắc
-Ý nghĩa của toán tử và kiểu là một phần ngữ nghĩa. Chuyển chương trình phải bảo toàn quan hệ input→output theo hợp đồng; khớp ký hiệu bề ngoài chưa đủ.
+:::proof Vì sao cách này đúng?
+Khi đọc đề “cộng các số”, điều quan trọng là những số nào được cộng và kết quả cần có. Từ khóa chỉ là cách viết các bước đó. Nếu ý nghĩa của phép chia hoặc kiểu số thay đổi, cùng ký hiệu cũng có thể làm chương trình giải một việc khác.
 :::
 :::figure v1-12-1-h3
-Input âm làm lộ khác biệt mà ví dụ dương có thể che mất.
+Hãy so ngay -7 chia 3: đây là lý do bạn phải hiểu quy tắc, không chỉ chép dấu chia.
 :::
 
 ## Quy trình áp dụng
 
-:::strategy Các bước
-1. Chốt ngôn ngữ và implementation/phiên bản sẽ khảo sát; dùng tài liệu chính thức.
-2. Tách các trục: lịch sử/mục đích, mô hình dịch, kiểu, paradigm và giấy phép implementation.
-3. Lập các hàng ánh xạ trước, chọn input nhỏ có biên.
-4. Viết snippet độc lập, dự đoán output rồi chạy cả hai.
-5. Ghi khác biệt và tác động; hoàn thành danh sách nguồn, AI declaration và phân công thuyết trình.
+:::strategy Làm theo thứ tự này
+1. Chọn rõ ngôn ngữ và bản phần mềm sẽ chạy; mở tài liệu chính thức.
+2. Ghi riêng lịch sử/mục đích, cách chạy, kiểu dữ liệu, phong cách lập trình và giấy phép.
+3. Lập các hàng đối chiếu; mỗi hàng chọn một dữ liệu nhỏ, có thêm ca ở biên.
+4. Viết, dự đoán và chạy đoạn mã ở hai phía; ghi lại chỗ khác.
+5. Hoàn thiện nguồn, phân công giải thích và khai báo việc dùng AI nếu có.
 :::
 :::figure v1-12-1-h4
-Chỉ ghi từ khóa vào hai cột chưa chứng minh rằng bạn hiểu hành vi.
+Mỗi hàng đối chiếu cần một dữ liệu cụ thể, hai đoạn mã đã chạy và lời giải thích về kết quả.
 :::
 
 ## Ví dụ giải mẫu theo dạng
 
-:::example Ví dụ 1 — Lexical và biến có tên {level=1 dang=D1}
-So khai báo và phép tăng đơn giản.
+:::example Ví dụ 1 — Viết biến và chú thích theo hai cách {level=1 dang=D1}
+Bạn có 18 phút học, học thêm 7 phút. Java và Python sẽ viết ra sao?
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -140,22 +188,21 @@ study_minutes += 7
 print(study_minutes)
 ```
 
-:::solution 
-**Nhận dạng.** So khai báo và phép tăng đơn giản.
+:::solution
+**Cùng đọc mã.** Cả hai cùng giữ một số rồi cộng thêm, dù cách khai báo khác nhau.
 
-**Giải.**
+1. Java khai báo int studyMinutes=18; Python gắn tên study_minutes với số 18.
+2. Hai bên đều cộng thêm 7, nên giá trị thành 25.
+3. Java dùng // cho chú thích; Python dùng #. Chú thích không tham gia phép cộng.
 
-1. Java khai báo kiểu int và kết thúc lệnh bằng; .
-2. Python gắn tên vào số nguyên và dùng # cho comment; 18+7=25 ở cả hai.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Chạy riêng hai đoạn và so số in ra, đừng đòi mã phải giống chữ nhau.
 
 **Đáp số.** Hai bản đều in `25`.
 :::
 
 :::
-:::example Ví dụ 2 — Kiểu số và logic {level=1 dang=D2}
-So biểu thức tính và điều kiện Boolean.
+:::example Ví dụ 2 — Kiểu số và câu trả lời đúng/sai {level=1 dang=D2}
+Tính 9 chia 4 rồi hỏi kết quả có lớn hơn 2 không.
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -178,22 +225,21 @@ print(ratio)
 print(ready)
 ```
 
-:::solution 
-**Nhận dạng.** So biểu thức tính và điều kiện Boolean.
+:::solution
+**Cùng đọc mã.** Đầu tiên tính số thực, sau đó mới so sánh.
 
-**Giải.**
+1. Java có 9.0 nên tính chia thực; Python dùng / cũng cho 2.25.
+2. 2.25 lớn hơn 2 nên câu trả lời là đúng.
+3. Java in true, Python in True; khác chữ hoa không có nghĩa khác kết quả logic.
 
-1. Java 9.0 làm phép chia thực; Python/ cũng chia thực.
-2. 2.25>2 đúng; cách viết giá trị bool khi in khác nhau.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Đọc được cả hai dòng: một dòng số và một dòng trả lời điều kiện.
 
 **Đáp số.** Java in 2.25 và true; Python in 2.25 và True.
 :::
 
 :::
-:::example Ví dụ 3 — Nhập số và xuất kết quả {level=2 dang=D3}
-Đọc số 6 rồi in gấp đôi; test input cố định.
+:::example Ví dụ 3 — Nhập số rồi nhân đôi {level=2 dang=D3}
+Đầu vào là số 6. Ta cần in gấp đôi chứ không lặp chữ "6" hai lần.
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -212,24 +258,23 @@ n = int(input())
 print(n * 2)
 ```
 
-Input thử: `6`.
+dữ liệu đầu vào thử: `6`.
 
-:::solution 
-**Nhận dạng.** Đọc số 6 rồi in gấp đôi; test input cố định.
+:::solution
+**Cùng đọc mã.** Dữ liệu bàn phím là văn bản, nên phải đọc thành số trước khi nhân.
 
-**Giải.**
+1. Java dùng Scanner và nextInt để nhận số 6.
+2. Python dữ liệu đầu vào trả chuỗi; int(...) đổi chuỗi đó thành số.
+3. Cả hai nhân 6*2 và in 12.
 
-1. Java Scanner phân tích token thành int.
-2. Python input trả str, phải int(...) trước phép nhân số.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Dùng cùng dữ liệu 6 ở hai lần chạy để so sánh đúng cùng tác vụ.
 
 **Đáp số.** Hai bản đều in `12`.
 :::
 
 :::
-:::example Ví dụ 4 — Rẽ nhánh có biên {level=2 dang=D4}
-Phân loại số 0 là không âm.
+:::example Ví dụ 4 — Rẽ nhánh tại số 0 {level=2 dang=D4}
+Chương trình phân biệt số âm với số không âm. Số 0 đi vào đâu?
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -250,22 +295,21 @@ else:
     print("nonnegative")
 ```
 
-:::solution 
-**Nhận dạng.** Phân loại số 0 là không âm.
+:::solution
+**Cùng đọc mã.** Kiểm điều kiện n<0 trước, rồi chọn đúng một nhánh.
 
-**Giải.**
+1. Với n=0, câu hỏi 0<0 có câu trả lời sai.
+2. Cả Java và Python đều đi vào else và in nonnegative.
+3. Python dùng thụt lề để chỉ phần lệnh thuộc từng nhánh.
 
-1. Điều kiện 0<0 sai.
-2. Hai bản chọn nhánh else; Python block được xác định bằng thụt lề.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Không xếp 0 vào nhóm âm; dùng nó để kiểm dấu so sánh ở biên.
 
 **Đáp số.** `nonnegative`.
 :::
 
 :::
-:::example Ví dụ 5 — Lặp cùng miền nửa kín {level=2 dang=D5}
-Tính tổng các số 1 đến 4.
+:::example Ví dụ 5 — Lặp qua cùng các số {level=2 dang=D5}
+Cộng từ 1 tới 4 bằng một vòng lặp Java và một vòng lặp Python.
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -286,22 +330,21 @@ for i in range(1, 5):
 print(total)
 ```
 
-:::solution 
-**Nhận dạng.** Tính tổng các số 1 đến 4.
+:::solution
+**Cùng đọc mã.** Hãy viết ra những số thực sự được duyệt.
 
-**Giải.**
+1. Java bắt đầu 1 và dừng khi i không còn nhỏ hơn 5, nên đi qua 1,2,3,4.
+2. Python range(1,5) cũng không gồm mốc cuối 5.
+3. Các lần cộng cho 1,3,6,10.
 
-1. Java i nhận 1, 2, 3, 4; Python range(1, 5) cũng bỏ 5.
-2. Tổng 1+2+3+4=10.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Hai cách đều cho 10 vì duyệt cùng bốn số, không phải vì cùng có chữ for.
 
 **Đáp số.** `10`.
 :::
 
 :::
-:::example Ví dụ 6 — Hàm có tham số và trả về {level=2 dang=D6}
-Chuyển phút sang giây bằng hàm riêng.
+:::example Ví dụ 6 — Viết hàm nhận một giá trị {level=2 dang=D6}
+Ta muốn đổi 7 phút thành giây bằng một hàm để dùng lại.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -326,22 +369,21 @@ def seconds(minutes):
 print(seconds(7))
 ```
 
-:::solution 
-**Nhận dạng.** Chuyển phút sang giây bằng hàm riêng.
-
-**Giải.**
+:::solution
+**Cùng đọc mã.** Một hàm nhận số phút, tính rồi trả kết quả cho nơi gọi.
 
 1. Đưa 7 vào tham số minutes.
-2. Nhân 60 cho 420; return đưa kết quả về người gọi.
+2. Hàm nhân 60, được 420.
+3. return đưa số ấy về; lệnh print/println mới là chỗ hiện nó ra màn hình.
 
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Phân biệt “hàm trả 420” với “lệnh in 420”; bỏ lệnh in thì hàm vẫn tính được nhưng bạn không nhìn thấy.
 
 **Đáp số.** `420`.
 :::
 
 :::
-:::example Ví dụ 7 — Mảng và danh sách {level=2 dang=D7}
-Lưu số phút rồi tổng hợp và thêm một mục vào list.
+:::example Ví dụ 7 — Tập dữ liệu có thêm được không? {level=2 dang=D7}
+Ta có 10 và 15 phút, rồi muốn thêm một mục 5 phút.
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -374,22 +416,21 @@ a.append(5)
 print(len(a))
 ```
 
-:::solution 
-**Nhận dạng.** Lưu số phút rồi tổng hợp và thêm một mục vào list.
+:::solution
+**Cùng đọc mã.** Mảng Java và các danh sách không giống nhau về khả năng đổi độ dài.
 
-**Giải.**
+1. Mảng ban đầu có hai số, tổng là 25.
+2. ArrayList Java và list Python đều có thao tác thêm 5 vào cuối.
+3. Sau thêm, danh sách có ba mục; phép tính tổng ban đầu đã được thực hiện trước đó.
 
-1. Mảng Java hai phần tử có tổng 25 và độ dài cố định.
-2. ArrayList/Python list có thể thêm 5; số phần tử lúc sau là 3.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Nhìn đúng thời điểm: tổng 25 thuộc dữ liệu trước thêm; số mục 3 thuộc dữ liệu sau thêm.
 
 **Đáp số.** Tổng ban đầu `25`, số mục sau thêm `3`.
 :::
 
 :::
-:::example Ví dụ 8 — Chia nguyên âm không thể dịch máy móc {level=3 dang=D8}
-Thử input âm để kiểm ngữ nghĩa của phép chia.
+:::example Ví dụ 8 — Thử số âm để phát hiện khác biệt {level=3 dang=D8}
+Java -7/3 và Python -7//3 có luôn thay cho nhau được không?
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -403,22 +444,21 @@ Bản Python 3 tương ứng:
 print(-7 // 3)
 ```
 
-:::solution 
-**Nhận dạng.** Thử input âm để kiểm ngữ nghĩa của phép chia.
+:::solution
+**Cùng đọc mã.** Đây là ca mà quy tắc làm tròn thương không giống nhau.
 
-**Giải.**
+1. Java bỏ phần lẻ về 0, nên thương là -2.
+2. Python // lấy phía thấp hơn, nên thương là -3.
+3. Vì kết quả khác, không được dịch một cách máy móc.
 
-1. Java int chia cắt về 0 nên -2.
-2. Python// làm tròn xuống nên -3; biểu thức không tương đương.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Nếu chỉ thử số dương, bạn dễ bỏ sót khác biệt này.
 
 **Đáp số.** Java `-2`, Python `-3`.
 :::
 
 :::
-:::example Ví dụ 9 — Bí danh và sửa đối tượng {level=3 dang=D9}
-Dự đoán alias của tập dữ liệu có đổi cùng không.
+:::example Ví dụ 9 — Hai tên đang chỉ cùng một tập {level=3 dang=D9}
+Gán b=a rồi sửa b[0]; sau đó cho b chỉ tới tập mới. a thay đổi ở bước nào?
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -447,15 +487,14 @@ b = [1]
 print(a[0])
 ```
 
-:::solution 
-**Nhận dạng.** Dự đoán alias của tập dữ liệu có đổi cùng không.
+:::solution
+**Cùng đọc mã.** Tách sửa một ô của đối tượng với gán lại tên tới đối tượng khác.
 
-**Giải.**
+1. Ban đầu a và b cùng tới tập [4,6]. Sửa b[0]=9 làm tập chung thành [9,6].
+2. Gán b sang tập [1] mới chỉ đổi nơi b trỏ tới.
+3. a vẫn chỉ tập cũ có ô đầu 9, nên hai lần đọc a[0] đều in 9.
 
-1. b=a cùng trỏ mảng; sửa ô 0 qua b làm a[0]=9.
-2. Gán b sang mảng/list mới chỉ đổi tên b; a vẫn giữ đối tượng cũ.
-
-**Kiểm tra.** Đã đặt expected từ phân tích trước; bộ kiểm chạy Java 21 và Python 3 riêng rồi đối chiếu output.
+**Tự đối chiếu.** Vẽ hai mũi tên trước và sau từng lệnh; ý tưởng này dùng được ở cả hai ngôn ngữ.
 
 **Đáp số.** Cả hai bản in `9` rồi `9`.
 :::
@@ -464,17 +503,21 @@ print(a[0])
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Kiểu động nghĩa giá trị không có kiểu. **Đúng:** Đối tượng vẫn có kiểu; thời điểm kiểm phép toán khác Java.
-- **Sai:** Python list là mảng Java đổi tên. **Đúng:** Xét độ dài thay đổi, kiểu phần tử và thao tác.
-- **Sai:** Giống output dương thì mọi input đều tương đương. **Đúng:** Thử số âm, 0, rỗng và lỗi kiểu.
-- **Sai:** Mã nguồn mở của implementation là tính chất cú pháp. **Đúng:** Tách giấy phép phần mềm khỏi đặc tả ngôn ngữ.
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Nói kiểu động là không có kiểu.
+  **Cách nên làm:** Đối tượng vẫn có kiểu; thời điểm kiểm nhiều phép toán là lúc thực hiện.
+- **Cách dễ sai:** Gọi list Python là mảng Java đổi tên.
+  **Cách nên làm:** Xem riêng độ dài, kiểu phần tử và các thao tác được phép.
+- **Cách dễ sai:** Hai ví dụ dương cùng kết quả nên kết luận mọi dữ liệu đều như nhau.
+  **Cách nên làm:** Thử thêm số âm, 0, rỗng và lỗi kiểu.
+- **Cách dễ sai:** Lấy giấy phép của một phần mềm để mô tả cú pháp ngôn ngữ.
+  **Cách nên làm:** Tách bộ quy tắc ngôn ngữ khỏi bản phần mềm và giấy phép của nó.
 :::
 
 | Dễ nhầm | Cách phân biệt |
 |---|---|
 | Tĩnh / động | Thời điểm ràng buộc và kiểm kiểu, không phải compiled/interpreted. |
-| Java / CPython bytecode | Hai định dạng và runtime khác; không chạy chéo. |
+| Java / CPython bytecode | Hai định dạng và môi trường thực thi khác; không chạy chéo. |
 | Array / list | Độ dài cố định / thường có thao tác tăng giảm. |
 | == / is ở Python | Bằng giá trị / đồng nhất đối tượng. |
 
@@ -501,63 +544,51 @@ Dùng kiến thức này ở [[v1-12-2]].
 
 | English | Tiếng Việt |
 |---|---|
-| implementation | bản cài đặt ngôn ngữ |
+| bản cài đặt | bản cài đặt ngôn ngữ |
 | dynamic typing | định kiểu động |
 | static typing | định kiểu tĩnh |
-| multi-paradigm | đa mô hình lập trình |
+| multi-cách tổ chức chương trình | đa mô hình lập trình |
 | name binding | gắn tên với đối tượng |
 | construct mapping | ánh xạ cấu trúc |
-| open source | mã nguồn mở |
+| open mã nguồn | mã nguồn mở |
 
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Python kiểu động nghĩa 2+"x" luôn hợp lệ phải không?
-
+Python có kiểu động nghĩa là 2+"x" luôn tính được phải không?
 :::answer Không
-Đối tượng có kiểu; phép cộng số với str không được ngầm chấp nhận như nối String của Java.
+Không. Đối tượng vẫn có kiểu và phép cộng số với chuỗi như vậy không hợp lệ.
 :::
-
 :::
 :::quiz Câu 2
-Java for i<4 tương ứng range(4) gồm các giá trị nào?
-
+Nếu Java bắt đầu i=0 rồi lặp khi i<4, range(4) của Python đi qua những số nào?
 :::answer 0, 1, 2, 3 nếu bắt đầu 0
-Mốc 4 bị loại, không chạy đến 4.
+Cùng các số 0,1,2,3. Mốc 4 là điểm dừng, không nằm trong dãy.
 :::
-
 :::
 :::quiz Câu 3
-Có thể gọi mọi Python implementation là CPython không?
-
+Mọi phần mềm chạy Python có phải đều là CPython không?
 :::answer Không
-CPython chỉ là một implementation; JIT/bytecode có thể khác.
+Không. CPython là một bản cài đặt; chi tiết bytecode và JIT có thể khác ở bản khác.
 :::
-
 :::
 :::quiz Câu 4
 Java -7/3 có bằng Python -7//3 không?
-
 :::answer Không
-Một bên cắt về 0, bên kia floor; input âm là phản ví dụ.
+Không. Java cho -2, Python cho -3; số âm làm lộ quy tắc khác nhau.
 :::
-
 :::
 :::quiz Câu 5
-Python list b=a rồi b [0]=9 có thể đổi a không?
-
+Python b=a rồi b[0]=9 có thể làm a đổi theo không?
 :::answer Có
-Hai tên đang cùng gắn với đối tượng list, khác với chỉ gán b sang list mới.
+Có nếu hai tên cùng gắn với một list. Đó là sửa list chung; gán b sang list mới là việc khác.
 :::
-
 :::
 :::quiz Câu 6
-Workshop có trọng số riêng rõ trong bảng chấm không?
-
+Có được tự thêm một phần trăm điểm riêng cho workshop không?
 :::answer Không
-Syllabus có hoạt động nhưng không tách phần trăm, không tự cộng thêm vào tổng.
+Không. Syllabus có hoạt động workshop nhưng bảng đánh giá không tách trọng số cho nó.
 :::
-
 :::
 
 ## Nguồn đối chiếu
@@ -569,4 +600,4 @@ Syllabus có hoạt động nhưng không tách phần trăm, không tự cộng
 - [Python History and License](https://docs.python.org/3/license.html) — Đã mở lịch sử và giấy phép.
 - [Python dis](https://docs.python.org/3/library/dis.html) — Đã mở chú thích bytecode là chi tiết cài đặt CPython.
 - [Python Execution Model](https://docs.python.org/3/reference/executionmodel.html) — Đã mở name binding và execution frame.
-- [Oracle 21 HotSpot](https://docs.oracle.com/en/java/javase/21/vm/java-hotspot-virtual-machine-performance-enhancements.html) — Đã mở giải thích tối ưu runtime/tiered compilation.
+- [Oracle 21 HotSpot](https://docs.oracle.com/en/java/javase/21/vm/java-hotspot-virtual-machine-performance-enhancements.html) — Đã mở giải thích tối ưu môi trường thực thi/tiered compilation.

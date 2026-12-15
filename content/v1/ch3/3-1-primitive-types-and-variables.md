@@ -15,13 +15,49 @@ next: [v1-3-2]
 
 # 3.1 Kiểu nguyên thủy và biến (Primitive Types and Variables)
 
+## Thử ngay · Lưu điểm trước và sau một lượt chơi
+
+Bạn có 8 điểm, sau đó nhặt thêm 3 đồng xu. Mỗi đồng xu được 1 điểm. Làm thế nào để cuối lượt vẫn in được cả điểm cũ và điểm mới?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int score = 8;
+        int before = score;
+        score = score + 3;
+        System.out.println(before);
+        System.out.println(score);
+    }
+}
+```
+
+```text
+8
+11
+```
+
+1. `int` báo rằng ta muốn giữ một số nguyên. Đặt tên cho ô đầu là `score` và ghi số 8 vào đó.
+2. `before` là một ô khác. Ta chép **số 8 ở thời điểm này** vào ô thứ hai.
+3. Lấy 8 cộng 3 rồi ghi 11 vào ô `score`. Lệnh này không đụng đến `before`.
+4. In ô thứ hai trước rồi mới in ô đầu.
+
+**Thử sửa.** Đổi `score + 3` thành `score - 3`. Bạn đoán màn hình sẽ in gì?
+
+```text
+8
+5
+```
+
+Bị trừ điểm cũng không làm thay đổi số đã chép. Bạn thử tự viết thêm một lệnh in hiệu giữa điểm mới và điểm cũ.
+
 :::summary Tóm tắt 1 phút
-Biến có tên, kiểu và giá trị tại một thời điểm. Java có tám kiểu nguyên thủy; chọn kiểu theo miền và thao tác cần dùng. Khai báo, khởi tạo và cập nhật là các việc khác nhau. Biến cục bộ phải được gán trước khi đọc; tràn số và độ chính xác không được bỏ qua khi lập luận về kết quả.
+Biến là chỗ giữ một giá trị để dùng lại bằng tên. Chọn kiểu để Java biết ô đó có thể giữ những gì. Khi gán một số từ ô này sang ô kia, hai ô giữ hai bản riêng.
 :::
 :::goals Học xong làm được
-- Liệt kê tám kiểu nguyên thủy và chọn kiểu phù hợp.
-- Khai báo, khởi tạo, cập nhật và đặt tên đúng quy ước.
-- Vết bản sao giá trị nguyên thủy và nhận ra tràn hoặc thiếu khởi tạo.
+- Khai báo biến và đặt tên theo ý nghĩa.
+- Chọn kiểu cho số đếm, số đo và câu trả lời đúng hoặc sai.
+- Nhận ra lúc một phép nhân cho kết quả quá lớn.
 :::
 :::recall Dùng lại kiến thức
 Token ở [[v1-1-4]]; phép gán và trạng thái ở [[v1-2-4]].
@@ -33,43 +69,66 @@ Hãy hình dung một biến là ô có nhãn và quy tắc chứa dữ liệu. 
 Tên và kiểu không tự đổi khi gán một giá trị mới.
 :::
 
-## 1. Biến, khai báo và khởi tạo
+## 1. Tạo một biến rồi dùng lại
 
-:::definition Biến, khai báo và khởi tạo
-Biến (variable) là vị trí giữ một giá trị thuộc kiểu xác định trong mô hình chương trình. `int count;` là khai báo; `count=3;` là phép gán; `int count=3;` vừa khai báo vừa khởi tạo. Vế phải được tính trước khi giá trị được ghi vào biến. Đọc thành lời: biến có thể đổi giá trị nhưng kiểu của nó không tự đổi theo lần gán mới.
+:::definition Tạo một biến rồi dùng lại
+`int score;` báo cho Java tên và kiểu của biến (variable). Đó là **khai báo** (declaration). Lệnh `score = 8;` đặt giá trị vào biến. Viết `int score = 8;` để vừa khai báo vừa cho giá trị đầu tiên, gọi là **khởi tạo** (initialization).
+
+Bạn có thể đổi số đang lưu, nhưng một ô đã khai báo là `int` không thể nhận văn bản.
 :::
 :::figure v1-3-1-h2
 String không có trong ba nhóm nguyên thủy này.
 :::
 
-## 2. Tám kiểu nguyên thủy
+## 2. Dùng kiểu nào để lưu dữ liệu?
 
-:::definition Tám kiểu nguyên thủy
-Java có tám kiểu nguyên thủy (primitive types). Bốn kiểu nguyên có dấu là byte (8 bit, từ -128 đến 127), short (16 bit, từ -32768 đến 32767), int (32 bit, từ -2147483648 đến 2147483647) và long (64 bit, từ -9223372036854775808 đến 9223372036854775807). char là số nguyên không dấu 16 bit trong miền 0..65535, dùng cho một đơn vị mã UTF-16. float và double biểu diễn số dấu phẩy động gần đúng theo định dạng 32 và 64 bit. boolean chỉ có true và false; không suy từ đó một kích thước lưu trữ chung cho mọi ngữ cảnh. String là lớp, thuộc nhóm kiểu tham chiếu.
+:::definition Dùng kiểu nào để lưu dữ liệu?
+Hãy bắt đầu với `int` cho số đếm, `double` cho số đo có phần lẻ và `boolean` cho câu trả lời đúng hoặc sai. Khi cần tra giới hạn, Java có tám kiểu nguyên thủy (primitive types).
+
+| Kiểu | Dùng để lưu | Giới hạn hoặc độ rộng |
+|---|---|---|
+| `byte` | Số nguyên nhỏ | 8 bit, −128 đến 127 |
+| `short` | Số nguyên | 16 bit, −32 768 đến 32 767 |
+| `int` | Số nguyên thường dùng | 32 bit, −2 147 483 648 đến 2 147 483 647 |
+| `long` | Số nguyên lớn | 64 bit, −9 223 372 036 854 775 808 đến 9 223 372 036 854 775 807 |
+| `char` | Một đơn vị mã UTF-16 | 16 bit, 0 đến 65 535 |
+| `float` | Số gần đúng | 32 bit |
+| `double` | Số gần đúng | 64 bit |
+| `boolean` | Đúng hoặc sai | `true` hoặc `false` |
+
+Bit là một chữ số 0 hoặc 1 mà máy dùng để biểu diễn dữ liệu. Hai giá trị của `boolean` không cho biết nó luôn chiếm bao nhiêu bit trong bộ nhớ. `String` là lớp dùng cho văn bản, thuộc nhóm tham chiếu.
 :::
 
-## 3. Literal và cách chọn kiểu
+## 3. Cách viết số và chữ trong code
 
-:::definition Literal và cách chọn kiểu
-Literal là giá trị viết trực tiếp trong source. Literal số nguyên thập phân thông thường có kiểu int; thêm hậu tố L để viết long. Literal dấu phẩy động mặc định là double; thêm F khi cần float. char dùng nháy đơn, String dùng nháy kép. Chọn int cho bộ đếm vừa miền, long cho tổng hoặc tích lớn, double cho đo lường gần đúng và boolean cho điều kiện. Với tiền cần chính xác, thường chọn đơn vị tiền nguyên nhỏ nhất hoặc BigDecimal; BigDecimal không là trọng tâm PPJ101.
+:::definition Cách viết số và chữ trong code
+`8`, `8L`, `8.0` và `8.0F` là các giá trị viết trực tiếp (literal). Số nguyên thập phân bình thường dùng `int`. Thêm `L` để chỉ `long`. Số có dấu chấm mặc định là `double`, thêm `F` nếu muốn `float`. Dùng nháy đơn cho `'A'` và nháy kép cho `"An"`.
+
+Để tính tiền chính xác, có thể chọn đơn vị nhỏ nhất và lưu số nguyên. `BigDecimal` cũng dùng cho số thập phân chính xác, bạn chưa cần học sâu ở bài này.
 :::
 
-## 4. Tên có ý nghĩa và biến final
+## 4. Tên nào giúp bạn đọc lại bài?
 
-:::definition Tên có ý nghĩa và biến final
-Biến/phương thức thường dùng lowerCamelCase, lớp dùng UpperCamelCase. Tên nên diễn đạt vai trò và đơn vị, như totalMinutes. `final int MAX_ITEMS=100;` cấm gán lại biến sau khi đã gán hợp lệ. Nếu biến final chứa tham chiếu, đối tượng được trỏ tới vẫn có thể thay đổi nội dung; final không đồng nghĩa immutable. Tên phải hợp lệ và không trùng từ khóa. Dấu gạch dưới đơn lẻ `_` không là tên hợp lệ trong Java 21. Vi phạm quy ước kiểu chữ có thể chỉ làm mã khó đọc, chứ không nhất thiết gây lỗi biên dịch.
+:::definition Tên nào giúp bạn đọc lại bài?
+`totalMinutes` gợi cả ý nghĩa lẫn đơn vị. Tên biến và phương thức thường bắt đầu bằng chữ thường, tên lớp bắt đầu bằng chữ hoa. Đó là quy ước giúp dễ đọc. Dùng từ khóa hoặc chỉ riêng `_` làm tên lại là lỗi trong Java 21.
+
+`final int MAX_ITEMS = 100;` đặt giới hạn một lần, không cho gán lại. Nếu `final` dùng với một mảng, bạn vẫn có thể sửa phần tử, chỉ không thể đổi biến sang mảng khác.
 :::
 
-## 5. Giá trị mặc định và chắc chắn đã gán
+## 5. Chưa gán thì có sẵn số 0 không?
 
-:::definition Giá trị mặc định và chắc chắn đã gán
-Field và phần tử mảng được khởi tạo mặc định: số là 0, boolean là false, char là đơn vị mã 0, tham chiếu là null. Biến cục bộ (local variable) phải được compiler xác nhận chắc chắn đã gán (definite assignment) trước khi đọc. Vì vậy `int n; System.out.println(n);` không hợp lệ. Không lấy quy tắc mặc định của field để suy ra local cũng tự bằng 0. Phạm vi của biến cục bộ được học tiếp ở [[v1-6-2]].
+:::definition Chưa gán thì có sẵn số 0 không?
+Với biến khai báo trong `main`, bạn phải gán trước khi đọc. Trình dịch phải chắc rằng mọi đường chạy tới lần đọc đều đã gán giá trị (definite assignment). Xem thêm [[v1-6-2]].
+
+Biến của lớp hoặc đối tượng (field) và phần tử mảng được cấp giá trị mặc định. Số bắt đầu ở 0, `boolean` là `false`, `char` có mã 0 và tham chiếu là `null`.
 :::
 
-## 6. Cập nhật, tiền tố/hậu tố và tràn
+## 6. Tăng điểm và giới hạn của kiểu số
 
-:::definition Cập nhật, tiền tố/hậu tố và tràn
-`count=count+1`, `count++` và `++count` đều tăng biến. Nếu dùng trong biểu thức, hậu tố trả giá trị trước tăng, còn tiền tố trả giá trị sau tăng. Gán kết hợp như `+=` có chuyển kiểu về kiểu vế trái, nên không được thay chữ máy móc mà bỏ qua kiểu. int và long có miền hữu hạn; phép toán nguyên bị tràn không tự ném ngoại lệ. Nếu cần phép nhân long, phải làm ít nhất một toán hạng trở thành long trước khi nhân.
+:::definition Tăng điểm và giới hạn của kiểu số
+Khi đứng riêng, `score++` và `++score` đều tăng một. Khi lấy kết quả để dùng, dấu tăng phía sau cho giá trị cũ, phía trước cho giá trị mới. `+=` cộng rồi gán lại, có bước đổi về kiểu biến bên trái.
+
+Số quá lớn có thể **tràn** (overflow) mà không báo lỗi. Muốn nhân hai số lớn bằng `long`, hãy đổi ít nhất một số sang `long` trước khi nhân.
 :::
 
 ## Quy tắc và vì sao đúng
@@ -103,10 +162,10 @@ Phải xem phép tính trung gian, không chỉ kiểu biến nhận cuối.
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — Chọn kiểu và literal {level=2 dang=D1}
 Lưu số lượt 12, tổng lớn 3000000000, nhiệt độ 23,5 và cờ đã xong.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int count = 12;
@@ -120,24 +179,22 @@ boolean done = true;
 System.out.print(count + " " + total + " " + temp + " " + done);
 ```
 
-:::solution 
-**Nhận dạng.** Chọn kiểu từ ý nghĩa và miền dữ liệu, rồi chọn literal phù hợp.
+:::solution
+**Nhận dạng.** Chọn theo dữ liệu cần lưu.
 
 **Giải.**
 
-1. Dùng int cho số lượt, long cho tổng lớn, double cho nhiệt độ và boolean cho cờ.
-2. Literal 3000000000 cần hậu tố L vì vượt miền int.
+1. Số lượt nhỏ dùng `int`. Ba tỷ vượt giới hạn của `int` nên cần `long` cùng chữ `L`.
+2. Nhiệt độ có phần lẻ dùng `double`. Trạng thái đã xong dùng `boolean`.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Xem bốn phần in theo thứ tự khai báo. Chữ `L` chỉ hướng dẫn Java, không xuất hiện khi in.
 
-**Đáp số.** Output: `12 3000000000 23.5 true`.
+**Đáp số.** `12 3000000000 23.5 true`
 :::
 
 :::
 :::example Ví dụ 2 — Khai báo rồi cập nhật {level=2 dang=D2}
 count ban đầu là 4, thêm 3 rồi giảm 1.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int count = 4;
@@ -149,15 +206,15 @@ count--;
 System.out.print(count);
 ```
 
-:::solution 
-**Nhận dạng.** Các lệnh thay đổi lần lượt cùng một ô biến.
+:::solution
+**Nhận dạng.** Cộng rồi giảm.
 
 **Giải.**
 
-1. Gán count=4 trước khi đọc.
-2. Sau cộng 3, count=7; sau giảm 1, count=6.
+1. Bắt đầu ở 4. Lấy 4 cộng 3 được 7, ghi lại vào `count`.
+2. Hai dấu trừ liền nhau làm giảm một, từ 7 còn 6.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Tổng thay đổi là thêm 2 so với ban đầu.
 
 **Đáp số.** `6`.
 :::
@@ -165,8 +222,6 @@ System.out.print(count);
 :::
 :::example Ví dụ 3 — Hai biến nguyên thủy {level=2 dang=D3}
 Thực hiện a=6, b=a rồi a=10.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int a = 6,
@@ -177,15 +232,15 @@ a = 10;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** b nhận giá trị tại thời điểm gán, không giữ một liên kết cập nhật.
+:::solution
+**Nhận dạng.** Hai biến số giữ hai bản riêng.
 
 **Giải.**
 
-1. Sau b=a, cả hai cùng mang số 6 nhưng là hai biến khác nhau.
-2. Gán a=10 chỉ đổi a; b vẫn bằng 6.
+1. Khi sao chép, `a` đang giữ 6 nên `b` nhận 6.
+2. Lệnh tiếp theo chỉ ghi 10 vào `a`.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Giống hai ô điểm đầu bài, số cũ vẫn còn ở ô thứ hai.
 
 **Đáp số.** a bằng `10`, b bằng `6`.
 :::
@@ -194,23 +249,21 @@ System.out.print(a + " " + b);
 :::example Ví dụ 4 — Đọc biến cục bộ chưa gán {level=2 dang=D4}
 Biến cục bộ n chưa khởi tạo có tự được đọc như số 0 không?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 int n;
 
 System.out.print(n);
 ```
 
-:::solution 
-**Nhận dạng.** Đây là kiểm tra definite assignment của compiler.
+:::solution
+**Nhận dạng.** Tìm lần đầu đọc biến.
 
 **Giải.**
 
-1. Khai báo n chưa cung cấp giá trị được phép đọc.
-2. Lệnh in đọc n trước khi compiler thấy một phép gán chắc chắn.
+1. `int n;` chỉ khai báo tên và kiểu.
+2. Lệnh in cần một số cụ thể nhưng chưa có dòng nào cho `n` giá trị.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Nếu muốn bắt đầu bằng 0, hãy tự ghi `int n = 0;`.
 
 **Đáp số.** Lỗi biên dịch: n có thể chưa được khởi tạo.
 :::
@@ -219,32 +272,28 @@ System.out.print(n);
 :::example Ví dụ 5 — Gán lại final {level=2 dang=D5}
 Khai báo final limit=5 rồi cố gán limit=6.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 final int limit = 5;
 
 limit = 6;
 ```
 
-:::solution 
-**Nhận dạng.** Biến final đã nhận giá trị nên không được gán lần nữa.
+:::solution
+**Nhận dạng.** Tìm dấu hiệu cấm gán lại.
 
 **Giải.**
 
-1. Lần khai báo đã gán limit=5.
-2. Lệnh gán 6 vi phạm ràng buộc final.
+1. `final` đi cùng `limit`. Giá trị đầu tiên là 5.
+2. Lệnh gán 6 cố thay giá trị đã có nên trình dịch từ chối.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Lỗi xảy ra dù cả 5 và 6 đều nằm trong khoảng số nguyên.
 
-**Đáp số.** Compiler từ chối phép gán lại.
+**Đáp số.** Lỗi biên dịch vì gán lại biến `final`.
 :::
 
 :::
 :::example Ví dụ 6 — Tràn tại cực đại int {level=2 dang=D6}
 Cộng 1 vào Integer.MAX_VALUE.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int x = Integer.MAX_VALUE;
@@ -252,15 +301,15 @@ int x = Integer.MAX_VALUE;
 System.out.print(x + 1);
 ```
 
-:::solution 
-**Nhận dạng.** Phép cộng được thực hiện trong miền int hữu hạn.
+:::solution
+**Nhận dạng.** Đang ở số lớn nhất có thể giữ.
 
 **Giải.**
 
-1. Giá trị lớn nhất là 2^31−1.
-2. Cộng thêm 1 làm kết quả cuộn sang -2^31; phép toán này không tự ném ngoại lệ.
+1. `Integer.MAX_VALUE` là 2 147 483 647.
+2. Cộng 1 vượt giới hạn. Khi chỉ giữ 32 bit, kết quả quay về số nhỏ nhất của `int`.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Đối chiếu với đầu dưới của hàng `int` trong bảng.
 
 **Đáp số.** `-2147483648`.
 :::
@@ -268,8 +317,6 @@ System.out.print(x + 1);
 :::
 :::example Ví dụ 7 — Nâng kiểu trước phép nhân {level=3 dang=D7}
 So long a=50000*50000 với long b=50000L*50000.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 long a = 50000 * 50000;
@@ -281,15 +328,15 @@ System.out.println(a);
 System.out.print(b);
 ```
 
-:::solution 
-**Nhận dạng.** Kiểu toán hạng quyết định kiểu phép nhân trước khi gán kết quả.
+:::solution
+**Nhận dạng.** Kiểu của phép nhân được chọn trước khi lưu kết quả.
 
 **Giải.**
 
-1. Biểu thức đầu nhân hai int và tràn trước khi chuyển kết quả sang long.
-2. Biểu thức sau có toán hạng long nên giữ được tích 2500000000.
+1. Dòng đầu nhân hai `int` nên 2 500 000 000 vượt giới hạn. Trừ đi 4 294 967 296 cho ra số âm được lưu.
+2. Dòng sau có `L` nên phép nhân dùng `long` ngay từ đầu.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Năm mươi nghìn bình phương phải dương. Dòng âm là dấu hiệu cần kiểm tra tràn số.
 
 **Đáp số.** Hai dòng `-1794967296` và `2500000000`.
 :::
@@ -300,15 +347,15 @@ System.out.print(b);
 
 :::warning Cách sai và cách đúng
 - **Sai:** String là kiểu nguyên thủy thứ chín. **Đúng:** String là lớp và là kiểu tham chiếu.
-- **Sai:** Field có mặc định 0 nên biến cục bộ cũng tự là 0. **Đúng:** Local phải chắc chắn đã gán trước khi đọc.
-- **Sai:** Gán kết quả vào long là tránh mọi tràn. **Đúng:** Nâng kiểu toán hạng trước phép toán có nguy cơ tràn.
+- **Sai:** Biến số khai báo trong `main` tự có sẵn số 0. **Đúng:** Bạn phải gán cho biến đó một giá trị trước khi đọc.
+- **Sai:** Cứ lưu kết quả vào `long` là tránh được tràn số. **Đúng:** Đổi một bên sang `long` trước khi nhân và kiểm xem tích có vừa kiểu này không.
 :::
 
 | Dễ nhầm | Cách phân biệt |
 |---|---|
 | Khai báo / khởi tạo | Giới thiệu biến / gán giá trị ban đầu. |
 | final / immutable | Không gán lại biến / đối tượng không đổi nội dung. |
-| int / long | 32 bit / 64 bit có dấu; cả hai đều có thể tràn. |
+| int / long | 32 bit / 64 bit có dấu chấm phẩy cả hai đều có thể tràn. |
 
 :::note Nhìn trước
 Dùng kiến thức này ở [[v1-3-2]].
@@ -345,47 +392,47 @@ Dùng kiến thức này ở [[v1-3-2]].
 Java có bao nhiêu kiểu nguyên thủy?
 
 :::answer 8
-Gồm bốn kiểu nguyên có dấu, char, float, double và boolean; không tính String.
+Bốn kiểu số nguyên có dấu, hai kiểu số gần đúng, `char` và `boolean`.
 :::
 
 :::
 :::quiz Câu 2
-char có lưu giá trị âm không?
+`char` có lưu số âm không?
 
 :::answer Không
-char không dấu, thuộc miền 0..65535 và biểu diễn đơn vị mã UTF-16.
+Mã của nó nằm từ 0 đến 65 535.
 :::
 
 :::
 :::quiz Câu 3
-Giá trị lớn nhất của byte là bao nhiêu?
+Số lớn nhất của `byte` là bao nhiêu?
 
 :::answer 127
-byte là số nguyên có dấu 8 bit, có miền từ -128 đến 127.
+Đây là kiểu số nguyên có dấu 8 bit, bắt đầu ở −128.
 :::
 
 :::
 :::quiz Câu 4
-a=2; b=a; a++; thì b bằng bao nhiêu?
+Chép 2 từ `a` sang `b` rồi tăng `a`. `b` còn bao nhiêu?
 
 :::answer 2
-b giữ bản sao giá trị cũ, không tăng theo a.
+Hai ô giữ hai bản riêng.
 :::
 
 :::
 :::quiz Câu 5
-long x=50000*50000 có tránh tràn int không?
+Gán tích `50000 * 50000` sang `long` có tránh tràn không?
 
 :::answer Không
-Hai toán hạng int được nhân trước khi gán sang long. Dùng 50000L để nâng kiểu trước phép nhân.
+Phép nhân đã diễn ra trước. Cần dùng `50000L` ngay trong phép tính.
 :::
 
 :::
 :::quiz Câu 6
-Sau final int n=3, có gán n=4 được không?
+Đã khai báo `final int n = 3;` thì còn gán 4 cho `n` được không?
 
 :::answer Không
-Biến final đã gán hợp lệ không được gán lại.
+Từ khóa `final` ngăn việc gán lại.
 :::
 
 :::

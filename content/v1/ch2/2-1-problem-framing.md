@@ -15,16 +15,45 @@ next: [v1-2-2]
 
 # 2.1 Đặc tả bài toán bằng IPO (Problem Framing)
 
-:::note Phạm vi và lưu ý
-Trong chương này, mã giả và lập luận là nội dung chính. Đoạn Java đi kèm dùng đối chiếu kết quả sau khi học cú pháp ở chương 3–6; không cần thuộc Java để làm IPO hoặc bảng vết.
-:::
+## Thử ngay · Rạp phim phải trả lại bao nhiêu tiền?
+
+Bạn mua hai vé giá 35 nghìn mỗi vé, đưa 100 nghìn. Máy thu ngân cần in tiền trả lại. Hãy tính nhẩm trước khi nhìn vào code.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int tickets = 2;
+        int paid = 100;
+        int change = paid - tickets * 35;
+        System.out.println(change);
+    }
+}
+```
+
+```text
+30
+```
+
+- `tickets` là số vé. `paid` là tiền bạn đưa, tính theo nghìn đồng.
+- Máy nhân số vé với 35 trước. Hai vé hết 70 nghìn.
+- `change` giữ phần tiền còn lại sau khi lấy 100 trừ 70. Lệnh cuối in phần đó.
+
+**Thử sửa.** Đổi `int paid = 100;` thành `int paid = 70;`. Bạn đoán màn hình sẽ in gì?
+
+```text
+0
+```
+
+Bạn trả vừa đủ. Nếu đưa ít hơn tiền vé thì sao? Phép trừ vẫn thực hiện được nhưng cửa hàng phải quyết định sẽ báo thiếu tiền thế nào. Đó là điều cần hỏi khi đọc đề.
+
 :::summary Tóm tắt 1 phút
-Đặc tả (specification) biến lời kể thành yêu cầu kiểm tra được. IPO ghi đầu vào, xử lý và đầu ra; ràng buộc xác định dữ liệu hợp lệ và ý nghĩa kết quả. Hai người có thể chọn thuật toán khác nhau nhưng cùng thỏa một đặc tả. Cần chốt đơn vị, biên và cách báo dữ liệu sai trước khi viết mã.
+Trước khi viết code, nói rõ máy được cho gì, phải tính gì và cần in gì. Ba câu trả lời tạo thành bảng IPO. Đừng quên đơn vị, dữ liệu được phép và cách báo khi nhập sai.
 :::
 :::goals Học xong làm được
-- Xác định input, output, constraints và xử lý cho bài toán nhỏ.
-- Viết tiền điều kiện, hậu điều kiện và test có kết quả mong đợi.
-- Phân biệt dữ liệu, hằng số, quyết định còn thiếu và cách giải.
+- Viết lại đề dài thành ba phần dễ kiểm tra.
+- Phân biệt dữ liệu phải nhập với con số được đề cho cố định.
+- Tự tạo ví dụ để kiểm cả lúc vừa đủ và lúc nhập sai.
 :::
 :::recall Dùng lại kiến thức
 Ôn sự khác nhau giữa chạy được và đúng yêu cầu ở [[v1-1-4]].
@@ -36,44 +65,52 @@ Nếu nhờ người khác tính “tiền vé” mà không nói giá mỗi vé
 Output phải trả lời đúng yêu cầu, không chỉ là một số vừa tính được.
 :::
 
-## 1. Bối cảnh, input và output
+## 1. Máy nhận gì và cần in gì?
 
-:::definition Bối cảnh, input và output
-**Input** là dữ liệu chương trình nhận; **output** là kết quả quan sát được theo yêu cầu. Hằng số đã được quy định, như giá vé cố định, khác dữ liệu nhập mỗi lần. Với bài tính diện tích: input dài/rộng theo mét, output diện tích mét vuông. Đọc thành lời: biết những gì đã có và điều gì cần tạo ra.
+:::definition Máy nhận gì và cần in gì?
+Quầy vé nhận số vé và tiền khách đưa. Đó là **đầu vào** (input). Người thu ngân muốn biết số tiền trả lại. Đó là **đầu ra** (output). Giá 35 nghìn được đề giữ cố định nên có thể viết sẵn trong chương trình.
+
+Hãy ghi rõ mình tính bằng đồng hay nghìn đồng. Nếu một bạn nhập 100 và một bạn nhập 100000, máy cần biết hai bạn đang dùng đơn vị nào.
 :::
 :::figure v1-2-1-h2
 Phân biệt biên 0 với số âm trước khi đặt test.
 :::
 
-## 2. Processing và constraints
+## 2. Máy cần làm những việc gì?
 
-:::definition Processing và constraints
-**Processing** mô tả phép biến đổi để đi từ input đến output, chưa nhất thiết chỉ định cú pháp Java. **Constraint** là giới hạn hoặc quy tắc: số lượng nguyên không âm, giá dương, điểm thuộc[0,10]. Ghi cả giới hạn giá trị để chọn kiểu và tránh tràn. Quy tắc làm tròn và định dạng output cũng là phần đặc tả, không trang trí sau cùng.
+:::definition Máy cần làm những việc gì?
+Nhân số vé với giá, sau đó lấy tiền nhận trừ tiền vé. Đó là phần **xử lý** (processing). Viết ba phần đầu vào, xử lý và đầu ra cạnh nhau, ta có IPO (Input, Processing, Output).
+
+Quầy chỉ bán số vé nguyên, không âm. Giới hạn như thế gọi là **ràng buộc** (constraint). Một bản mô tả đủ rõ để hai người cùng biết phải kiểm tra gì gọi là đặc tả (specification).
 :::
 
-## 3. Tiền điều kiện và hậu điều kiện
+## 3. Điều gì cần đúng trước và sau khi tính?
 
-:::definition Tiền điều kiện và hậu điều kiện
-**Precondition** là giả thiết phải đúng trước một thao tác; **postcondition** là điều được bảo đảm sau khi thao tác hoàn tất. Ví dụ thao tác chia: b khác 0 trước; kết quả bằng a/b sau. Với chương trình nhận dữ liệu tự do, việc kiểm dữ liệu sai phải có hành vi được đặc tả, như in INVALID và không tính. Không đồng nhất “input sai” với một nhánh nghiệp vụ bình thường.
+:::definition Điều gì cần đúng trước và sau khi tính?
+Đoạn tính tiền thừa giả sử khách đã đưa đủ tiền. Yêu cầu trước khi bắt đầu gọi là **tiền điều kiện** (precondition). Nếu muốn nhận cả trường hợp thiếu tiền, hãy kiểm tra và báo thiếu trước.
+
+Sau khi tính xong, tiền thừa phải không âm và cộng lại với tiền vé phải đúng bằng số khách đưa. Điều phải đúng sau khi làm xong gọi là **hậu điều kiện** (postcondition).
 :::
 
-## 4. Ca kiểm thử từ đặc tả
+## 4. Tự đặt một lần thử
 
-:::definition Ca kiểm thử từ đặc tả
-Một test có input, expected và lý do chọn. Phân vùng thành hợp lệ thường, hợp lệ tại biên và không hợp lệ. Expected phải tính từ đặc tả; lấy output chương trình làm expected sẽ bỏ qua lỗi công thức. Đặc tả mơ hồ cần ghi giả định và tác động, rồi xác nhận với người giao bài khi quyết định đó ảnh hưởng kết quả.
+:::definition Tự đặt một lần thử
+Ghi dữ liệu, kết quả bạn tính bằng tay và lý do chọn dữ liệu ấy. Đó là một ca kiểm thử (test case). Sau khi chạy mới ghi kết quả thực tế (actual) cạnh kết quả mong đợi (expected).
+
+Thử lần lượt khách đưa dư, đưa vừa đủ và đưa thiếu. Trường hợp vừa đủ nằm ngay ở ranh giới giữa đủ và thiếu nên gọi là **ca biên** (boundary case).
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Kết quả mong đợi phụ thuộc miền và đơn vị
-**Điều kiện.** Đơn vị, miền đầu vào, quy tắc xử lý và định dạng đã được thống nhất; phép tính nằm trong miền biểu diễn.
+:::theorem Khi nào có thể đối chiếu hai kết quả?
+**Điều kiện.** Hai bên dùng cùng đơn vị, cùng phạm vi dữ liệu, cùng cách tính và cách in. Các số phải nằm trong khả năng lưu của kiểu dữ liệu.
 
-**Kết luận.** Mỗi input hợp lệ phải được đối chiếu với hậu điều kiện; input không hợp lệ phải theo hành vi báo lỗi đã nêu. Test ở biên vẫn phải dùng cùng đặc tả.
+**Kết luận.** Với dữ liệu hợp lệ, kiểm xem kết quả có đúng yêu cầu sau khi tính hay không. Với dữ liệu sai, kiểm cách báo lỗi mà đề yêu cầu.
 
-**Nếu bỏ điều kiện.** Tính diện tích từ 3 m và 40 cm bằng 3*40 cho120 m² là sai đơn vị; phải đổi 40 cm=0,4 m trước.
+**Nếu bỏ điều kiện.** Lấy 3 nhân thẳng với 40 rồi ghi mét vuông là sai vì 40 đang tính bằng xentimét.
 :::
 :::proof Giải thích quy tắc
-Hậu điều kiện là mệnh đề về dữ liệu có ý nghĩa. Nếu đơn vị hoặc miền bị thay đổi, phép nhân có thể đúng số học mà kết quả vẫn sai bài toán.
+Phép nhân chỉ thấy hai con số. Bạn phải đưa chúng về cùng đơn vị trước khi nhờ máy nhân.
 :::
 :::figure v1-2-1-h3
 Tiền điều kiện phải đúng trước bước tính, không kiểm sau khi đã chia.
@@ -82,22 +119,22 @@ Tiền điều kiện phải đúng trước bước tính, không kiểm sau kh
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Gạch chân danh từ dữ liệu và động từ yêu cầu.
-2. Lập bảng IPO, ghi kiểu khái niệm và đơn vị.
-3. Chốt miền hợp lệ, định dạng và cách xử lý lỗi.
-4. Viết công thức hoặc các bước, chưa phụ thuộc Java.
-5. Tạo test thường, biên, sai; tính expected bằng tay.
+1. Gạch dưới các số đã cho và khoanh điều đề hỏi.
+2. Ghi đầu vào và đầu ra kèm đơn vị.
+3. Viết các bước tính bằng lời.
+4. Đánh dấu chỗ cần kiểm tra trước khi tính.
+5. Tính tay một ca thường, một ca sát giới hạn và một ca sai.
 :::
 :::figure v1-2-1-h4
-Expected và actual đi theo hai đường để tránh cùng lặp lại một lỗi.
+Tự tính một bên, để máy tính bên còn lại rồi so sánh.
 :::
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — Diện tích có đơn vị {level=2 dang=D1}
 Dài 3 m, rộng 40 cm. Viết IPO và kết quả.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 double width = 40 / 100.0;
@@ -105,15 +142,15 @@ double width = 40 / 100.0;
 System.out.printf(Locale.ROOT, "%.1f", 3 * width);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng diện tích có đơn vị: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Hai cạnh đang đo bằng hai đơn vị khác nhau.
 
 **Giải.**
 
-1. I:3 m,40 cm; đổi rộng thành 40/100=0,4 m.
-2. P:3×0,4; O:diện tích m².
+1. Đổi 40 cm thành 0,4 m. Trong Java, `100.0` giữ được phần lẻ khi chia.
+2. Nhân 3 m với 0,4 m để được diện tích. `%.1f` in một chữ số thập phân.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Chiều rộng dưới một mét nên diện tích phải nhỏ hơn 3 m².
 
 **Đáp số.** 1,2 m².
 :::
@@ -122,79 +159,71 @@ System.out.printf(Locale.ROOT, "%.1f", 3 * width);
 :::example Ví dụ 2 — Tiền vé và biên 0 {level=2 dang=D2}
 Giá 35 nghìn/vé, nhập n nguyên 0..100. Kiểm n=0 và 4.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.println(35 * 0);
 
 System.out.print(35 * 4);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng tiền vé và biên 0: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Số vé bằng 0 vẫn nằm trong khoảng đề cho.
 
 **Giải.**
 
-1. I:n; hằng số 35 nghìn, không nhập lại nếu đề cố định.
-2. P:35*n; O:tổng nghìn đồng. Với 0 được 0; với 4 được 140.
+1. Thay số vé bằng 0. Không mua vé thì không mất tiền.
+2. Thay bằng 4. Mỗi vé 35 nghìn nên bốn vé hết 140 nghìn.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Chia 140 cho 4 được đúng giá mỗi vé.
 
-**Đáp số.** Hai expected0 và 140.
+**Đáp số.** Lần lượt in `0` và `140`, đơn vị nghìn đồng.
 :::
 
 :::
 :::example Ví dụ 3 — Đổi phút thành giờ và phút {level=2 dang=D3}
 Nhập tổng phút nguyên không âm; kiểm 137.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 int t = 137;
 System.out.print(t / 60 + " " + t % 60);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng đổi phút thành giờ và phút: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Một giờ chứa 60 phút.
 
 **Giải.**
 
-1. I:t=137 phút; O:giờ và phút dư.
-2. Giờ=137 div60=2; phút dư=137 mod60=17.
+1. `137 / 60` đếm được hai giờ trọn vẹn.
+2. `137 % 60` lấy số phút còn thừa sau khi trừ 120.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Hai giờ và 17 phút ghép lại thành 137 phút.
 
 **Đáp số.** 2 giờ 17 phút.
 :::
 
 :::
 :::example Ví dụ 4 — Trung bình phải giữ phần lẻ {level=2 dang=D4}
-Ba điểm 6,7,9; output2 chữ số thập phân.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Ba điểm là 6, 7 và 9. Hãy in trung bình với hai chữ số thập phân.
 
 ```java
 System.out.printf(Locale.ROOT, "%.2f", (6 + 7 + 9) / 3.0);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng trung bình phải giữ phần lẻ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Điểm trung bình có thể có phần lẻ.
 
 **Giải.**
 
-1. Tổng=22; số lượng=3.
-2. Chia thực 22/3 rồi định dạng 2 chữ số, không chia nguyên.
+1. Cộng 6, 7 và 9 được 22. Chia cho `3.0` để tránh bị mất phần lẻ.
+2. `%.2f` in hai chữ số sau dấu chấm. Chữ số tiếp sau là 3 nên giữ nguyên.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Kết quả phải nằm giữa điểm nhỏ nhất và lớn nhất.
 
-**Đáp số.** 7,33.
+**Đáp số.** Màn hình in `7.33`.
 :::
 
 :::
 :::example Ví dụ 5 — Báo input không hợp lệ {level=2 dang=D5}
 Điểm chỉ từ 0 đến 10. Với -1, đặc tả in INVALID.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int score = -1;
@@ -202,15 +231,15 @@ int score = -1;
 System.out.print(score < 0 || score > 10 ? "INVALID" : "VALID");
 ```
 
-:::solution 
-**Nhận dạng.** Dạng báo input không hợp lệ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Kiểm tra cả hai đầu của khoảng cho phép.
 
 **Giải.**
 
-1. -1 nằm ngoài miền, không tính xếp loại.
-2. Kiểm miền trước; chọn nhánh INVALID.
+1. Điểm −1 thấp hơn 0. Chỉ cần một trong hai điều kiện sai miền đúng là phải báo lỗi.
+2. Dấu hỏi chọn chữ đứng ngay sau nó khi điều kiện đúng.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Nếu chỉ kiểm tra điểm lớn hơn 10, trường hợp này sẽ bị bỏ sót.
 
 **Đáp số.** INVALID.
 :::
@@ -219,40 +248,38 @@ System.out.print(score < 0 || score > 10 ? "INVALID" : "VALID");
 :::example Ví dụ 6 — Đặc tả làm tròn {level=2 dang=D6}
 Một món 125 nghìn giảm 12%, hiển thị 1 chữ số.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.printf(Locale.ROOT, "%.1f", 125 * (1 - .12));
 ```
 
-:::solution 
-**Nhận dạng.** Dạng đặc tả làm tròn: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Phân biệt số tiền giảm với số còn phải trả.
 
 **Giải.**
 
-1. Tiền giảm=125×0,12=15.
-2. Còn 110; output110.0 theo1 chữ số.
+1. Giảm 12% nghĩa là trả 88% giá ban đầu.
+2. Lấy 125 nhân 0,88 rồi hiển thị một chữ số thập phân.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Tiền giảm là 15. Cộng ngược với 110 sẽ được 125.
 
-**Đáp số.** 110,0 nghìn.
+**Đáp số.** `110.0` nghìn đồng.
 :::
 
 :::
 :::example Ví dụ 7 — Thiếu dữ kiện cần ghi rõ {level=2 dang=D7}
 Đề chỉ nói “tính học phí sau ưu đãi” nhưng thiếu mức ưu đãi.
 
-:::solution 
-**Nhận dạng.** Dạng thiếu dữ kiện cần ghi rõ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Có nhiều cách hiểu về ưu đãi.
 
 **Giải.**
 
-1. Liệt kê dữ liệu còn thiếu: học phí gốc, điều kiện và mức giảm, quy tắc cộng dồn.
-2. Không tự đoán con số; viết IPO có tham số hoặc ghi quyết định chờ xác nhận.
+1. Xác định giá gốc và yêu cầu cho biết giảm một số tiền hay một tỷ lệ.
+2. Hỏi thêm điều kiện được giảm và cách làm tròn trước khi tính.
 
-**Kiểm tra.** Hai mức giảm khác nhau cho hai output khác nhau, nên không tồn tại đáp số duy nhất từ dữ kiện đã cho.
+**Kiểm tra.** Hai người dùng hai mức giảm khác nhau sẽ ra hai đáp án khác nhau dù làm đúng phép tính.
 
-**Đáp số.** Chưa có expected duy nhất; cần bổ sung đặc tả.
+**Đáp số.** Cần bổ sung quy tắc ưu đãi mới có đáp án duy nhất.
 :::
 
 :::
@@ -260,9 +287,9 @@ System.out.printf(Locale.ROOT, "%.1f", 125 * (1 - .12));
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Đưa công thức vào cột input. **Đúng:** Input là dữ liệu có trước; công thức thuộc processing.
-- **Sai:** Bỏ đơn vị và cách làm tròn. **Đúng:** Ghi đơn vị từng đại lượng, định dạng output.
-- **Sai:** Dùng actual làm expected. **Đúng:** Tính expected độc lập từ yêu cầu.
+- **Sai:** Ghi công thức vào ô đầu vào. **Đúng:** Đầu vào là dữ liệu đã có. Công thức nằm ở phần xử lý.
+- **Sai:** Bỏ đơn vị và cách làm tròn. **Đúng:** Ghi đơn vị cho từng số và số chữ số cần in sau dấu chấm.
+- **Sai:** Chép kết quả vừa chạy làm đáp án chuẩn. **Đúng:** Tính đáp án từ đề trước rồi mới chạy.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -282,7 +309,7 @@ Dùng kiến thức này ở [[v1-2-2]].
 |---|---|
 | Diện tích | dài×rộng cùng đơn vị, kích thước không âm theo đề |
 | Trung bình | tổng/số lượng, số lượng>0, chọn phép chia thực |
-| Chia thời gian | giờ=t div60; phút=t mod60, t≥0 |
+| Chia thời gian | giờ=t div 60; phút=t mod 60, t≥0 |
 | Test | input + expected + actual + lý do chọn |
 :::
 
@@ -300,50 +327,50 @@ Dùng kiến thức này ở [[v1-2-2]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Giá vé cố định theo đề có nhất thiết là input mỗi lần không?
+Giá vé cố định có phải nhập mỗi lần không?
 
 :::answer Không
-Đó có thể là hằng số trong đặc tả.
+Đề đã cho giá, bạn có thể dùng lại con số đó.
 :::
 
 :::
 :::quiz Câu 2
-n=0 có luôn là input sai không?
+Số vé bằng 0 có luôn là sai không?
 
 :::answer Không
-Tùy miền: với số vé không âm thì 0 là biên hợp lệ.
+Nếu đề cho phép số vé không âm thì 0 vẫn hợp lệ.
 :::
 
 :::
 :::quiz Câu 3
-125 phút thành bao nhiêu giờ/phút?
+125 phút là bao nhiêu giờ và bao nhiêu phút?
 
 :::answer 2 giờ 5 phút
-125=2×60+5.
+Hai lần 60 phút còn dư 5 phút.
 :::
 
 :::
 :::quiz Câu 4
-Tại sao không chia trước khi kiểm mẫu số?
+Chia trước khi kiểm tra mẫu số có rủi ro gì?
 
 :::answer Có thể lỗi hoặc kết quả không có nghĩa
-Validation phải đi trước thao tác có tiền điều kiện.
+Chia số nguyên cho 0 sẽ khiến chương trình báo lỗi.
 :::
 
 :::
 :::quiz Câu 5
-Test chỉ chứa input đã đủ không?
+Một lần thử chỉ ghi dữ liệu nhập đã đủ chưa?
 
 :::answer Chưa
-Cần expected và lý do để biết tiêu chí thành công.
+Cần ghi cả kết quả mong đợi và lý do chọn dữ liệu.
 :::
 
 :::
 :::quiz Câu 6
-Trung bình 2,3 cần chia nguyên hay thực?
+Muốn lấy trung bình của 2 và 3, nên chia theo cách nào?
 
 :::answer Chia thực, kết quả 2,5
-Chia nguyên cho2; hậu điều kiện cần giữ phần lẻ.
+Tổng là 5. Chia cho `2.0` để giữ phần lẻ.
 :::
 
 :::

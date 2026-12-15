@@ -33,9 +33,9 @@ const MACROS = {
 };
 
 const KIND = {
-  summary: 'Tóm tắt 1 phút', goals: 'Mục tiêu', recall: 'Kiến thức cần nhớ', intuition: 'Trực giác',
-  definition: 'Định nghĩa', theorem: 'Quy tắc có điều kiện', strategy: 'Quy trình giải', example: 'Ví dụ',
-  warning: 'Cẩn thận', proof: 'Chứng minh', note: 'Ghi chú', mnemonic: 'Mẹo nhớ',
+  summary: 'Tóm tắt 1 phút', goals: 'Mục tiêu', recall: 'Ôn lại', intuition: 'Hình dung',
+  definition: 'Hiểu khái niệm', theorem: 'Khi nào dùng được?', strategy: 'Cách làm', example: 'Ví dụ',
+  warning: 'Dễ nhầm', proof: 'Vì sao đúng?', note: 'Ghi chú', mnemonic: 'Mẹo nhớ',
   formulas: 'Công thức', quiz: 'Tự kiểm tra',
 };
 
@@ -131,10 +131,15 @@ function makeRenderer(ctx) {
   const mdInline = (s) => marked.parseInline(s);
 
   function renderChildren(node) {
-    return node.children.map((c) => (typeof c === 'string' ? md(c) : renderNode(c))).join('\n');
+    return node.children.map((child, i) => {
+      if (typeof child === 'string') return md(child);
+      const previous = node.children[i - 1];
+      const heading = typeof previous === 'string' && previous.trim().match(/(?:^|\n)## (?:\d+\. )?([^\n]+)$/);
+      return renderNode(child, heading && heading[1] === child.title);
+    }).join('\n');
   }
 
-  function renderNode(n) {
+  function renderNode(n, repeated) {
     const body = () => renderChildren(n);
     switch (n.type) {
       case 'figure': {
@@ -158,11 +163,10 @@ function makeRenderer(ctx) {
       default: {
         const kind = KIND[n.type] || n.type;
         const badges = [];
-        if (n.attrs.level) badges.push(`<span class="badge lv${n.attrs.level}">Level ${n.attrs.level}</span>`);
-        if (n.attrs.dang) badges.push(`<span class="badge dang">Dạng ${n.attrs.dang.split(',').join(', ')}</span>`);
+        if (n.attrs.level) badges.push(`<span class="badge lv${n.attrs.level}">${['', 'Làm quen', 'Áp dụng', 'Tổng hợp'][n.attrs.level]}</span>`);
         const showKind = n.type !== 'example' && n.type !== 'quiz';
         const sameAsKind = n.title && n.title.toLowerCase() === kind.toLowerCase();
-        const title = n.title && !sameAsKind ? `<span class="title">${mdInline(n.title)}</span>` : '';
+        const title = n.title && !sameAsKind && !repeated ? `<span class="title">${mdInline(n.title)}</span>` : '';
         if (n.type === 'example') ctx.exampleCount++;
         return `<section class="box box-${n.type}"><div class="box-head">${showKind ? `<span class="kind">${kind}</span>` : ''}${title}${badges.join('')}</div><div class="box-body">${body()}</div></section>`;
       }

@@ -15,16 +15,47 @@ next: [v1-2-3]
 
 # 2.2 Phân rã và trừu tượng hóa (Decomposition and Abstraction)
 
-:::note Phạm vi và lưu ý
-Trong chương này, mã giả và lập luận là nội dung chính. Đoạn Java đi kèm dùng đối chiếu kết quả sau khi học cú pháp ở chương 3–6; không cần thuộc Java để làm IPO hoặc bảng vết.
-:::
+## Thử ngay · Đặt đồ ăn lúc có mã giảm giá
+
+Hai phần cơm giá 30 nghìn mỗi phần. Quán giảm 10 nghìn tiền món rồi thu thêm 5 nghìn phí giao. Bạn phải trả bao nhiêu?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int food = 2 * 30;
+        int afterDiscount = food - 10;
+        int total = afterDiscount + 5;
+        System.out.println(total);
+    }
+}
+```
+
+```text
+55
+```
+
+| Dòng vừa tính | Bạn đã biết gì? | Nghìn đồng |
+|---|---|---:|
+| `food` | Tổng giá món ăn | 60 |
+| `afterDiscount` | Tiền món sau khi giảm | 50 |
+| `total` | Tiền phải trả gồm phí giao | 55 |
+
+**Thử sửa.** Đổi `food - 10` thành `food - 20`. Bạn đoán màn hình sẽ in gì?
+
+```text
+45
+```
+
+Tiền món ban đầu vẫn giữ nguyên. Khoản giảm tăng thêm 10 nghìn nên số tiền cuối cùng giảm đúng 10 nghìn. Chia phép tính ra từng dòng giúp bạn tìm được chỗ cần sửa.
+
 :::summary Tóm tắt 1 phút
-Phân rã (decomposition) chia một nhiệm vụ thành các phần có trách nhiệm rõ. Trừu tượng hóa (abstraction) giữ thông tin cần cho nhiệm vụ và che chi tiết chưa cần. Tinh chỉnh từng bước đi từ thao tác cấp cao đến bước máy thực hiện được. Các phần chỉ ghép đúng nếu đầu ra phần trước đáp ứng điều kiện phần sau.
+Gặp đề dài, hãy đặt tên cho từng kết quả nhỏ. Xong một việc, lấy kết quả đó làm nguyên liệu cho việc sau. Đọc từ trên xuống để kiểm tra xem các bước có khớp nhau không.
 :::
 :::goals Học xong làm được
-- Vẽ cây phân rã ít nhất hai mức cho bài toán nhỏ.
-- Viết hợp đồng cho bước con và kiểm giao tiếp giữa các bước.
-- Chọn biểu diễn dữ liệu phù hợp, tránh chi tiết gây nhiễu.
+- Chia bài toán thành những việc có thể kiểm riêng.
+- Nhận ra thông tin nào ảnh hưởng tới đáp án.
+- Tìm chỗ hai phần dùng sai đơn vị khi ghép lại.
 :::
 :::recall Dùng lại kiến thức
 IPO và hợp đồng ở [[v1-2-1]].
@@ -36,44 +67,48 @@ IPO và hợp đồng ở [[v1-2-1]].
 Đọc từ nhiệm vụ chung đến chi tiết, không nhầm cây thiết kế với thứ tự mọi nhánh chạy.
 :::
 
-## 1. Phân rã theo trách nhiệm
+## 1. Chia việc theo câu hỏi
 
-:::definition Phân rã theo trách nhiệm
-Một bài toán được phân rã khi mô tả những nhiệm vụ con và quan hệ phụ thuộc. Một nhiệm vụ tốt có mục đích ngắn gọn, input/output rõ và có thể kiểm riêng. Không chia chỉ vì đoạn mã dài; chia theo ý nghĩa như đọc/kiểm dữ liệu, tính kết quả, trình bày kết quả.
+:::definition Chia việc theo câu hỏi
+Tiền món là bao nhiêu? Sau giảm còn bao nhiêu? Cộng phí giao thành bao nhiêu? Mỗi câu hỏi tương ứng với một phần có thể tự thử. Cách chia này gọi là **phân rã** (decomposition).
 :::
 :::figure v1-2-2-h2
 Người gọi cần hiểu hợp đồng, không phải mọi biến trung gian.
 :::
 
-## 2. Trừu tượng dữ liệu và thao tác
+## 2. Giữ lại thông tin nào?
 
-:::definition Trừu tượng dữ liệu và thao tác
-Trừu tượng hóa bỏ chi tiết không ảnh hưởng câu hỏi hiện tại. Tính tiền vé cần số vé và giá, không cần màu áo người mua. Một thao tác như “tính tổng” được dùng qua hợp đồng, sau đó mới chọn cách cài bằng vòng lặp hoặc công thức. Đọc thành lời: hiểu phần việc từ giao diện trước khi đi vào bên trong.
+:::definition Giữ lại thông tin nào?
+Để tính tổng, cần số phần cơm và đơn giá. Màu hộp không ảnh hưởng phép tính. Chọn thông tin cần thiết, tạm bỏ qua chi tiết khác là **trừu tượng hóa** (abstraction).
+
+Bạn cũng có thể gọi một việc là “tính phí giao” và chỉ cần biết nó nhận gì, trả gì khi dùng ở bước tính tổng. Chi tiết tính phí nằm ở phần riêng.
 :::
 
-## 3. Tinh chỉnh từng bước
+## 3. Làm rõ từng bước
 
-:::definition Tinh chỉnh từng bước
-Stepwise refinement bắt đầu bằng yêu cầu cấp cao; thay từng thao tác trừu tượng bằng các bước nhỏ hơn cho đến khi đủ chính xác để thực hiện. Có thể dùng tuần tự, lựa chọn hoặc lặp. Phải giữ lại ý nghĩa yêu cầu qua mỗi mức, không thêm quy tắc nghiệp vụ mới chỉ vì dễ viết mã.
+:::definition Làm rõ từng bước
+“Tính tiền” vẫn còn chung chung. Tách thành nhân số lượng với giá, trừ khoản giảm rồi cộng phí giao. Tiếp tục làm rõ cho đến khi có thể viết từng lệnh. Cách làm này gọi là tinh chỉnh từng bước (stepwise refinement).
 :::
 
-## 4. Ghép hợp đồng và trạng thái trung gian
+## 4. Ghép hai việc lại với nhau
 
-:::definition Ghép hợp đồng và trạng thái trung gian
-Nếu bước A bảo đảm điều R và bước B cần R trước khi chạy, hai bước có thể nối theo trạng thái trung gian đó. Cần kiểm đơn vị, kiểu, miền và việc có đổi dữ liệu đầu vào hay không. Một phần đúng riêng lẻ vẫn có thể ghép sai: hàm trả centimet đưa vào phần đòi mét.
+:::definition Ghép hai việc lại với nhau
+Nếu phần tính phí giao trả về đồng, phần tính tổng phải đổi nó sang nghìn đồng trước khi cộng. Thỏa thuận về thứ nhận vào và thứ trả ra là **hợp đồng** (contract) giữa các phần.
+
+Số tiền sau giảm là kết quả trung gian. Ghi nó ra giấy để kiểm xem lỗi nằm trước hay sau bước cộng phí.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Quy tắc ghép tuần tự
-**Điều kiện.** A bắt đầu ởP, kết thúc bình thường vớiR; B bắt đầu ởR, kết thúc vớiQ; không có hiệu ứng ngoài hợp đồng phá giả thiết.
+:::theorem Khi nào có thể nối bước A với bước B?
+**Điều kiện.** A nhận đúng dữ liệu ban đầu (P) và làm xong sẽ cho đúng thứ B cần (R). Từ R, B làm xong sẽ cho kết quả mong muốn (Q). Không có thay đổi ngoài dự kiến phá các điều kiện đó.
 
-**Kết luận.** Thực hiện A rồiB biến trạng thái thỏa P thành trạng thái thỏa Q. Muốn đúng toàn phần còn cần từng bước dừng.
+**Kết luận.** Đi từ P qua A rồi B sẽ được Q nếu cả hai bước đều hoàn thành. Để bảo đảm luôn có kết quả, còn phải chỉ ra cả hai đều dừng.
 
-**Nếu bỏ điều kiện.** A trả số centimet nhưng B xem đó là mét: điều R không khớp, cả hai phép tính cục bộ có thể đúng mà toàn bộ sai.
+**Nếu bỏ điều kiện.** A đưa số đo bằng xentimét nhưng B lại hiểu là mét. Khi đó điều kiện ở giữa đã sai.
 :::
 :::proof Giải thích quy tắc
-SauA ta có đúng giả thiết R cần để áp dụng cam kết củaB; do đó sauB cóQ. NếuA không tạoR thì không được viện dẫn cam kết củaB.
+A tạo ra R. Đó chính là điều kiện để dùng cách tính của B. Vì vậy sau B ta có Q.
 :::
 :::figure v1-2-2-h3
 Bước chuyển đổi tạo điều kiện trung gian đúng cho phần tính sau.
@@ -82,22 +117,21 @@ Bước chuyển đổi tạo điều kiện trung gian đúng cho phần tính 
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Viết một câu mục tiêu cuối và IPO.
-2. Tách thành 3–5 thao tác có trách nhiệm.
-3. Ghi input/output và điều kiện cho từng thao tác.
-4. Tinh chỉnh các thao tác còn mơ hồ; giữ ý nghĩa và đơn vị.
-5. Chạy một ví dụ xuyên mọi bước, sau đó test từng phần và toàn bộ.
+1. Viết điều cần tìm ở dòng cuối.
+2. Lần ngược xem cần những kết quả nhỏ nào.
+3. Đặt tên cho từng kết quả và ghi đơn vị.
+4. Tự thử từng phần rồi thử lại toàn bộ.
 :::
 :::figure v1-2-2-h4
-Tích hợp có thể lộ lỗi dù test từng phần đã đạt.
+Khi ghép, thử lại từ đầu đến cuối để phát hiện chỗ hai phần hiểu khác nhau.
 :::
 
 ## Ví dụ giải mẫu theo dạng
 
-:::example Ví dụ 1 — Hóa đơn có giảm giá {level=2 dang=D1}
-Mua3 món 40 nghìn, giảm 10%, không thuế.
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 1 — Hóa đơn có giảm giá {level=2 dang=D1}
+Mua 3 món 40 nghìn, giảm 10%, không thuế.
 
 ```java
 double subtotal = 3 * 40;
@@ -107,25 +141,22 @@ double discount = subtotal * .1;
 System.out.print(subtotal - discount);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng hóa đơn có giảm giá: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Tách tiền trước giảm và khoản được giảm.
 
 **Giải.**
 
-1. Thành tiền=3×40=120.
-2. Giảm=120×0,10=12; phải trả 108.
-3. Tách nhanDuLieu→tinhTien→inKetQua; không trộn việc in trong công thức.
+1. Ba món giá 40 nghìn thành 120 nghìn.
+2. 10% của 120 là 12. Lấy 120 trừ 12.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Cộng lại khoản giảm để kiểm tra giá gốc.
 
-**Đáp số.** 108 nghìn.
+**Đáp số.** `108.0`, tức 108 nghìn.
 :::
 
 :::
 :::example Ví dụ 2 — Đổi đơn vị trước tính {level=2 dang=D2}
 Tính diện tích tấm dài 150 cm, rộng 2 m.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 double meters = 150 / 100.0;
@@ -133,24 +164,22 @@ double meters = 150 / 100.0;
 System.out.print(meters * 2);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng đổi đơn vị trước tính: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Đổi về mét rồi mới nhân.
 
 **Giải.**
 
-1. Bước A đổi 150 cm thành 1,5 m.
-2. Bước B nhân 1,5×2, outputm².
+1. Chia 150 cho 100 được 1,5 m.
+2. Nhân 1,5 m với 2 m.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Gấp đôi 1,5 đúng bằng 3.
 
-**Đáp số.** 3 m².
+**Đáp số.** `3.0`, tức 3 m².
 :::
 
 :::
 :::example Ví dụ 3 — Tách thời gian {level=2 dang=D3}
 Đổi 3671 giây thành giờ, phút, giây.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int t = 3671;
@@ -159,24 +188,22 @@ int rest = t % 3600;
 System.out.print(h + ":" + rest / 60 + ":" + rest % 60);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng tách thời gian: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Sau mỗi lần chia, giữ phần dư để làm tiếp.
 
 **Giải.**
 
-1. Giờ=3671 div3600=1, dư 71.
-2. Phút=71 div60=1; giây=71 mod60=11.
+1. 3 671 giây chứa một giờ trọn, còn 71 giây.
+2. 71 giây chứa một phút trọn, còn 11 giây.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Cộng 3 600, 60 và 11 để lấy lại số ban đầu.
 
-**Đáp số.** 1:1:11.
+**Đáp số.** 1: 1: 11.
 :::
 
 :::
 :::example Ví dụ 4 — Giữ input cũ khi đổi chỗ {level=2 dang=D4}
 Đổi a=4, b=9 nhưng không làm mất giá trị.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int a = 4,
@@ -191,49 +218,43 @@ b = temp;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng giữ input cũ khi đổi chỗ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Giữ số cũ trước khi ghi đè.
 
 **Giải.**
 
-1. Lưu temp=a=4.
-2. Gán a=b=9 rồi b=temp=4.
-3. Mỗi bước tạo dữ kiện cho bước tiếp theo.
+1. `temp` giữ 4. Khi lấy `b` gán cho `a`, cả hai đang cùng bằng 9.
+2. Lấy 4 từ `temp` đưa vào `b`.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Hai số cũ vẫn đủ và thứ tự đã đảo.
 
-**Đáp số.** a=9, b=4.
+**Đáp số.** `a = 9`, `b = 4`.
 :::
 
 :::
 :::example Ví dụ 5 — Trừu tượng vừa đủ {level=2 dang=D5}
 Tính trung bình điểm 8,6; danh sách còn tên và màu áo.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.print((8 + 6) / 2.0);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng trừu tượng vừa đủ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Xác định dữ liệu mà phép tính thực sự dùng.
 
 **Giải.**
 
-1. Chọn hai điểm và số lượng làm dữ liệu liên quan.
-2. Bỏ màu áo khỏi mô hình tính trung bình; tên chỉ cần nếu đề yêu cầu hiển thị.
-3. Tổng 14, chia2.
+1. Chỉ cần hai điểm 8 và 6. Cộng được 14.
+2. Chia 14 cho số điểm là 2.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Thay màu áo không thay đổi phép cộng.
 
-**Đáp số.** Trung bình 7; mô hình không cần màu áo.
+**Đáp số.** Điểm trung bình là 7.
 :::
 
 :::
-:::example Ví dụ 6 — Hai implementation cùng hợp đồng {level=3 dang=D6}
+:::example Ví dụ 6 — Hai cách làm cùng hợp đồng {level=3 dang=D6}
 Tổng 1..5 bằng cộng trực tiếp và công thức.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int sum = 0;
@@ -242,25 +263,22 @@ System.out.println(sum);
 System.out.print(5 * 6 / 2);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng hai implementation cùng hợp đồng: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Hai cách có thể thực hiện cùng một việc.
 
 **Giải.**
 
-1. Cộng 1+2+3+4+5=15.
-2. Công thức 5×6/2=15.
-3. Hợp đồng giống nhau ở miền n nguyên không âm, chọn kiểu tránh tràn.
+1. Vòng lặp lần lượt cộng 1, 2, 3, 4 và 5.
+2. Công thức nhân 5 với 6 rồi chia đôi.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Ghép 1 với 5, 2 với 4, thêm 3 ở giữa cũng được 15.
 
-**Đáp số.** Cùng 15 ở ca kiểm 5.
+**Đáp số.** Cả hai in 15 khi thử với 5.
 :::
 
 :::
 :::example Ví dụ 7 — Chẩn đoán giao tiếp sai {level=2 dang=D7}
 Bước A trả phần trăm 10 nhưng B nhân trực tiếp như tỉ lệ.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 System.out.println(200 * 10);
@@ -268,18 +286,17 @@ System.out.println(200 * 10);
 System.out.print(200 * (10 / 100.0));
 ```
 
-:::solution 
-**Nhận dạng.** Dạng chẩn đoán giao tiếp sai: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Hai phần đang hiểu khác nhau về 10%.
 
 **Giải.**
 
-1. 10% phải biểu diễn 10/100=0,10 khi nhân tiền.
-2. Với 200, phần giảm đúng 20, không 2000.
-3. Đổi hợp đồng thành percent0..100 hoặc ratio0..1, đặt tên rõ.
+1. Nhân thẳng với 10 sẽ cho 2 000, lớn hơn cả giá gốc.
+2. Đổi 10% thành 0,1 bằng cách chia cho `100.0` rồi nhân 200.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Mười phần bằng nhau của 200 thì mỗi phần là 20.
 
-**Đáp số.** Giảm 20; thống nhất hợp đồng.
+**Đáp số.** Giảm 20. Cần thống nhất cách biểu diễn phần trăm.
 :::
 
 :::
@@ -287,9 +304,9 @@ System.out.print(200 * (10 / 100.0));
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Tách mỗi dòng thành một nhiệm vụ. **Đúng:** Tách theo trách nhiệm có input/output rõ.
-- **Sai:** Hai phần chạy đúng riêng nên ghép chắc đúng. **Đúng:** Kiểm kiểu, đơn vị và trạng thái giao tiếp.
-- **Sai:** Trừu tượng là bỏ mọi chi tiết. **Đúng:** Giữ những chi tiết ảnh hưởng hậu điều kiện.
+- **Sai:** Tách mỗi dòng thành một nhiệm vụ. **Đúng:** Mỗi phần cần làm được một việc, biết nhận gì và trả gì.
+- **Sai:** Hai phần chạy đúng riêng nên ghép chắc đúng. **Đúng:** Kiểm tra xem hai phần có dùng cùng kiểu dữ liệu và đơn vị hay không.
+- **Sai:** Trừu tượng là bỏ mọi chi tiết. **Đúng:** Giữ những chi tiết có thể làm thay đổi kết quả.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -307,7 +324,7 @@ Dùng kiến thức này ở [[v1-2-3]].
 :::formulas Tra nhanh
 | Quy tắc | Điều kiện |
 |---|---|
-| A;B | Hậu điều kiện A đáp ứng tiền điều kiện B |
+| A; B | Hậu điều kiện A đáp ứng tiền điều kiện B |
 | Tỉ lệ | ratio=percent/100 |
 | Đổi cm→m | meters=centimeters/100, dùng phép chia thực |
 | Đổi chỗ | temp=a; a=b; b=temp |
@@ -326,50 +343,50 @@ Dùng kiến thức này ở [[v1-2-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Phân rã theo số dòng có luôn tốt không?
+Chia đều số dòng có bảo đảm chia đúng việc không?
 
 :::answer Không
-Một nhiệm vụ cần ý nghĩa và trách nhiệm.
+Một phép tính có thể bị cắt làm đôi dù hai phần dài bằng nhau.
 :::
 
 :::
 :::quiz Câu 2
-Đầu ra A có cần phù hợp đầu vào B không?
+Bước sau có cần hiểu đúng kết quả bước trước không?
 
 :::answer Có
-Đó là điều kiện ghép hợp đồng.
+Nếu một bên tính đồng còn bên kia hiểu là nghìn đồng, hóa đơn sẽ sai.
 :::
 
 :::
 :::quiz Câu 3
-250 cm đổi ra m là bao nhiêu?
+250 cm bằng bao nhiêu mét?
 
 :::answer 2,5 m
-Chia100 bằng phép chia thực.
+Lấy 250 chia cho 100.
 :::
 
 :::
 :::quiz Câu 4
-Trừu tượng có thể bỏ đơn vị không?
+Có thể bỏ đơn vị khi chọn dữ liệu không?
 
 :::answer Không nếu đơn vị ảnh hưởng kết quả
-Đơn vị là thông tin cần để ghép đúng.
+Cùng một con số nhưng mét và xentimét là hai độ dài khác nhau.
 :::
 
 :::
 :::quiz Câu 5
-Lưu temp trong swap để làm gì?
+Vì sao cần biến tạm khi đổi chỗ hai số theo cách trên?
 
 :::answer Giữ giá trị a cũ
-Nếu ghi a=b trước sẽ mất giá trị a cũ để đưa vào b.
+Nếu ghi đè trước thì bạn không còn số cũ để đưa sang ô kia.
 :::
 
 :::
 :::quiz Câu 6
-Giảm 15% của 80 là bao nhiêu?
+Giảm 15% của 80 thì số tiền được giảm là bao nhiêu?
 
 :::answer 12
-80×15/100=12.
+Nhân 80 với 15 rồi chia cho 100.
 :::
 
 :::

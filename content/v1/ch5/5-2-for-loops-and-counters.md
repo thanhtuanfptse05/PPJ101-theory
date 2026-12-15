@@ -15,132 +15,165 @@ next: [v1-5-3]
 
 # 5.2 For, bộ đếm và chuyển điều khiển (For Loops and Counters)
 
+## Thử ngay · Mỗi ngày bỏ ống 10 nghìn
+
+Bạn tiết kiệm 10 nghìn mỗi ngày trong 3 ngày. Chương trình sẽ in số tiền sau từng ngày như thế nào?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int days = 3;
+        int saved = 0;
+        for (int day = 1; day <= days; day++) {
+            saved += 10;
+            System.out.println("Ngay " + day + ": " + saved);
+        }
+    }
+}
+```
+
+```text
+Ngay 1: 10
+Ngay 2: 20
+Ngay 3: 30
+```
+
+1. `saved=0` là chưa có tiền trong ống. `day=1` là ngày đầu.
+2. 1<=3 đúng nên máy cộng 10 và in Ngay 1: 10.
+3. `day++` chuyển sang ngày 2; vòng tiếp cộng thêm 10 thành 20.
+4. Ngày 3 làm tổng thành 30. Khi day tăng 4,4<=3 sai nên dừng.
+
+**Thử sửa.** Đổi `int days = 3;` thành `int days = 1;`. Nếu chỉ tiết kiệm một ngày, chương trình còn in ngày 2 không?
+
+```text
+Ngay 1: 10
+```
+
+days=1 chỉ cho phép lượt day=1. Sau lượt đó, day=2 không còn thỏa 2<=1 nên máy dừng. Việc chọn< hay<= quyết định có tính cả ngày ở mốc cuối không.
+
 :::summary Tóm tắt 1 phút
-for đặt khởi tạo, điều kiện và cập nhật vào một đầu vòng rõ ràng. Bài này luyện bộ đếm, bước tăng/giảm, break và continue, cùng sự khác nhau giữa số vòng và số lần kiểm. Mỗi cận được kiểm trên trường hợp rỗng và một phần tử để tránh lệch một đơn vị.
+for rất tiện khi bạn biết phải đi qua những số nào: ngày 1 đến ngày 3, hoặc ô 0 đến ô cuối của chuỗi. Bạn sẽ nhìn ba phần khởi đầu, điều kiện và cập nhật để biết chính xác số lượt. break dừng cả vòng gần nhất; continue chỉ bỏ phần còn lại của một lượt.
 :::
+
 :::goals Học xong làm được
-- Viết for phù hợp miền nửa kín hoặc đóng.
-- Dự đoán thứ tự init→test→body→update.
-- Sử dụng break/continue và giải thích phạm vi biến đếm.
+- Viết được for có cận đầu và cận cuối rõ ràng.
+- Dự đoán giá trị biến đếm và số lượt.
+- Dùng break/continue đúng chỗ và phân biệt hai lệnh.
 :::
+
 :::recall Dùng lại kiến thức
-while và tính dừng [[v1-5-1]]; điều kiện [[v1-4-1]].
+Cách máy kiểm điều kiện và lặp lại thân đã có ở [[v1-5-1]].
 :::
+
 :::intuition Bức tranh lớn
-for giống một lịch công việc có chỗ ghi điểm bắt đầu, tiêu chuẩn còn việc và cách chuyển mục. continue bỏ phần thân còn lại nhưng vẫn đến bước cập nhật của for; break rời vòng nên không cập nhật tiếp.
+for giống một tờ lịch có ba thông tin trên đầu: bắt đầu ngày nào, còn trong lịch không và chuyển sang ngày tiếp ra sao. Bạn nhìn ba phần ấy trước khi đọc việc làm trong mỗi ngày.
 :::
+
 :::figure v1-5-2-h1
-Lần kiểm đầu có thể khiến thân không chạy.
+Đọc theo thứ tự khởi tạo, kiểm, thân rồi cập nhật; sau đó quay lại kiểm.
 :::
 
 ## 1. For cơ bản
 
 :::definition For cơ bản
-`for(init;condition;update){body;}`: init chạy 1 lần; condition kiểm trước mỗi vòng; thân chạy nếu đúng; update chạy sau thân hoàn tất bình thường hoặc continue nhằm vòng này. Thiếu condition được hiểu true. Hai dấu; trong đầu for vẫn cần. Không đặt ; sau đầu for nếu muốn khối ngay sau là thân.
+Đọc `for(init;P;update){body;}` theo thứ tự: khởi tạo một lần, kiểm P, làm thân nếu đúng, cập nhật, rồi quay lại kiểm. Thân có thể không chạy nếu P sai đầu tiên. Nếu bỏ trống P, Java coi như true. Hai dấu chấm phẩy ở đầu for vẫn phải có. Dấu; thừa ngay sau đầu for lại tạo thân rỗng và thường làm bạn hiểu nhầm.
 :::
+
 :::figure v1-5-2-h2
-Phân biệt giá trị dừng 4 với chỉ số cuối 3.
+Trong[0,4), các số được dùng là 0..3; 4 chỉ để nhận biết đã đi hết.
 :::
 
 ## 2. Bộ đếm và miền
 
 :::definition Bộ đếm và miền
-`for(int i=0;i<n;i++)` duyệt [0, n), phù hợp chỉ số mảng/chuỗi. `for(int i=1;i<=n;i++)` duyệt [1, n] nếu miền và phép tăng không tràn. Bước có thể lớn hơn 1 hoặc giảm, nhưng điều kiện phải tương ứng; số lần xử lý không luôn bằng giá trị cuối của biến.
+Muốn các số 0,1,2,3 thì viết i=0; i<4; i++. Muốn các ngày 1 đến 4 gồm ngày 4 thì viết i=1; i<=4; i++. Bạn cũng có thể giảm hoặc tăng 2, nhưng cận phải đi cùng chiều cập nhật. Khi duyệt chỉ số, dùng [0, n), nghĩa là có 0 và không có n. Giá trị dùng để dừng không phải lúc nào cũng là giá trị được xử lý cuối.
 :::
 
 ## 3. break và continue
 
 :::definition break và continue
-break không nhãn thoát vòng lặp hoặc switch gần nhất có thể nhận nó. continue không nhãn chuyển đến lượt tiếp của vòng gần nhất: với for là update rồi condition; với while là condition, nên cập nhật ở cuối thân có thể bị bỏ qua. Tránh labels nâng cao trong bài cơ bản.
+break rời vòng lặp hoặc switch gần nhất nhận nó. continue chỉ bỏ các dòng thân còn lại của lượt hiện tại. Trong for, continue vẫn đi tới phần cập nhật rồi kiểm điều kiện; trong while, nó quay ngay tới điều kiện nên có thể bỏ dòng tăng biến đặt ở cuối thân. Đó là chỗ dễ làm while chạy mãi.
 :::
 
 ## 4. Phạm vi và lặp duyệt
 
 :::definition Phạm vi và lặp duyệt
-Biến i khai báo trong init chỉ tồn tại trong for; muốn đọc i sau vòng thì khai báo trước. Enhanced for `for(int value:array)` duyệt giá trị theo thứ tự; không cung cấp chỉ số và gán value không đổi phần tử mảng. Chi tiết mảng ở [[v1-7-1]].
+Nếu khai báo i ngay trong đầu for, i chỉ dùng trong vòng đó. Cần đọc i sau vòng thì khai báo trước. Sau này với mảng, `for(int value:array)` đọc lần lượt giá trị và không cung cấp chỉ số. Gán lại value không tự sửa ô trong mảng; cách dùng mảng sẽ được học ở [[v1-7-1]].
 :::
 
-## Quy tắc và vì sao đúng
+## Điều cần nhớ khi viết mã
 
-:::theorem Đếm vòng trên miền nửa kín
-**Điều kiện.** a, b là số nguyên, a≤b; i=a, điều kiện i<b, cập nhật i++; không có break/exception và không tràn.
+:::theorem Đếm số lượt bằng khoảng cần đi qua
+**Cần thỏa những gì?** a, b nguyên với a<=b; bắt đầu i=a, giữ i<b, mỗi lượt tăng 1; không có break/ngoại lệ và không tràn số.
 
-**Kết luận.** Có b−a lần thân với i=a..b−1, b−a lần cập nhật và b−a+1 lần kiểm điều kiện.
+**Khi đó điều gì xảy ra?** Máy xử lý a, a+1,..., b −1, tổng cộng b−a lượt. Sau đó còn một lần kiểm ở i=b để dừng.
 
-**Nếu bỏ điều kiện.** Dùng i<=b cho thêm giá trịb; với a=b, phiên bản< chạy 0 nhưng<= chạy 1. break làm số lần thực hiện thay đổi.
+**Nếu viết khác đi.** Đổi< thành<= sẽ thêm giá trị b. Khi a=b, bản< có 0 lượt còn bản<= có 1 lượt. Nếu có break, vòng có thể dừng trước cận.
 :::
+
 :::proof Giải thích quy tắc
-Mỗi số nguyên trong[a, b) xuất hiện đúng 1 lần. Sau b−a cập nhật, i=b, điều kiện cuối false.
-:::
-:::figure v1-5-2-h3
-continue không bỏ cập nhật ở đầu for.
+Mỗi lần tăng 1 đi sang đúng số nguyên kế tiếp. Từ a đến trước b có b−a số. Sau khi xử lý b −1 và tăng lên b, câu i<b không còn đúng.
 :::
 
-## Quy trình áp dụng
+:::figure v1-5-2-h3
+continue vẫn chạy update của for; break đi ra sau vòng.
+:::
+
+## Bắt tay vào bài mới
 
 :::strategy Các bước
-1. Ghi miền cần duyệt trước khi viết cận.
-2. Chọn start, test, step và tính số vòng bằng tay.
-3. Nếu lọc phần tử dùng continue; nếu xong toàn bộ tìm kiếm dùng break.
-4. Kiểm cập nhật vẫn chạy trên continue.
-5. Test n=0, n=1 và điểm cuối; đọc phạm vi biến.
-:::
-:::figure v1-5-2-h4
-Chọn theo thông tin cần dùng, không theo cú pháp ngắn nhất.
+1. Viết ra vài giá trị thật mà bạn muốn vòng xử lý.
+2. Chọn giá trị đầu, dấu< hay<= và bước tăng/giảm.
+3. Tự đếm số lượt trên ví dụ nhỏ.
+4. Dùng continue nếu chỉ muốn bỏ một mục; dùng break nếu đã xong cả việc.
+5. Thử 0 mục,1 mục và mục cuối để tìm lỗi thừa/thiếu một lượt.
 :::
 
-## Ví dụ giải mẫu theo dạng
+:::figure v1-5-2-h4
+Cần vị trí thì dùng biến chỉ số; chỉ cần từng giá trị thì có thể dùng kiểu duyệt giá trị.
+:::
+
+## Cùng đọc và chạy thêm ví dụ
 
 :::example Ví dụ 1 — For nửa kín {level=1 dang=D1}
-In các số nguyên từ 0 nhỏ hơn 4.
+In từ 0 và dừng trước 4.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các đoạn lệnh rời trong bài đặt bên trong `main`. Nếu cần `Scanner` hoặc `Objects`, thêm `import java.util.*;` trước dòng khai báo lớp.
 
 ```java
 for (int i = 0; i < 4; i++) System.out.print(i + " ");
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Miền[0,4).
-
-**Giải.**
-
-1. init 0; kiểm 0<4 đúng và in 0.
-2. Lặp đến 3; i=4 làm điều kiện sai.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 0 1 2 3.
+1. for khởi i=0. Mỗi lần i<4 đúng, máy in rồi tăng i.
+2. Các số in là 0,1,2,3. Khi i=4, máy dừng mà không in 4.
 
 **Đáp số.** 0 1 2 3.
 :::
 
 :::
-:::example Ví dụ 2 — Đếm lùi {level=1 dang=D2}
-In 5,3,1 bằng bước−2.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 2 — Đếm lùi {level=1 dang=D2}
+Bắt đầu 5, mỗi lần lùi 2, chỉ in khi còn dương.
 
 ```java
 for (int i = 5; i > 0; i -= 2) System.out.print(i + " ");
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Bước giảm phải đi cùng điều kiện cận dưới.
-
-**Giải.**
-
-1. Các giá trị 5,3,1 đều>0.
-2. Sau cập nhật−1, test false.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 5 3 1.
+1. Các giá trị đầu lượt là 5,3,1 và đều thỏa i>0.
+2. Cập nhật tiếp thành −1 làm điều kiện sai; vì vậy chỉ có ba số.
 
 **Đáp số.** 5 3 1.
 :::
 
 :::
-:::example Ví dụ 3 — Đếm điều kiện {level=2 dang=D3}
-Đếm số chia hết 3 trong 1..10.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 3 — Đếm điều kiện {level=2 dang=D3}
+Đếm có bao nhiêu số chia hết 3 từ 1 đến 10.
 
 ```java
 int count = 0;
@@ -149,25 +182,19 @@ for (int i = 1; i <= 10; i++) if (i % 3 == 0) count++;
 
 System.out.print(count);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Bộ đếm tăng khi mệnh đề đúng.
-
-**Giải.**
-
-1. Các giá trị đạt 3,6,9.
-2. Mỗi giá trị tăng count 1 lần.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 3.
+1. Mỗi i được thử bằng i%3==0. Chỉ 3,6,9 thỏa.
+2. Mỗi lần thỏa tăng count 1 nên kết quả là 3.
 
 **Đáp số.** 3.
 :::
 
 :::
-:::example Ví dụ 4 — Continue bỏ số chẵn {level=2 dang=D4}
-In số lẻ dưới 6.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 4 — Continue bỏ số chẵn {level=2 dang=D4}
+Bỏ các số chẵn dưới 6 nhưng vẫn đi tiếp để tìm số lẻ.
 
 ```java
 for (int i = 0; i < 6; i++) {
@@ -175,25 +202,19 @@ for (int i = 0; i < 6; i++) {
     System.out.print(i + " ");
 }
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Continue lọc dữ liệu nhưng for vẫn cập nhật.
-
-**Giải.**
-
-1. 0,2,4 bị bỏ trước lệnh in.
-2. Sau continue, i++ vẫn chạy.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 1 3 5.
+1. 0,2,4 làm điều kiện chẵn đúng nên continue bỏ lệnh in.
+2. Ở 1,3,5 máy đi tới lệnh in. Sau mọi lượt, kể cả continue, i++ vẫn chạy.
 
 **Đáp số.** 1 3 5.
 :::
 
 :::
-:::example Ví dụ 5 — Break khi tìm thấy {level=2 dang=D5}
-Tìm bội 7 đầu tiên lớn hơn 10.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 5 — Break khi tìm thấy {level=2 dang=D5}
+Tìm bội 7 đầu tiên sau 10. Khi đã tìm thấy thì không cần tìm nữa.
 
 ```java
 for (int i = 11; i <= 30; i++) {
@@ -203,25 +224,19 @@ for (int i = 11; i <= 30; i++) {
     }
 }
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Tìm kết quả đầu rồi kết thúc.
-
-**Giải.**
-
-1. 11,12,13 không chia hết 7.
-2. 14 thỏa và break, không in 21,28.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 14.
+1. 11,12,13 chưa chia hết 7 nên chưa in.
+2. 14 thỏa; máy in 14 rồi break rời vòng. Các số 21,28 không được xét tiếp.
 
 **Đáp số.** 14.
 :::
 
 :::
-:::example Ví dụ 6 — Phân biệt < và <= {level=2 dang=D6}
-Đếm số vòng khi n=0.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 6 — Phân biệt < và <= {level=2 dang=D6}
+Dùng n=0 để nhìn rõ khác biệt giữa< và<=.
 
 ```java
 int a = 0,
@@ -233,25 +248,19 @@ for (int i = 0; i <= 0; i++) b++;
 
 System.out.print(a + "," + b);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Test rỗng phơi bày lệch cận.
-
-**Giải.**
-
-1. <0 false ngay, a 0.
-2. <=0 true ởi 0, b 1.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 0,1.
+1. Điều kiện i<0 sai từ i=0 nên a không tăng.
+2. Điều kiện i<=0 đúng một lần ở 0 nên b tăng 1 rồi dừng.
 
 **Đáp số.** 0,1.
 :::
 
 :::
-:::example Ví dụ 7 — Vết kiểm và cập nhật {level=3 dang=D7}
-Đếm số lần gọi điều kiện bằng biểu thức có tác dụng phụ.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 7 — Vết kiểm và cập nhật {level=3 dang=D7}
+Ta tự đếm lần kiểm và lần cập nhật trong một for có thân rỗng.
 
 ```java
 int i = 0,
@@ -262,28 +271,24 @@ for (; ++tests > 0 && i < 3; i++, updates++) {}
 
 System.out.print(tests + "," + updates + "," + i);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Điều kiện được kiểm thêm 1 lần cuối.
-
-**Giải.**
-
-1. Thân rỗng vẫn có 3 cập nhật.
-2. Kiểm ởi 0,1,2,3 nên tests 4.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: tests 4, updates 3, i 3.
+1. i=0,1,2 cho ba lượt; phần update chạy ba lần.
+2. Máy còn kiểm ở i=3 để biết cần dừng. Vì ++tests nằm trong điều kiện nên tests là 4.
+3. Kết quả cuối là tests 4, updates 3, i3; không phải cả ba con số đều bằng số lượt.
 
 **Đáp số.** tests 4, updates 3, i 3.
 :::
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Những chỗ dễ viết sai
 
 :::warning Cách sai và cách đúng
-- **Sai:** Dùng<=length khi duyệt chỉ số. **Đúng:** Dùng<length; length là vạch sau ôcuối.
-- **Sai:** Nghĩ continue bỏ luôn update củafor. **Đúng:** Update vẫn chạy; khác while có cập nhật trong thân.
-- **Sai:** Đọc i sau for(int i=...). **Đúng:** Khai báo i trước nếu cần dùng sau vòng.
+- **Dễ viết nhầm:** Duyệt chỉ số bằng i<=length. **Nên viết:** Dùng i<length vì ô cuối là length −1.
+- **Dễ viết nhầm:** Nghĩ continue bỏ phần cập nhật của for. **Nên viết:** Vẫn theo update rồi kiểm; chỉ các dòng thân còn lại bị bỏ.
+- **Dễ viết nhầm:** Khai báo for(int i=...) rồi đọc i sau vòng. **Nên viết:** Nếu thực sự cần i sau vòng, khai báo nó trước for.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -293,19 +298,20 @@ System.out.print(tests + "," + updates + "," + i);
 | <n / <=n | Loại n / gồm n. |
 
 :::note Nhìn trước
-Dùng kiến thức này ở [[v1-5-3]].
+Bộ đếm ở đây sẽ được ghép với biến tổng trong [[v1-5-3]] để tính số lượng, tổng tiền và trung bình.
 :::
 
-## Bảng quy tắc và công thức
+## Bảng nhớ nhanh
 
 :::formulas Tra nhanh
 | Cấu trúc | Thứ tự |
 |---|---|
-| for(init;P;U) | init→P→body→U→P |
+| for(init; P; U) | init→P→body→U→P |
 | continue trong for | U rồi P |
 | break | Ra sau vòng/switch gần nhất |
 | [a, b), bước 1 | b−a lần, nếu a≤b, không tràn/thoát sớm |
 :::
+
 
 ## Thuật ngữ Anh–Việt
 
@@ -321,53 +327,53 @@ Dùng kiến thức này ở [[v1-5-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-for i=2;i<5;i++ in gì?
-
+i bắt đầu2, tăng1 trong khi i<5. Những số nào được in?
 :::answer 2 3 4
-5 bị loại bởi<.
+2,3,4. Số5 không thỏa< nên không đi vào thân.
 :::
 
 :::
+
 :::quiz Câu 2
-for i=3;i>=1;i-- chạy mấy lần?
-
+Đếm lùi từ3 trong khi i>=1 có mấy lượt?
 :::answer 3
-i 3,2,1 đều thỏa.
+Ba lượt:3,2,1. Dấu bằng cho phép xử lý luôn1.
 :::
 
 :::
+
 :::quiz Câu 3
-Continue ởi 1 với for 0..2 còn in gì?
-
+For in0..2 nhưng gặp1 thì continue. Còn in gì?
 :::answer 0 2
-i vẫn cập nhật sau continue nên không mắc tại 1.
+0 và2. continue bỏ phần in của lượt1, nhưng i vẫn tăng sang2.
 :::
 
 :::
+
 :::quiz Câu 4
-Break ởi 2 trước in với for 0..4?
-
+For0..4, gặp2 thì break trước lệnh in. Còn in gì?
 :::answer 0 1
-Vòng kết thúc trước lệnh in ởi 2.
+0 và1. Ở2, máy đã thoát trước khi in;3,4 không còn được xét.
 :::
 
 :::
+
 :::quiz Câu 5
-Đếm số chẵn 1..7?
-
+Có bao nhiêu số chẵn từ1 đến7?
 :::answer 3
-2,4,6.
+Ba số2,4,6. Mỗi số đạt điều kiện tăng bộ đếm một lần.
 :::
 
 :::
+
 :::quiz Câu 6
-For từ 0 nhỏ hơn 0 chạy 0 hay 1?
-
+Bắt đầu0, điều kiện i<0: thân chạy0 hay1 lượt?
 :::answer 0
-Condition được kiểm trước vòng đầu.
+0 lượt vì for kiểm điều kiện trước khi làm thân đầu tiên.
 :::
 
 :::
+
 
 ## Nguồn đối chiếu
 

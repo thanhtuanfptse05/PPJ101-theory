@@ -15,19 +15,72 @@ next: [v1-9-3]
 
 # 9.2 Package, thành phần và trách nhiệm (Packages and Composition)
 
-:::summary Tóm tắt 1 phút
-Package nhóm các kiểu liên quan, tạo không gian tên và một ranh giới truy cập. Composition xây chương trình bằng các đối tượng chứa hoặc tham chiếu đối tượng khác. Bạn sẽ tổ chức source tree, biên dịch nhiều file và chạy đúng tên đầy đủ thay vì dựa vào thư mục IDE tình cờ.
+## Thử ngay · Đơn hàng nhờ món hàng tính tiền
+
+Một đơn có món giá 7 nghìn và số lượng 2. Ta để đơn giữ món hàng như một thành phần. Hãy theo dõi số nào nằm ở món, số nào nằm ở đơn.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        class Item {
+
+            int price;
+
+            Item(int price) {
+                this.price = price;
+            }
+        }
+        class Order {
+
+            Item item;
+            int count;
+
+            Order(Item item, int count) {
+                this.item = item;
+                this.count = count;
+            }
+
+            int total() {
+                return item.price * count;
+            }
+        }
+        int quantity = 2;
+        Order order = new Order(new Item(7), quantity);
+        System.out.println("Tổng đơn: " + order.total());
+    }
+}
+```
+
+```text
+Tổng đơn: 14
+```
+
+Item giữ giá 7. Order giữ tham chiếu tới Item ấy và count bằng 2. order.total() đọc giá của món rồi nhân số lượng của đơn: 7 * 2 = 14.
+
+Đơn hàng không phải là một món hàng: nó có một món như thành phần. Khi ứng dụng lớn hơn, các lớp có trách nhiệm khác nhau cũng có thể được đặt ở các package khác nhau.
+
+**Thử sửa.** Đổi `int quantity = 2;` thành `int quantity = 5;`. Tăng số lượng mà giữ cùng giá thì đơn trả tổng nào?
+
+```text
+Tổng đơn: 35
+```
+
+count nhận 5 nên total là 7 * 5 = 35. Phần dưới nối cách chia trách nhiệm này với việc đặt tên package, sắp file và biên dịch nhiều lớp.
+
+:::summary Bài này giúp bạn làm gì?
+Bạn sẽ tổ chức các lớp thành nhóm có tên để dễ tìm và tránh trùng tên. Bạn cũng sẽ đọc cách một lớp dùng đối tượng khác như thành phần. Sau cùng, bạn biết biên dịch và chạy theo đúng cây thư mục, không chỉ bấm nút trong IDE.
 :::
-:::goals Học xong làm được
-- Viết package/import và sắp cấu trúc source/class tương ứng.
-- Biên dịch bằng javac -d và chạy bằng java -cp tên đầy đủ.
-- Diễn tả quan hệ has-a và trách nhiệm bằng composition.
+:::goals Học xong, bạn tự làm được
+- Đặt package, import và file đúng chỗ.
+- Biên dịch nhiều file bằng javac -d rồi chạy đúng tên lớp.
+- Giải thích quan hệ có một thành phần và nơi giữ trách nhiệm.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-9-1]].
 :::
-:::intuition Bức tranh lớn
-Hai phòng đều có người tên Main; địa chỉ đầy đủ tên-phòng giúp không nhầm. Package giống phần tên phòng trong tên kiểu; thư mục nguồn là cách tổ chức thường dùng để công cụ tìm thấy kiểu đó.
+:::intuition Hình dung trước khi đọc tên gọi
+Hai phòng đều có người tên Main. Gọi cả tên phòng lẫn tên người sẽ giúp không nhầm. Package là phần tên nhóm đi cùng tên lớp; thư mục là cách công cụ thường dùng để sắp và tìm nhóm ấy.
 :::
 :::figure v1-9-2-h1
 Phần app/model được đặt bên dưới root src hoặc out.
@@ -36,7 +89,7 @@ Phần app/model được đặt bên dưới root src hoặc out.
 ## 1. Package và tên đầy đủ
 
 :::definition Package và tên đầy đủ
-`package app.model;` đặt lớp vào package app.model, thường ở file `src/app/model/Book.java`. Tên đầy đủ (fully qualified name) là app.model.Book. Khai báo package đứng trước import và khai báo kiểu, sau comments nếu có. Dùng tên package chữ thường; mặc định không package có thể dùng bài nhỏ nhưng không phù hợp nhiều lớp dự án.
+Ví dụ Book thuộc nhóm app.model thì file có thể ở src/app/model/Book.java và mở bằng package app.model;. Tên đầy đủ (fully qualified name) là app.model.Book. Khai báo package đứng trước import và khai báo kiểu, sau chú thích nếu có. Tên package thường viết chữ thường. Bài một file có thể chưa cần package, nhưng dự án nhiều lớp nên được nhóm rõ.
 :::
 :::figure v1-9-2-h2
 Không dùng chính thư mục package làm classpath root.
@@ -45,51 +98,51 @@ Không dùng chính thư mục package làm classpath root.
 ## 2. Import không sao chép mã
 
 :::definition Import không sao chép mã
-`import app.model.Book;` cho phép dùng tên ngắn Book trong compilation unit đó. Import không tải mã vào file, không đổi package lớp và không cấp quyền truy cập private/package. `java.lang` được import tự động; `java.util.*` không tự import các package con. Khi hai kiểu trùng tên, dùng tên đầy đủ để phân biệt.
+import app.model.Book; cho phép viết tên ngắn Book trong file đó. Nó không chép mã Book vào file và không mở khóa quyền private hay quyền package. java.lang được nhập tên tự động; java.util.* không kéo theo các package con. Nếu hai lớp cùng tên ngắn, dùng tên đầy đủ để nói chính xác bạn muốn lớp nào.
 :::
 
 ## 3. Quyền truy cập giữa package
 
 :::definition Quyền truy cập giữa package
-Lớp top-level public có thể được dùng từ package khác khi có thể truy cập trên classpath; tên file thường phải trùng tên lớp public. Thành viên public tạo giao diện, package-private chỉ dùng trong cùng package, private cho nội bộ lớp. Package con không tự là một phần quyền của package cha: app và app.model là hai package khác.
+Main ở app muốn dùng lớp Book của app.model thì Book cần truy cập được, thường là lớp top-level public với file Book.java. Thành viên public là phần dùng từ ngoài; không modifier là quyền trong cùng package, còn private giữ bên trong phạm vi lớp phù hợp. app và app.model là hai package khác nhau: nhóm con không tự hưởng quyền cùng package của nhóm cha.
 :::
 
 ## 4. Biên dịch và chạy
 
 :::definition Biên dịch và chạy
-Từ thư mục gốc dự án, `javac -encoding UTF-8 -d out src/app/model/Book.java src/app/Main.java` sinh class theo cây package trong out. Chạy `java -cp out app.Main`, không phải java out/app/Main.class. -cp chỉ root nơi bắt đầu tìm package; -d chỉ nơi xuất class. Tạo thư mục out trước là cách thao tác ổn định. Module nâng cao không nằm trong phạm vi bài.
+Từ thư mục gốc, bạn có thể dùng javac -encoding UTF-8 -d out với danh sách hai file nguồn. -d out yêu cầu ghi class dưới cây out theo tên package. Chạy java -cp out app.Main: -cp là gốc tìm lớp, còn app.Main là tên đầy đủ không có .class. Đừng dùng out/app làm gốc rồi vẫn yêu cầu tìm app.Main. Các lệnh đầy đủ nằm ở ví dụ bên dưới; module nâng cao chưa thuộc bài này.
 :::
 
 ## 5. Composition và trách nhiệm
 
 :::definition Composition và trách nhiệm
-Composition ở đây là cách xây lớp bằng các thành phần có trách nhiệm: Cart chứa danh sách Line, mỗi Line có Product và quantity. Cart tính tổng bằng hỏi Line.total, không tự đọc lại từng field Product để lặp quy tắc. Cần nêu ai tạo/giữ thành phần, có chia sẻ hay không và phần nào được khách sửa; quan hệ có field không tự bảo đảm sở hữu độc quyền.
+Trong một giỏ hàng, Cart giữ các Line; mỗi Line giữ Product và quantity. Cart hỏi Line.total thay vì tự mở các trường Product để viết lại quy tắc. Cách xây lớp bằng các đối tượng thành phần gọi là composition, thường nói là quan hệ có một (has-a). Hãy nêu rõ ai tạo, giữ và được sửa thành phần; có một trường tham chiếu chưa tự có nghĩa sở hữu độc quyền.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Classpath root và tên nhị phân phải khớp
-**Điều kiện.** Các source khai báo đúng package, được biên dịch -d out; lớp entry có main hợp lệ và các lớp phụ truy cập được.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Nguồn khai báo package đúng; đã biên dịch vào out; lớp chạy có main hợp lệ và các lớp phụ truy cập được.
 
-**Kết luận.** java -cp out app.Main tìm class tại out/app/Main.class và chạy theo tên app.Main.
+**Điều bạn có thể tin vào.** java -cp out app.Main tìm lớp theo đường out/app/Main.class.
 
-**Nếu bỏ điều kiện.** Dùng -cp out/app rồi chạy app.Main tìm sai root; import không sửa được classpath sai.
+**Nếu làm sai điều kiện.** Đặt -cp out/app rồi vẫn chạy app.Main sẽ sai gốc tìm. Thêm import không sửa được lỗi đường dẫn khi chạy.
 :::
-:::proof Giải thích quy tắc
-Tên package được ánh xạ thành các thành phần đường dẫn dưới classpath root. -d dựng cây output đó; runtime ghép root với tên đầy đủ khi tìm class.
+:::proof Giải thích bằng những bước bạn vừa làm
+Runtime ghép gốc classpath với đường từ tên đầy đủ. Phần app trở thành thư mục app, tên Main thành Main.class. javac -d đã tạo cây tương ứng nên hai bên cần dùng cùng một gốc.
 :::
 :::figure v1-9-2-h3
 Tổng giỏ dựa trên trách nhiệm Line.total, tránh lặp quy tắc ở UI.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Chọn package theo trách nhiệm: app.ui, app.model, app.service.
-2. Đặt file trong cây src tương ứng; khai báo package đầu file.
-3. Mở public API cần dùng và import tên lớp ở khách.
-4. Biên dịch mọi file liên quan với -d out.
-5. Chạy entry bằng tên đầy đủ; kiểm lỗi quyền, tên file và root classpath.
+:::strategy Làm lần lượt, đừng đoán
+1. Chia package theo việc của các lớp, chẳng hạn giao diện, dữ liệu, xử lý.
+2. Đặt file trong cây src tương ứng và khai báo package.
+3. Chỉ mở public những phần cần gọi từ package khác, rồi import tên phù hợp.
+4. Biên dịch các file liên quan với -d out.
+5. Chạy bằng tên đầy đủ; nếu lỗi, kiểm tên, file class và gốc -cp trước.
 :::
 :::figure v1-9-2-h4
 Theo ba điểm này trước khi sửa source ngẫu nhiên.
@@ -98,9 +151,7 @@ Theo ba điểm này trước khi sửa source ngẫu nhiên.
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Tên đầy đủ thư viện {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống tên đầy đủ thư viện.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 java.util.ArrayList<String> a = new java.util.ArrayList<>();
@@ -110,17 +161,10 @@ a.add("x");
 System.out.print(a.size());
 ```
 
-:::solution 
-**Nhận dạng.** Dùng tên đầy đủ không cần import ngắn.
+:::solution
+java.util.ArrayList là tên đầy đủ nên không cần import tên ngắn để nhận ra lớp. Một lần add tạo một phần tử; size vì vậy là 1.
 
-**Giải.**
-
-1. Tạo list trong package java.util.
-2. Thêm một ô nên size1.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `1`.
+**Kết quả để đối chiếu.** Chương trình in: `1`.
 :::
 
 :::
@@ -159,25 +203,15 @@ javac -encoding UTF-8 -d out src/app/model/Book.java src/app/Main.java
 java -cp out app.Main
 ```
 
-:::solution 
-**Nhận dạng.** Biên dịch nhiều compilation units có package riêng.
+:::solution
+Book khai báo package app.model nên mang tên app.model.Book. Main thuộc app và import Book công khai. javac -d out tạo đúng cây cho cả hai; java -cp out app.Main tìm từ gốc out và in 96.
 
-**Giải.**
-
-1. Book thuộc app.model và file tên Book.java.
-2. Main thuộc app, import public Book.
-3. -d out sinh hai nhánh cây; -cp out app.Main chạy entry.
-
-**Kiểm tra.** Phép kiểm riêng của bài tạo đúng cây tạm, chạy javac và java thật; xác nhận output96.
-
-**Đáp số.** Output `96`; file class ở out/app/Main.class và out/app/model/Book.class.
+**Kết quả để đối chiếu.** Output `96`; file class ở out/app/Main.class và out/app/model/Book.class.
 :::
 
 :::
 :::example Ví dụ 3 — Hai kiểu cùng tên ngắn {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống hai kiểu cùng tên ngắn.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 java.util.Date utilDate = new java.util.Date(0);
@@ -189,24 +223,15 @@ System.out.println(utilDate.getClass().getName());
 System.out.print(sqlDate.getClass().getName());
 ```
 
-:::solution 
-**Nhận dạng.** Tên đầy đủ phân biệt kiểu khác package.
+:::solution
+Hai tên Date ngắn trùng nhau nhưng java.util.Date và java.sql.Date là hai kiểu khác. Viết đầy đủ ở từng chỗ tạo giúp Java chọn đúng. getName in tên đầy đủ để bạn nhìn thấy sự khác biệt.
 
-**Giải.**
-
-1. Hai Date có tên ngắn giống nhau.
-2. Tên class đầy đủ khác nhau nên không nhập nhằng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `java.util.Date` rồi `java.sql.Date`.
+**Kết quả để đối chiếu.** Chương trình in: `java.util.Date` rồi `java.sql.Date`.
 :::
 
 :::
 :::example Ví dụ 4 — Composition tính tổng dòng {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống composition tính tổng dòng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Product {
@@ -238,7 +263,7 @@ static class Line {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Product p = new Product(14);
@@ -248,24 +273,15 @@ Line l = new Line(p, 3);
 System.out.print(l.total());
 ```
 
-:::solution 
-**Nhận dạng.** Line có Product và số lượng.
+:::solution
+Product giữ giá 14. Line giữ Product ấy và số lượng 3. Khi gọi total, nó đọc giá rồi tính 14 * 3 = 42; phía sử dụng không phải tự mở từng dữ liệu để tính lại.
 
-**Giải.**
-
-1. Product trả giá14.
-2. Line.total nhân14*3=42, khách chỉ hỏi kết quả.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `42`.
+**Kết quả để đối chiếu.** Chương trình in: `42`.
 :::
 
 :::
 :::example Ví dụ 5 — Giỏ cộng tác với dòng {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống giỏ cộng tác với dòng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Line {
@@ -298,7 +314,7 @@ static class Cart {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Cart c = new Cart();
@@ -310,42 +326,25 @@ c.add(new Line(5, 3));
 System.out.print(c.total());
 ```
 
-:::solution 
-**Nhận dạng.** Cart cộng kết quả do Line chịu trách nhiệm.
+:::solution
+Hai Line có tổng 12 * 2 = 24 và 5 * 3 = 15. Cart chỉ hỏi tổng từng dòng rồi cộng 24 + 15 = 39. Mỗi nơi giữ một việc rõ.
 
-**Giải.**
-
-1. Hai dòng lần lượt24 và15.
-2. Cart cộng24+15=39.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `39`.
+**Kết quả để đối chiếu.** Chương trình in: `39`.
 :::
 
 :::
 :::example Ví dụ 6 — Import không vượt quyền {level=2 dang=D6}
 Giả sử Book khai báo top-level không public trong app.model, còn Main ở app. Main có dùng import để truy cập Book không?
 
-:::solution 
-**Nhận dạng.** Đây là kiểm quyền truy cập giữa hai package khác nhau.
+:::solution
+Book không public nên chỉ dùng được từ cùng package theo tình huống này. Main ở app, khác app.model. import chỉ giúp viết tên, không cấp quyền; cần công khai lớp nếu nó là phần cho package khác dùng.
 
-**Giải.**
-
-1. Không modifier trên Book nghĩa package-private.
-2. Main thuộc app, không phải app.model.
-3. Import chỉ cho tên ngắn; không đổi quyền nên javac từ chối.
-
-**Kiểm tra.** Bộ kiểm riêng biên dịch đúng trường hợp lớp package-private và yêu cầu javac trả lỗi.
-
-**Đáp số.** Không; cần public nếu lớp là API dùng từ package khác.
+**Kết quả để đối chiếu.** Không; cần public nếu lớp là API dùng từ package khác.
 :::
 
 :::
 :::example Ví dụ 7 — Không cần lộ thành phần {level=3 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống không cần lộ thành phần.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Line {
@@ -376,7 +375,7 @@ static class Order {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Order o = new Order(6, 4);
@@ -384,27 +383,20 @@ Order o = new Order(6, 4);
 System.out.print(o.total());
 ```
 
-:::solution 
-**Nhận dạng.** Lớp ngoài cung cấp hành vi thay vì đưa field ra UI.
+:::solution
+Order giữ một Line bên trong. total của Order chuyển việc tính cho Line, dùng giá 6 và số lượng 4 để nhận 24. Người dùng Order chỉ cần gọi total, không cần sửa trường của Line.
 
-**Giải.**
-
-1. Order tạo Line với giá6,số lượng4.
-2. Order.total ủy quyền cho Line, trả24.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `24`.
+**Kết quả để đối chiếu.** Chương trình in: `24`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Import đổi quyền truy cập. **Đúng:** Quyền do khai báo lớp/thành viên quyết định.
-- **Sai:** Package con tự nhận quyền package của cha. **Đúng:** app và app.model là hai package khác.
-- **Sai:** Chạy bằng đường dẫn .class. **Đúng:** Dùng java -cp out app.Main.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Tưởng import mở được quyền truy cập. **Hãy sửa thế này:** Quyền vẫn do khai báo lớp và thành viên quyết định.
+- **Dễ viết nhầm:** Tưởng package con thuộc cùng phạm vi với cha. **Hãy sửa thế này:** app và app.model là hai package khác nhau.
+- **Dễ viết nhầm:** Chạy bằng đường dẫn kết thúc .class. **Hãy sửa thế này:** Dùng tên đầy đủ, ví dụ java -cp out app.Main.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -417,17 +409,17 @@ System.out.print(o.total());
 Dùng kiến thức này ở [[v1-9-3]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Công việc | Mẫu |
+:::formulas Mở lại khi bạn quên cú pháp
+| Việc | Ví dụ cần nhớ |
 |---|---|
-| Package | package app.model; |
-| Import | import app.model.Book; |
-| Biên dịch | javac -d out <source files> |
+| Chọn nhóm | package app.model; |
+| Dùng tên ngắn | import app.model.Book; |
+| Xuất class | javac -d out <các file nguồn> |
 | Chạy | java -cp out app.Main |
-| Classpath | Root trước thư mục app |
-| Composition | Lớp A dùng đối tượng B như thành phần |
+| Gốc classpath | out, nằm trước thư mục app |
+| Dùng thành phần | A giữ B và gọi phương thức của B |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -444,52 +436,46 @@ Dùng kiến thức này ở [[v1-9-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-app.Main.class được chạy bằng tên nào?
+Lớp Main thuộc app được chạy bằng tên nào?
 
 :::answer app.Main
-Tên đầy đủ không có đuôi .class.
+app.Main, không có đuôi .class và không phải đường dẫn file.
 :::
-
 :::
 :::quiz Câu 2
-Import có sao mã nguồn vào file không?
+import có chép mã lớp vào file của bạn không?
 
 :::answer Không
-Nó hỗ trợ phân giải tên, không nhân bản lớp.
+Không. Nó chỉ giúp dùng và phân giải tên ngắn.
 :::
-
 :::
 :::quiz Câu 3
-java.util.* có tự import java.util.concurrent không?
+java.util.* có tự đưa cả java.util.concurrent vào không?
 
 :::answer Không
-Package con là package riêng.
+Không. Package con vẫn là một package riêng.
 :::
-
 :::
 :::quiz Câu 4
-File public Book trong package app.model thường ở đâu?
+public Book thuộc app.model thường đặt ở file nào?
 
 :::answer src/app/model/Book.java
-Tên file trùng Book, cây thư mục theo package.
+src/app/model/Book.java: tên lớp công khai khớp tên file và cây theo package.
 :::
-
 :::
 :::quiz Câu 5
-Một Line giá8 số lượng5 có total?
+Một Line giá 8, số lượng 5 cho total bằng gì?
 
 :::answer 40
-Line giữ trách nhiệm tính giá dòng.
+Bằng 40. Line là nơi chịu trách nhiệm nhân giá với số lượng.
 :::
-
 :::
 :::quiz Câu 6
--cp nên là out hay out/app nếu Main thuộc app?
+Main thuộc app, đã biên dịch -d out. Gốc -cp nên là gì?
 
 :::answer out
-Runtime ghép app/Main.class bên dưới classpath root.
+Là out, để runtime ghép thêm app/Main.class phía dưới.
 :::
-
 :::
 
 ## Nguồn đối chiếu

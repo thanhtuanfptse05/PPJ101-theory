@@ -1,7 +1,18 @@
 # PPJ101 — kế hoạch website lý thuyết
 
+## Học bằng cách sửa chương trình
+
+Phản hồi của người học cho thấy các bài cũ dùng nhiều tên khái niệm trước khi có ví dụ. Mỗi bài sẽ mở bằng một chương trình Java 21 trọn vẹn, có thể lưu ngay thành Main.java. Người học đoán kết quả, xem cách máy xử lý, thay một dòng rồi kiểm tra lại. Hai kết quả được đối chiếu với Java thật khi xây dựng website tĩnh. Giữ phần lý thuyết đầy đủ, diễn giải các điều kiện bằng tình huống cụ thể.
+
+- [x] Chương 1 và 2. Chạy tệp đầu tiên, đọc đề, dự đoán kết quả, học từ lỗi và kiểm tra chéo.
+- [x] Chương 3. Lưu điểm, chia bánh, tách email, tính trung bình và thử sửa mảng dùng chung.
+- [x] Chương 4–6. Thử điều kiện, đếm lượt và theo dõi các lời gọi hàm.
+- [x] Chương 7–10. Thử sửa dữ liệu, tổ chức lớp và tìm lỗi từ ví dụ cụ thể.
+- [x] Chương 11–13. Dùng chương trình nhỏ để học cách đọc tài liệu, so sánh ngôn ngữ, thực hành và ôn thi.
+- [x] Đủ 55 bài với 110 lượt chạy, 547 kiểm tra cũ, 27 kiểm tra giao diện. Tên bài dễ đọc ở trang chủ, vẫn tìm được tên chuyên môn trong ô tìm kiếm. Có thể gõ dự đoán trước khi xem lời giải, tải hoặc sao chép cả hai bản.
+
 ## Triển khai GitHub theo yêu cầu mới
-Người dùng đã yêu cầu đẩy lên `https://github.com/thanhtuanfptse05/PPJ101-theory`. Đã kiểm remote trống; sẽ tạo commit trên main, push, bật GitHub Pages bằng workflow và kiểm lần chạy đầu. Quyền push của yêu cầu này thay thế giới hạn không tự push ở giai đoạn biên soạn.
+Đã triển khai lần đầu từ nhánh main của `https://github.com/thanhtuanfptse05/PPJ101-theory` theo yêu cầu người dùng. GitHub Actions dựng website và chạy kiểm tra trước khi cập nhật GitHub Pages.
 
 ## Điều chỉnh theo phản hồi: định dạng và tô màu code
 - Định dạng mọi khốiJava trong55 bài: câu lệnh riêng dòng, thụt lề4 khoảng trắng và khoảng cách toán tử rõ ràng.

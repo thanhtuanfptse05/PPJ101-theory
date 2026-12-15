@@ -15,19 +15,67 @@ next: [v1-8-4]
 
 # 8.3 Đóng gói và bất biến lớp (Encapsulation and Class Design)
 
-:::summary Tóm tắt 1 phút
-Đóng gói (encapsulation) đặt trạng thái sau một tập thao tác có hợp đồng. private ngăn mã bên ngoài tùy tiện ghi fields; public cung cấp hành vi cần thiết. Mục tiêu là giữ bất biến của lớp sau khi tạo và sau mọi thao tác, không phải tạo getter/setter cho tất cả fields.
+## Thử ngay · Rút tiền trong hộp mà không để số dư âm
+
+Hộp có 10 đồng. Bạn muốn lấy 4 đồng và chỉ cho lấy nếu hộp còn đủ. Hãy đoán cả kết quả lấy tiền lẫn số còn lại.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        class Jar {
+
+            private int coins = 10;
+
+            boolean take(int n) {
+                if (n < 0 || n > coins) return false;
+                coins -= n;
+                return true;
+            }
+
+            int left() {
+                return coins;
+            }
+        }
+        Jar jar = new Jar();
+        int wanted = 4;
+        System.out.println(jar.take(wanted));
+        System.out.println(jar.left());
+    }
+}
+```
+
+```text
+true
+6
+```
+
+jar giữ coins bằng 10 ở bên trong. take(4) kiểm 4 không âm và không lớn hơn 10, rồi mới trừ. Nó trả true và hộp còn 6.
+
+Bạn đọc số dư qua left(), thay vì dựa vào việc tùy tiện gán lại trường. Mọi đường đổi số tiền nên đi qua quy tắc được lớp cung cấp.
+
+**Thử sửa.** Đổi `int wanted = 4;` thành `int wanted = 14;`. Lấy quá số đang có thì hộp có bị trừ trước rồi mới báo sai không?
+
+```text
+false
+10
+```
+
+14 lớn hơn 10 nên return false xảy ra trước phép trừ. Hộp vẫn còn 10. Ý quan trọng của đóng gói không chỉ là giấu trường, mà còn là không để thao tác công khai làm hỏng dữ liệu.
+
+:::summary Bài này giúp bạn làm gì?
+Đóng gói giúp dữ liệu chỉ thay đổi theo các thao tác có quy tắc. Bạn sẽ chọn private/public, kiểm đầu vào trước khi sửa và tránh đưa mảng nội bộ ra cho người khác sửa lén. Một lớp tốt phải giữ được điều đã cam kết sau từng thao tác.
 :::
-:::goals Học xong làm được
-- Chọn private/public theo trách nhiệm.
-- Viết constructor và method bảo vệ bất biến.
-- Kiểm dữ liệu không hợp lệ và tránh làm lộ mảng nội bộ.
+:::goals Học xong, bạn tự làm được
+- Nói rõ dữ liệu nào cần giấu và hành vi nào cho người dùng gọi.
+- Giữ số dư hoặc ràng buộc khác đúng sau khi tạo và sau mỗi thao tác.
+- Xử lý dữ liệu sai và kiểm việc sao chép mảng.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-8-2]].
 :::
-:::intuition Bức tranh lớn
-Ví điện tử không nên cho người dùng tự sửa balance thành−50. Nó cung cấp deposit/withdraw có quy tắc. Giấu field chỉ là bước đầu: nếu setter chấp nhận mọi số thì số dư vẫn có thể sai.
+:::intuition Hình dung trước khi đọc tên gọi
+Không nên cho người dùng ví gõ thẳng số dư thành -50. Ví cung cấp nạp và rút, mỗi việc có điều kiện riêng. Dù trường đã private, một setter nhận mọi số vẫn có thể phá quy tắc đó.
 :::
 :::figure v1-8-3-h1
 Khách đi qua thao tác kiểm ràng buộc thay vì gán balance trực tiếp.
@@ -36,7 +84,7 @@ Khách đi qua thao tác kiểm ràng buộc thay vì gán balance trực tiếp
 ## 1. Đóng gói và giao diện công khai
 
 :::definition Đóng gói và giao diện công khai
-Đóng gói gom dữ liệu với hành vi và giới hạn cách trạng thái được quan sát/thay đổi. `private` cho phép truy cập từ phạm vi lớp bao quanh tương ứng; mã khách thông thường dùng method public. Không ghi modifier trên thành viên là quyền package, không đồng nghĩa private. Bài tập ưu tiên fields private và chỉ mở hành vi cần dùng.
+Với Wallet, người dùng cần nạp, rút và hỏi số dư, không cần biết biến balance được giữ thế nào. Cách đặt dữ liệu sau các thao tác ấy là đóng gói (encapsulation). private giới hạn truy cập theo phạm vi lớp bao quanh tương ứng; mã khách thông thường dùng các phương thức public. Không ghi modifier trên thành viên là quyền cùng package, không có nghĩa private.
 :::
 :::figure v1-8-3-h2
 Bất biến phải giữ sau mỗi bước công khai, không chỉ lúc tạo.
@@ -45,51 +93,51 @@ Bất biến phải giữ sau mỗi bước công khai, không chỉ lúc tạo.
 ## 2. Bất biến lớp
 
 :::definition Bất biến lớp
-Bất biến (class invariant) là điều kiện phải đúng sau constructor thành công và ở ranh giới thao tác công khai. Wallet có balance≥0. Constructor từ chối số âm; withdraw từ chối khoản không dương và không trừ khi vượt số dư. Dữ liệu sai phải bị phát hiện trước khi trạng thái bị sửa một phần. Kiểm thêm tràn số nếu hợp đồng cho số tiền rất lớn.
+Ví dụ bạn cam kết số dư không âm. Điều phải được giữ sau khi tạo thành công và ở ranh giới thao tác công khai đó gọi là bất biến lớp (class invariant). Hàm tạo từ chối số dư âm; rút không làm số dư xuống dưới 0. Hãy kiểm trước khi sửa để một thao tác bị từ chối không để lại dữ liệu dở dang. Cũng phải xét tràn kiểu nếu miền số tiền có thể lớn.
 :::
 
 ## 3. Getter, setter và method miền
 
 :::definition Getter, setter và method miền
-Getter có thể chỉ đọc; setter nếu có phải kiểm ràng buộc. Không bắt buộc có setter cho mọi field: số dư nên đổi qua deposit/withdraw thay setBalance. Method miền diễn tả ý nghĩa nghiệp vụ, tránh bắt khách tự phối hợp nhiều gán field dễ sai. public là cam kết phải được tài liệu hóa, không phải lựa chọn mặc định cho tiện.
+Một getter dùng để đọc; setter nếu có vẫn phải kiểm đầu vào. Không có quy tắc bắt bạn viết setter cho mọi trường. Số dư nên đổi qua deposit/withdraw có ý nghĩa, thay vì setBalance cho gán tùy ý. Phương thức theo việc của bài toán giúp người dùng không phải tự phối hợp nhiều phép gán dễ sai. Chỉ mở public những gì bạn muốn cam kết cho mã khách dùng.
 :::
 
 ## 4. Tính nguyên tử logic khi từ chối
 
 :::definition Tính nguyên tử logic khi từ chối
-Trong lớp đơn luồng của bài, một thao tác bị từ chối cần giữ state theo hợp đồng. Kiểm x>0 và x≤balance trước phép trừ. Tùy hợp đồng có thể trả boolean khi nghiệp vụ không thực hiện được, còn đối số sai định dạng/miền ném IllegalArgumentException. Không trộn hai cách không có quy tắc rõ.
+Nếu rút nhiều hơn số dư, bài này chọn trả false và giữ tiền như cũ. Nếu truyền khoản tiền không dương, nó chọn IllegalArgumentException vì đối số không đúng hợp đồng. Hai cách từ chối đều có thể dùng, nhưng phải nói rõ khi nào dùng cách nào. Đây là tính nguyên tử về mặt logic trong lớp đơn luồng của bài: thất bại không sửa dở một phần dữ liệu.
 :::
 
 ## 5. Không làm lộ trạng thái biến đổi
 
 :::definition Không làm lộ trạng thái biến đổi
-Getter trả trực tiếp mảng nội bộ cho khách khả năng sửa fields gián tiếp. Với int[], sao chép khi nhận và khi trả (`clone`) tạo ranh giới bảo vệ. Với mảng đối tượng, clone chỉ sao tham chiếu, cần phân tích quyền sửa đối tượng con. Tính đóng gói được đánh giá theo các đường làm đổi state, không chỉ theo từ khóa private.
+Một trường mảng đã private vẫn có thể bị sửa nếu getter trả nguyên mảng ấy. Với int[], clone lúc nhận đầu vào và lúc trả ra tạo các ô riêng, chặn hai đường sửa ngoài ý muốn. Với mảng đối tượng, clone mới chỉ sao tham chiếu; bạn còn phải xét người dùng có sửa được đối tượng con không. Vì vậy đánh giá đóng gói bằng các đường làm đổi dữ liệu, không chỉ đếm từ khóa private.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Bảo toàn bất biến qua thao tác
-**Điều kiện.** Constructor thành công thiết lập I; mọi method có thể đổi state kiểm tiền điều kiện và từ trạng thái I tạo trạng thái cũng thỏa I; khách không có đường sửa lén dữ liệu biến đổi.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Hàm tạo thiết lập điều kiện I; mọi phương thức thay đổi dữ liệu giữ I khi bắt đầu từ trạng thái hợp lệ; khách không có đường sửa ngoài các thao tác ấy.
 
-**Kết luận.** Sau một chuỗi thao tác thành công, I vẫn đúng ở ranh giới quan sát.
+**Điều bạn có thể tin vào.** Sau một chuỗi thao tác thành công, điều kiện I vẫn đúng ở các thời điểm lớp cho người dùng quan sát.
 
-**Nếu bỏ điều kiện.** Field private nhưng setter balance=-1 hoặc getter trả mảng nội bộ vẫn có thể phá ràng buộc.
+**Nếu làm sai điều kiện.** private chưa đủ nếu setter nhận số âm, hoặc getter đưa mảng nội bộ ra cho khách ghi trực tiếp.
 :::
-:::proof Giải thích quy tắc
-Lập luận quy nạp theo số lời gọi: trạng thái đầu thỏa I. Mỗi bước theo hợp đồng giữ I; do đó sau mọi số hữu hạn bước I vẫn đúng. Đường sửa ngoài giao diện làm mất giả thiết.
+:::proof Giải thích bằng những bước bạn vừa làm
+Ban đầu hàm tạo đã làm I đúng. Mỗi thao tác kế tiếp nhận dữ liệu hợp lệ và giữ I, nên làm thêm một bước vẫn đúng. Lặp cách nghĩ ấy cho cả chuỗi thao tác. Một đường sửa không được kiểm sẽ làm mất điều bạn dựa vào.
 :::
 :::figure v1-8-3-h3
 So sánh số dư trước/sau để chứng minh thao tác thất bại không làm hỏng dữ liệu.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Viết bất biến bằng điều kiện cụ thể trước khi viết method.
-2. Đặt fields private; quyết định dữ liệu nào được đọc/đổi.
-3. Kiểm đối số trước cập nhật; định nghĩa rõ từ chối trả gì.
-4. Chỉ cung cấp public method phục vụ một trách nhiệm rõ.
-5. Test constructor sai, biên đúng, thao tác bị từ chối và rò rỉ alias.
+:::strategy Làm lần lượt, đừng đoán
+1. Viết một câu cụ thể về điều luôn phải đúng, chẳng hạn balance >= 0.
+2. Đặt dữ liệu cần bảo vệ thành private và chọn những việc được gọi công khai.
+3. Kiểm các điều kiện trước khi cập nhật; chốt cách từ chối.
+4. Không mở getter/setter nếu nó làm lộ hoặc phá dữ liệu.
+5. Thử tạo sai, biên đúng, thao tác bị từ chối và sửa qua bản sao mảng.
 :::
 :::figure v1-8-3-h4
 Có hai chiều cần sao chép: lúc nhận và lúc đưa dữ liệu ra.
@@ -98,9 +146,7 @@ Có hai chiều cần sao chép: lúc nhận và lúc đưa dữ liệu ra.
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Tạo hợp lệ {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống tạo hợp lệ.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Wallet {
@@ -130,7 +176,7 @@ static class Wallet {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Wallet w = new Wallet(20);
@@ -138,24 +184,15 @@ Wallet w = new Wallet(20);
 System.out.print(w.balance());
 ```
 
-:::solution 
-**Nhận dạng.** Constructor thiết lập bất biến.
+:::solution
+20 không âm nên hàm tạo chấp nhận và lưu làm số dư. balance() chỉ đọc lại giá trị ấy. Bạn không cần biết tên trường nội bộ để dùng thao tác này.
 
-**Giải.**
-
-1. 20 không âm nên được nhận.
-2. Getter trả20, khách không cần biết tên field.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `20`.
+**Kết quả để đối chiếu.** Chương trình in: `20`.
 :::
 
 :::
 :::example Ví dụ 2 — Từ chối số dư đầu âm {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống từ chối số dư đầu âm.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Wallet {
@@ -185,7 +222,7 @@ static class Wallet {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Wallet w = new Wallet(-1);
@@ -193,24 +230,15 @@ Wallet w = new Wallet(-1);
 System.out.print(w.balance());
 ```
 
-:::solution 
-**Nhận dạng.** Đối số vi phạm tiền điều kiện.
+:::solution
+-1 vi phạm điều kiện số dư ban đầu không âm. Hàm tạo ném IllegalArgumentException trước khi tạo xong Wallet hợp lệ. Lệnh in sau đó không chạy.
 
-**Giải.**
-
-1. Kiểm start<0 đúng.
-2. Ném trước khi tạo xong Wallet hợp lệ.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Phát sinh `IllegalArgumentException` trước khi hoàn tất thao tác.
+**Kết quả để đối chiếu.** Phát sinh `IllegalArgumentException` trước khi hoàn tất thao tác.
 :::
 
 :::
 :::example Ví dụ 3 — Nạp rồi rút {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống nạp rồi rút.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Wallet {
@@ -240,7 +268,7 @@ static class Wallet {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Wallet w = new Wallet(20);
@@ -252,24 +280,15 @@ System.out.println(w.withdraw(12));
 System.out.print(w.balance());
 ```
 
-:::solution 
-**Nhận dạng.** Hai thao tác miền tuần tự.
+:::solution
+Nạp 7 làm số dư từ 20 thành 27. Rút 12 được vì không vượt 27; phương thức trừ còn 15 và trả true. Bạn kiểm cả thông báo thành công lẫn số dư sau thao tác.
 
-**Giải.**
-
-1. 20+7=27.
-2. 12≤27 nên trừ còn15 và trảtrue.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `true` rồi `15`.
+**Kết quả để đối chiếu.** Chương trình in: `true` rồi `15`.
 :::
 
 :::
 :::example Ví dụ 4 — Không đủ số dư {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống không đủ số dư.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Wallet {
@@ -299,7 +318,7 @@ static class Wallet {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Wallet w = new Wallet(20);
@@ -309,24 +328,15 @@ System.out.println(w.withdraw(25));
 System.out.print(w.balance());
 ```
 
-:::solution 
-**Nhận dạng.** Thất bại nghiệp vụ giữ state.
+:::solution
+25 lớn hơn số dư 20 nên phương thức trả false trước phép trừ. Hỏi lại số dư vẫn thấy 20. Đó là bằng chứng thao tác bị từ chối không làm hỏng dữ liệu.
 
-**Giải.**
-
-1. 25>20 nên không thực hiện phép trừ.
-2. Kết quảfalse, balance vẫn20.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `false` rồi `20`.
+**Kết quả để đối chiếu.** Chương trình in: `false` rồi `20`.
 :::
 
 :::
 :::example Ví dụ 5 — Biên rút hết {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống biên rút hết.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Wallet {
@@ -356,7 +366,7 @@ static class Wallet {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Wallet w = new Wallet(20);
@@ -366,24 +376,15 @@ System.out.println(w.withdraw(20));
 System.out.print(w.balance());
 ```
 
-:::solution 
-**Nhận dạng.** Điểm biên bằng số dư vẫn hợp lệ.
+:::solution
+Khoản rút 20 bằng đúng số đang có, nên vẫn hợp lệ. Trừ xong còn 0; điều kiện số dư không âm vẫn đúng. Dấu so sánh ở biên này rất dễ bị viết nhầm.
 
-**Giải.**
-
-1. 20 không lớn hơn balance20.
-2. Trừ còn0 vẫn thỏa balance≥0.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `true` rồi `0`.
+**Kết quả để đối chiếu.** Chương trình in: `true` rồi `0`.
 :::
 
 :::
 :::example Ví dụ 6 — Khoản nạp không dương {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống khoản nạp không dương.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Wallet {
@@ -413,7 +414,7 @@ static class Wallet {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Wallet w = new Wallet(20);
@@ -421,24 +422,15 @@ Wallet w = new Wallet(20);
 w.deposit(0);
 ```
 
-:::solution 
-**Nhận dạng.** Không nhầm số tiền0 với số dư0 hợp lệ.
+:::solution
+Số dư 0 có thể hợp lệ, nhưng khoản nạp 0 lại bị hợp đồng deposit từ chối. x <= 0 đúng nên phương thức báo lỗi trước khi cộng. Hai vai trò của con số 0 không giống nhau.
 
-**Giải.**
-
-1. deposit yêu cầu x>0.
-2. 0 bị từ chối trước cộng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Phát sinh `IllegalArgumentException` trước khi hoàn tất thao tác.
+**Kết quả để đối chiếu.** Phát sinh `IllegalArgumentException` trước khi hoàn tất thao tác.
 :::
 
 :::
 :::example Ví dụ 7 — Sao chép bảo vệ dữ liệu {level=3 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống sao chép bảo vệ dữ liệu.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Scores {
@@ -455,7 +447,7 @@ static class Scores {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] input = { 4, 7 };
@@ -471,27 +463,20 @@ got[1] = 0;
 System.out.print(Arrays.toString(s.values()));
 ```
 
-:::solution 
-**Nhận dạng.** Chặn alias cả chiều vào và ra.
+:::solution
+Hàm tạo clone input nên sau đó đổi input[0] không đi tới mảng bên trong Scores. values() lại trả clone, nên sửa got[1] cũng chỉ đổi bản đưa ra ngoài. Hai lần đọc cuối vẫn cho dữ liệu gốc [4, 7].
 
-**Giải.**
-
-1. Constructor clone tách state khỏi input.
-2. Getter clone nên sửa got không đổi mảng nội bộ.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `[4, 7]`.
+**Kết quả để đối chiếu.** Chương trình in: `[4, 7]`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Private là đã đủ đóng gói. **Đúng:** Còn kiểm các đường sửa qua method và tham chiếu trả về.
-- **Sai:** Tạo setter tự do cho mọi field. **Đúng:** Chỉ mở thao tác miền có hợp đồng bảo vệ invariant.
-- **Sai:** Trừ tiền rồi mới kiểm âm. **Đúng:** Kiểm đủ điều kiện trước cập nhật.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Cho rằng private tự làm lớp an toàn. **Hãy sửa thế này:** Kiểm cả setter, phương thức và tham chiếu mà getter trả ra.
+- **Dễ viết nhầm:** Tạo setter cho mọi trường mà không nghĩ mục đích. **Hãy sửa thế này:** Ưu tiên thao tác có ý nghĩa như nạp/rút và có kiểm điều kiện.
+- **Dễ viết nhầm:** Trừ trước rồi mới xem số dư có âm không. **Hãy sửa thế này:** Kiểm đủ điều kiện trước khi sửa.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -504,16 +489,17 @@ System.out.print(Arrays.toString(s.values()));
 Dùng kiến thức này ở [[v1-8-4]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Bảo vệ | Quy tắc |
+:::formulas Mở lại khi bạn quên cú pháp
+| Muốn bảo vệ | Cách làm |
 |---|---|
-| Bất biến Wallet | balance≥0 |
-| Nạp | x>0; kiểm tràn nếu miền yêu cầu |
-| Rút | x>0 và x≤balance |
-| Thiết kế | Constructor lập I; method giữ I |
-| Mảng int nội bộ | Clone khi nhận và trả |
+| Số dư | balance >= 0 sau thao tác hợp lệ |
+| Khoản nạp | x > 0 và không làm tràn kiểu |
+| Khoản rút | x > 0, x <= balance |
+| Dữ liệu khi từ chối | Giữ trạng thái theo hợp đồng |
+| Mảng int nội bộ | Sao khi nhận và khi trả |
+| Quyền truy cập | private cho chi tiết, public cho việc được cam kết |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -530,56 +516,50 @@ Dùng kiến thức này ở [[v1-8-4]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Số dư0 có vi phạm balance≥0?
+Số dư 0 có phá điều kiện balance >= 0 không?
 
 :::answer Không
-0 là điểm biên hợp lệ.
+Không. 0 nằm ngay biên hợp lệ.
 :::
-
 :::
 :::quiz Câu 2
-Private mà setter cho nhận số âm thì đủ an toàn?
+Trường private nhưng setter cho gán số âm thì có giữ được quy tắc không?
 
 :::answer Không
-Giao diện đã có đường phá invariant.
+Không. Chính phương thức công khai đã tạo đường phá điều kiện.
 :::
-
 :::
 :::quiz Câu 3
-Wallet20 rút20 còn mấy?
+Có 20, rút đúng 20 thì còn bao nhiêu?
 
 :::answer 0
-Điều kiện x≤balance cho phép rút hết.
+Còn 0; điều kiện cho rút không vượt số dư nên bằng nhau vẫn được.
 :::
-
 :::
 :::quiz Câu 4
-Rút25 từ20 trảfalse thì số dư nên là?
+Rút 25 từ ví 20 bị từ chối thì số dư nên là gì?
 
 :::answer 20
-Hợp đồng từ chối giữ trạng thái.
+Vẫn là 20 theo hợp đồng bài này; không trừ trước rồi mới báo false.
 :::
-
 :::
 :::quiz Câu 5
-Getter trả mảng nội bộ có thể phá đóng gói?
+Trả thẳng mảng nội bộ có thể làm lộ đường sửa không?
 
 :::answer Có
-Khách có thể ghi ô mà không qua kiểm của lớp.
+Có. Người gọi có thể ghi phần tử mà không đi qua kiểm tra của lớp.
 :::
-
 :::
 :::quiz Câu 6
-Không ghi modifier có nghĩa private?
+Không ghi public/private có tự là private không?
 
 :::answer Không
-Thành viên khi đó có quyền package; public/private cần chọn rõ.
+Không. Thành viên đó có quyền package; cần chọn quyền đúng ý mình.
 :::
-
 :::
 
 ## Nguồn đối chiếu
 
-- [Oracle access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html) — Đã mở bảng quyền public/private/package/protected; nguyên tắc vẫn áp dụng Java21.
+- [Oracle access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html) — Đã mở bảng quyền public/private/package/protected; nguyên tắc vẫn áp dụng Java 21.
 - [MOOC.fi Part4.1](https://java-programming.mooc.fi/part-4/1-introduction-to-object-oriented-programming/) — Đã mở: xác định lớp, fields, methods, constructors và đối tượng.
 - [Javanotes9 §5.1](https://math.hws.edu/javanotes/c5/s1.html) — Đã mở: trạng thái đối tượng, thành viên thể hiện và getter/setter.

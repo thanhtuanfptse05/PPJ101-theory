@@ -15,55 +15,98 @@ next: [v1-1-2]
 
 # 1.1 Định hướng và liêm chính (Course Orientation)
 
+## Thử ngay · Một tuần bạn học được bao nhiêu phút?
+
+Bạn dành 20 phút mỗi tối để học Java, từ thứ Hai đến thứ Sáu. Chưa cần cài gì cả. Hãy nhìn phần trong ngoặc của `println` và đoán kết quả.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println(20 * 5);
+    }
+}
+```
+
+```text
+100
+```
+
+1. Hai dòng bắt đầu bằng `public` là khung để chạy chương trình. Tạm thời cứ giữ nguyên.
+2. Java dùng dấu `*` để nhân. Máy tính `20 * 5` trước, giống như cộng 20 với chính nó cho đủ 5 số hạng.
+3. `System.out.println` in kết quả ra màn hình và xuống dòng. Máy chỉ in số. Chính bạn biết đơn vị là phút.
+
+**Thử sửa.** Đổi `20 * 5` thành `20 * 7`. Bạn đoán màn hình sẽ in gì?
+
+```text
+140
+```
+
+Học thêm hai tối nghĩa là thêm 40 phút. Bạn vừa tự kiểm tra chương trình bằng một phép tính khác. Nếu màn hình hiện 100 như cũ, hãy xem bạn đã lưu tệp vừa sửa chưa.
+
 :::summary Tóm tắt 1 phút
-PPJ 101 dạy cách biến một yêu cầu thành thuật toán, chương trình Java và bằng chứng đúng. Nguyên lý phân tích, mô hình trạng thái và kiểm thử chuyển được sang các ngôn ngữ khác. Môn không có tiên quyết nhưng cần thực hành đều và tự giải thích được mã. Bài này lập bản đồ học, điểm số và ranh giới sử dụng AI.
+Vừa rồi bạn đã làm ba việc quan trọng khi học lập trình. Bạn hiểu câu hỏi, viết cách tính và kiểm tra kết quả. Trong PPJ101, bạn còn cần giải thích được vì sao cách tính của mình đúng.
 :::
 :::goals Học xong làm được
-- Đọc được CLO và chọn minh chứng học tập thích hợp.
-- Lập lịch học từ thời lượng và các mốc đánh giá.
-- Áp dụng quy tắc tham dự, điểm và AI đúng ngữ cảnh.
+- Biết nên giữ lại những gì sau mỗi lần làm bài.
+- Tính điểm từ các nhóm điểm và kiểm tra điều kiện dự thi.
+- Biết lúc nào được dùng AI và khi nào phải tự làm.
 :::
 :::recall Dùng lại kiến thức
 Chỉ cần thao tác bàn phím và đọc đề bài; chưa yêu cầu biết lập trình.
 :::
-:::intuition Bức tranh lớn
-Học lập trình giống học lái xe: đọc hướng dẫn là cần, nhưng phải tự thao tác, dự đoán tình huống, kiểm tra kết quả và giải thích quyết định. Một file chạy được chỉ là một sản phẩm; bảng IPO, vết và test cho thấy bạn hiểu vì sao nó chạy đúng.
+:::intuition Tự kiểm tra cách học
+Hãy che màn hình và giải thích cho một bạn khác vì sao đổi số tối học lại làm kết quả thay đổi. Nếu nói được mình giữ nguyên gì và thay đổi gì, bạn đã bắt đầu đọc hiểu code.
 :::
 :::figure v1-1-1-h1
 Theo dòng trái sang phải: đầu ra gồm mã, test và giải thích.
 :::
 
-## 1. Nguyên lý lập trình và quy trình học
+## 1. Từ câu hỏi đến chương trình
 
-:::definition Nguyên lý lập trình và quy trình học
-**Lập trình** (programming) là xây dựng một cách giải đủ chính xác để máy thực hiện. Trong môn này, chu trình làm việc là đọc đề → đặc tả vào/ra/ràng buộc → thuật toán → vết → Java → test → sửa và giải thích. Java là ngôn ngữ minh họa; biến, chọn nhánh, lặp và hàm là ý tưởng chuyển sang ngôn ngữ mệnh lệnh khác.
+:::definition Từ câu hỏi đến chương trình
+Muốn biết thời gian học, bạn cần số phút mỗi tối và số tối. Bạn chọn phép nhân rồi bảo máy in kết quả. Viết những chỉ dẫn để máy làm điều mình muốn là **lập trình** (programming).
+
+Một cách giải gồm các bước rõ ràng gọi là **thuật toán** (algorithm). Hãy tính thử bằng tay, viết các bước đó bằng Java, chạy thử và giải thích chỗ sai nếu có. Sau này bạn có thể dùng lại cách lưu số, chọn việc, lặp việc và chia việc ở ngôn ngữ khác.
 :::
 :::figure v1-1-1-h2
 Ba nhóm năng lực bổ sung nhau, không phải ba bước bắt buộc theo thứ tự.
 :::
 
-## 2. Chuẩn đầu ra và bằng chứng
+## 2. Thầy cô muốn bạn làm được gì?
 
-:::definition Chuẩn đầu ra và bằng chứng
-CLO1–4 tập trung đọc ngôn ngữ, dịch chương trình, trạng thái và lỗi. CLO5–8 yêu cầu phân tích IPO, lập trình console, phương thức/mảng, lớp/ArrayList. CLO9–10 yêu cầu hiểu AI và kiểm chứng có bằng chứng. Đọc thành lời: biết một khái niệm phải đi kèm một hành động có thể quan sát, như vẽ frame, viết test hoặc sửa lỗi kèm giải thích.
+:::definition Thầy cô muốn bạn làm được gì?
+Mỗi mục tiêu của môn (course learning outcome, viết tắt **CLO**) đều gắn với việc bạn có thể tự làm.
+
+- **CLO1–4**. Đọc code, nói máy chạy thế nào và tìm lỗi. Chẳng hạn, chỉ ra vì sao máy in 100.
+
+- **CLO5–8**. Xác định dữ liệu cần dùng, viết chương trình nhập và in, chia chương trình thành các việc nhỏ, quản lý một danh sách bằng mảng hoặc `ArrayList` và tự tạo lớp.
+
+- **CLO9–10**. Giải thích giới hạn của AI, tự kiểm tra gợi ý và lưu lại cách mình sửa lỗi.
 :::
 
-## 3. Thời lượng và điều kiện dự thi
+## 3. Cần đi học bao nhiêu buổi?
 
-:::definition Thời lượng và điều kiện dự thi
-Syllabus quy định 3 tín chỉ, tổng 150 giờ:45 giờ tiếp xúc,2 giờ thi và 103 giờ tự học. Có 60 buổi, mỗi buổi 45 phút. Cần tham dự ít nhất 80% buổi tiếp xúc để được dự thi. Nộp bài đúng hạn, dùng laptop cho học tập và xem FLM để lấy lịch, hướng dẫn cập nhật.
+:::definition Cần đi học bao nhiêu buổi?
+Môn 3 tín chỉ có 60 buổi, mỗi buổi 45 phút. Trong 150 giờ theo đề cương, bạn học trên lớp 45 giờ, tự học 103 giờ và có 2 giờ dành cho thi.
+
+Để được dự thi, bạn phải tham dự ít nhất 80% thời lượng học trên lớp. Kiểm tra lịch và điểm danh trên FLM, dùng máy tính cho việc học và nộp bài đúng hạn.
 :::
 
-## 4. Cấu trúc điểm và điều kiện qua
+## 4. Điểm nào ảnh hưởng nhiều nhất?
 
-:::definition Cấu trúc điểm và điều kiện qua
-Năm nhóm điểm: PE 50%, CP10%, Project 10%, Lab 20%, PT10%. Bảng Completion Criteria yêu cầu PE ít nhất 4 và các nhóm ongoing lớn hơn 0; tổng điểm ít nhất 5/10. Syllabus không nêu cách gộp từng lần chấm trong một nhóm, nên không giả định mỗi PT đều có trọng số 10%. Phạm vi: PT1 chương 1–3; PT2 chương 4–7; PT3 chương 8–11.
+:::definition Điểm nào ảnh hưởng nhiều nhất?
+Thi thực hành (PE) chiếm **50%**. Phần còn lại gồm thực hành trên lớp (Lab) 20%, hoạt động tham gia (CP) 10%, dự án (Project) 10% và kiểm tra tiến độ (PT) 10%. PT1 ôn chương 1–3, PT2 ôn chương 4–7, PT3 ôn chương 8–11.
+
+Dùng điểm **cả nhóm** do giảng viên công bố. Đề cương không ghi cách gộp các bài nhỏ. Muốn qua môn, bạn cần tổng ít nhất 5/10, PE ít nhất 4 và từng nhóm điểm quá trình lớn hơn 0.
 :::
 
-## 5. AI, liêm chính và phần chưa rõ
+## 5. Lúc nào được dùng AI?
 
-:::definition AI, liêm chính và phần chưa rõ
-Không dùng AI trong Progress Tests, Lab 1, Lab 2, PE và vấn đáp cá nhân. Workshop/Project cho phép AI có khai báo; người học phải tự vết, test và giải thích. Policy nhắc CP3(CQ3.4), CP5 trong khi bảng chỉ có CP1(S9), CP2(S31), CP3(S54), nên cần dùng hướng dẫn giảng viên cho đúng hoạt động. Tài liệu môn, Java docs, thông báo compiler/IDE và visualizer được phép theo syllabus.
+:::definition Lúc nào được dùng AI?
+Bạn tự làm PT, Lab 1, Lab 2, PE và vấn đáp cá nhân, không dùng AI. Khi làm dự án hoặc workshop, hãy khai báo phần dùng AI, tự chạy thử và giải thích từng dòng.
+
+Lịch ghi CP1 ở buổi 9, CP2 ở buổi 31 và CP3 ở buổi 54. Mục AI lại nhắc CP3 (CQ3.4) và CP5. Với CP, xem hướng dẫn riêng của giảng viên. Tài liệu môn, tài liệu Java, thông báo lỗi của công cụ và công cụ minh họa cách chạy đều được đề cương cho phép.
 :::
 
 ## Quy tắc và vì sao đúng
@@ -71,7 +114,7 @@ Không dùng AI trong Progress Tests, Lab 1, Lab 2, PE và vấn đáp cá nhân
 :::theorem Điểm đủ chưa thay thế điều kiện bắt buộc
 **Điều kiện.** Các điểm nhóm trên thang 10 đã được giảng viên xác nhận; áp dụng các điều kiện đúng như syllabus.
 
-**Kết luận.** Tổng điểm =0,50 × PE +0,10 × CP +0,10 × Project +0,20 × Lab +0,10 × PT. Tổng≥5 vẫn phải đồng thời thỏa PE≥4, ongoing>0 và yêu cầu tham dự để thi.
+**Kết luận.** Tổng điểm =0,50 × PE +0,10 × CP +0,10 × Project +0,20 × Lab +0,10 × PT. Tổng ≥ 5 vẫn phải đồng thời thỏa PE≥4, mỗi nhóm điểm quá trình lớn hơn 0 và yêu cầu tham dự để thi.
 
 **Nếu bỏ điều kiện.** PE=3, các nhóm còn lại=10 cho tổng 6,5 nhưng không thỏa PE≥4.
 :::
@@ -85,11 +128,11 @@ Trọng số chỉ tính một tổng. Điều kiện ngưỡng là các mệnh 
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Đọc syllabus và ghi lịch PT/Lab/CP theo buổi.
-2. Mỗi bài lưu IPO hoặc mục tiêu, mã, vết và test.
-3. Trước hoạt động chấm điểm, đọc quy tắc AI trong guide của hoạt động đó.
-4. Sau phản hồi, giữ test thất bại và bản sửa để chứng minh tiến bộ.
-5. Tự đánh giá cả 10 CLO; dành thêm thời gian cho CLO chưa có minh chứng.
+1. Ghi lịch kiểm tra và các buổi thực hành từ đề cương.
+2. Sau mỗi bài, giữ lại đề, code, kết quả bạn tự tính và kết quả máy in.
+3. Trước bài có chấm điểm, kiểm tra quy định dùng AI cho đúng hoạt động đó.
+4. Nếu từng làm sai, lưu lại ví dụ sai và giải thích vì sao cách sửa có tác dụng.
+5. Đọc lại 10 mục tiêu của môn và chọn một việc bạn chưa tự làm được để luyện tiếp.
 :::
 :::figure v1-1-1-h4
 Các ô là ba nhóm hoạt động độc lập; quyền AI không chuyển từ ô này sang ô khác.
@@ -97,24 +140,24 @@ Các ô là ba nhóm hoạt động độc lập; quyền AI không chuyển t�
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — Tính thời lượng tiếp xúc {level=2 dang=D1}
 Kiểm 60 buổi 45 phút có khớp 45 giờ không.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 System.out.print(60 * 45 / 60);
 ```
 
-:::solution 
-**Nhận dạng.** Kiểm 60 buổi 45 phút có khớp 45 giờ không.
+:::solution
+**Nhận dạng.** Đổi phút sang giờ.
 
 **Giải.**
 
-1. Tổng phút=60×45=2700.
-2. Đổi giờ:2700/60=45.
+1. Mỗi buổi dài 45 phút. Nhân 60 buổi với 45 để được 2 700 phút.
+2. Chia cho 60 vì mỗi giờ có 60 phút. Hai số 60 ở đây mang hai ý nghĩa khác nhau.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Nhân 45 giờ với 60 phút, bạn lấy lại 2 700 phút.
 
 **Đáp số.** 45 giờ.
 :::
@@ -123,21 +166,19 @@ System.out.print(60 * 45 / 60);
 :::example Ví dụ 2 — Ngưỡng tham dự {level=2 dang=D2}
 Nếu đếm đều theo 60 buổi, số buổi tối thiểu để đạt 80% là bao nhiêu?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.print((int) Math.ceil(60 * 0.8));
 ```
 
-:::solution 
-**Nhận dạng.** Nếu đếm đều theo 60 buổi, số buổi tối thiểu để đạt 80% là bao nhiêu?
+:::solution
+**Nhận dạng.** Tìm số buổi tối thiểu khi mỗi buổi được tính như nhau.
 
 **Giải.**
 
-1. Lấy 60×0,8=48.
-2. Có thể vắng tối đa 12 buổi theo phép đếm này; cách ghi nhận nghỉ theo giảng viên.
+1. 80% nghĩa là lấy 80 phần trong 100. Nhân 60 với 0,8 được 48.
+2. `Math.ceil` làm tròn lên nếu có phần lẻ. Ở đây đã tròn 48, `int` cho ta số nguyên.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** 48 trên 60 buổi vừa đủ 80%. Số buổi còn lại là 12, cách ghi nhận vắng theo giảng viên.
 
 **Đáp số.** 48 buổi tham dự.
 :::
@@ -146,30 +187,26 @@ System.out.print((int) Math.ceil(60 * 0.8));
 :::example Ví dụ 3 — Tính tổng từ điểm nhóm {level=2 dang=D3}
 Giả sử PE=6, CP=8, Project=7, Lab=7, PT=5.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.printf(Locale.ROOT, "%.1f", .5 * 6 + .1 * 8 + .1 * 7 + .2 * 7 + .1 * 5);
 ```
 
-:::solution 
-**Nhận dạng.** Giả sử PE=6, CP=8, Project=7, Lab=7, PT=5.
+:::solution
+**Nhận dạng.** Mỗi điểm chỉ đóng góp theo trọng số của nhóm.
 
 **Giải.**
 
-1. Thành phần lần lượt 3;0,8;0,7;1,4;0,5.
-2. Cộng được 6,4. Kiểm riêng PE≥4 và mọi nhóm>0.
+1. Nhân theo thứ tự PE, CP, dự án, Lab và PT. Ta được 3, 0,8, 0,7, 1,4 và 0,5 điểm.
+2. Cộng các phần đó được 6,4. Trong code, `.5` là một nửa và `%.1f` in một chữ số sau dấu chấm.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** PE bằng 6 đã đạt ngưỡng 4 và các nhóm còn lại đều dương.
 
-**Đáp số.** Tổng 6,4; còn phải thỏa tham dự.
+**Đáp số.** Tổng 6,4. Cần kiểm tra thêm điều kiện tham dự.
 :::
 
 :::
 :::example Ví dụ 4 — Tổng cao nhưng PE thấp {level=2 dang=D4}
 PE=3, mọi nhóm khác=10. Có đủ ngưỡng điểm để qua không?
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 double total = .5 * 3 + .1 * 10 + .1 * 10 + .2 * 10 + .1 * 10;
@@ -179,69 +216,68 @@ System.out.println(total);
 System.out.print(3 >= 4);
 ```
 
-:::solution 
-**Nhận dạng.** PE=3, mọi nhóm khác=10. Có đủ ngưỡng điểm để qua không?
+:::solution
+**Nhận dạng.** Máy in hai dòng vì đề có hai câu hỏi.
 
 **Giải.**
 
-1. Tổng=1,5+1+1+2+1=6,5.
-2. PE=3<4 nên điều kiện điểm chưa thỏa.
+1. Dòng đầu là tổng 1,5 + 1 + 1 + 2 + 1 = 6,5.
+2. Dòng sau hỏi 3 có lớn hơn hoặc bằng 4 không. Máy trả lời `false`, nghĩa là sai.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Chỉ nhìn dòng đầu sẽ bỏ sót điều kiện riêng của PE.
 
 **Đáp số.** Chưa đạt dù tổng 6,5.
 :::
 
 :::
 :::example Ví dụ 5 — Chọn minh chứng cho CLO3 {level=2 dang=D5}
-Bạn chỉ có ảnh output và muốn chứng minh hiểu truyền tham số.
+Bạn có ảnh kết quả. Cần bổ sung gì để giải thích cách một hàm nhận dữ liệu?
 
-:::solution 
-**Nhận dạng.** Bạn chỉ có ảnh output và muốn chứng minh hiểu truyền tham số.
+:::solution
+**Nhận dạng.** Ảnh kết quả chưa cho thấy bên trong lời gọi hàm.
 
 **Giải.**
 
-1. Output cho biết kết quả nhưng không giải thích tham số thay đổi thế nào.
-2. Bổ sung một frame cho mỗi lời gọi, ghi bản sao tham số, trạng thái trước/sau và test khác.
+1. Hãy vẽ một ô riêng cho mỗi lần gọi và ghi giá trị mà hàm nhận được.
+2. Đánh dấu biến nào đổi sau từng lệnh. Dự đoán lại với một đầu vào khác.
 
-**Kiểm tra.** Đối chiếu minh chứng với CLO3 trong syllabus: stack, frame, pass-by-value.
+**Kiểm tra.** So bản vẽ với kết quả thật. Bài [[v1-3-5]] giải thích cách vẽ.
 
-**Đáp số.** Mã + sơ đồ frame/heap + dự đoán được đối chiếu với output.
+**Đáp số.** Nộp code, sơ đồ biến và đối tượng, dự đoán và kết quả chạy.
 :::
 
 :::
 :::example Ví dụ 6 — AI trong bài nhóm và bài cá nhân {level=2 dang=D6}
 Bạn dùng AI cho gợi ý dự án rồi mang lời giải đó vào PE.
 
-:::solution 
-**Nhận dạng.** Bạn dùng AI cho gợi ý dự án rồi mang lời giải đó vào PE.
+:::solution
+**Nhận dạng.** Hai hoạt động có quy định khác nhau.
 
 **Giải.**
 
-1. Dự án: lưu prompt, phần dùng, test và giải thích; khai báo.
-2. PE: không AI, phải tự viết theo quy định. Quyền trong dự án không áp dụng cho PE.
+1. Ở dự án, lưu câu hỏi đã gửi AI, phần đã dùng, cách thử và lời giải thích.
+2. Khi thi PE, bạn tự viết theo quy định thi.
 
-**Kiểm tra.** Đối chiếu trực tiếp hai mục allowed/not allowed trong syllabus.
+**Kiểm tra.** Đọc quy định của đúng hoạt động trước khi bắt đầu.
 
-**Đáp số.** Khai báo cho dự án; làm PE độc lập không AI.
+**Đáp số.** Khai báo khi dùng trong dự án. Không dùng AI ở PE.
 :::
 
 :::
 :::example Ví dụ 7 — Lập vòng học sau lỗi {level=2 dang=D7}
-Một chương trình chạy nhưng trả sai ở ca biên.
+Chương trình báo trượt khi điểm vừa đủ đạt. Bạn sẽ ghi lại và thử lại những gì?
 
-:::solution 
-**Nhận dạng.** Một chương trình chạy nhưng trả sai ở ca biên.
+:::solution
+**Nhận dạng.** Một chương trình có thể chỉ sai đúng tại ngưỡng.
 
 **Giải.**
 
-1. Giữ input, expected, actual; mô tả giả thuyết.
-2. Sửa một nguyên nhân, chạy lại ca cũ và ca thường, ghi bằng chứng.
-3. Giải thích vì sao sửa không chỉ che một input.
+1. Giữ lại dữ liệu gây sai, điều bạn mong đợi và điều máy thực sự in.
+2. Sửa nguyên nhân rồi thử lại cả trường hợp vừa sai và trường hợp từng đúng.
 
-**Kiểm tra.** Minh chứng tương ứng CLO4 và CLO10, không chỉ ghi “đã sửa”.
+**Kiểm tra.** Nếu chỉ sửa cho một số cụ thể, hãy đổi số để xem lỗi có trở lại không.
 
-**Đáp số.** Hồ sơ học có test thất bại → nguyên nhân → bản sửa → hồi quy.
+**Đáp số.** Giữ ví dụ sai, lý do sai, đoạn đã sửa và kết quả thử lại.
 :::
 
 :::
@@ -249,8 +285,8 @@ Một chương trình chạy nhưng trả sai ở ca biên.
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Nhóm PT10% nghĩa mỗi PT10%. **Đúng:** Cả nhóm 10%; cách gộp điểm con theo giảng viên.
-- **Sai:** Tổng≥5 tự động qua môn. **Đúng:** Kiểm ngưỡng PE, ongoing và điều kiện tham dự.
+- **Sai:** Mỗi lần thi PT đều chiếm 10%. **Đúng:** Cả nhóm PT mới chiếm 10%. Xem cách gộp điểm của giảng viên.
+- **Sai:** Tổng ≥ 5 tự động qua môn. **Đúng:** Bạn cần kiểm tra thêm điểm thi thực hành, từng nhóm điểm quá trình và tỷ lệ tham dự.
 - **Sai:** Có khai báo thì dùng AI được mọi nơi. **Đúng:** Khai báo không thay thế lệnh cấm của hoạt động.
 :::
 
@@ -304,7 +340,7 @@ Lab 1 và Lab 2 thuộc danh sách không được dùng AI.
 
 :::
 :::quiz Câu 3
-Với 60 buổi,80% là bao nhiêu?
+Với 60 buổi, 80% là bao nhiêu?
 
 :::answer 48
 60×80/100=48; phép tính không thay quy trình điểm danh.
@@ -315,7 +351,7 @@ Với 60 buổi,80% là bao nhiêu?
 PE=4, các nhóm khác=6 thì tổng bao nhiêu?
 
 :::answer 5,0
-2+0,6+0,6+1,2+0,6=5; vẫn phải đủ tham dự và ongoing>0.
+2+0,6+0,6+1,2+0,6=5; vẫn phải đủ tham dự và mỗi nhóm điểm quá trình lớn hơn 0.
 :::
 
 :::
@@ -323,7 +359,7 @@ PE=4, các nhóm khác=6 thì tổng bao nhiêu?
 CLO10 chỉ yêu cầu code chạy không?
 
 :::answer Không
-Cần test, bằng chứng debugging, lý do sửa và ghi AI minh bạch.
+Cần lưu lần thử, giải thích lỗi, nêu lý do sửa và khai báo nếu dùng AI.
 :::
 
 :::
@@ -331,7 +367,7 @@ Cần test, bằng chứng debugging, lý do sửa và ghi AI minh bạch.
 CP2(S31) có chắc được AI vì worksheet gọi CP3?
 
 :::answer Không suy ra được
-Nhãn mâu thuẫn; phải theo guide cụ thể của giảng viên.
+Nhãn mâu thuẫn; phải theo hướng dẫn cụ thể của giảng viên.
 :::
 
 :::

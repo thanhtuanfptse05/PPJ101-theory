@@ -1,5 +1,11 @@
 # PPJ101 · Nguyên lý lập trình với Java
 
+[Học trực tuyến](https://thanhtuanfptse05.github.io/PPJ101-theory/) · [Thử bài vòng lặp](https://thanhtuanfptse05.github.io/PPJ101-theory/bai/v1-5-1.html)
+
+Mỗi bài có một mục **Thử ngay**. Hãy đoán màn hình sẽ in gì, xem từng bước, rồi thử đổi dòng được chỉ ra. Bạn có thể tải bản gốc hoặc bản sửa và chạy bằng `java Main.java` trên JDK 21. Tính năng đoán kết quả so chữ bạn nhập với kết quả đã chạy thử. Trình duyệt không chạy Java và không gửi câu trả lời đi đâu.
+
+Khi cập nhật nội dung, giữ mục mở đầu trước khối tóm tắt, gồm một khối Java, kết quả gốc, câu hướng dẫn đổi một đoạn duy nhất trên một dòng và kết quả sau khi đổi. Dùng `npm run check:practice` để biên dịch và chạy cả hai bản cho 55 bài.
+
 Website học bằng tiếng Việt theo syllabus FPT University ID14752, phê duyệt27/11/2026. Nội dung Java21, thuật toán, mô hình máy, kiểm thử, lớp/ArrayList, workshop và dự án. Bài tập và hình được biên soạn mới; không phải đề kiểm tra chính thức.
 
 Mở [dist/index.html](dist/index.html) sau khi build. Có tìm kiếm không dấu, sáng/tối, mục lục, lời giải thu gọn, tiến độ lưu trên máy, bảng quy tắc, thuật ngữ và bản đồ ôn thi. Website đầu ra chỉ HTML/CSS/JS/SVG, không cần backend và không cần gọi mạng để học.

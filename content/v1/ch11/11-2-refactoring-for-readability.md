@@ -15,91 +15,133 @@ next: [v1-11-3]
 
 # 11.2 Cải tiến mã để dễ đọc (Refactoring for Readability)
 
-:::summary Tóm tắt 1 phút
-Cải tiến cấu trúc mã (refactoring) làm mã dễ hiểu hơn trong khi giữ hành vi quan sát được. Đổi tên, tách phương thức và bỏ lặp cần thay đổi nhỏ để khoanh lỗi. Một bộ test chạy trước và sau là bằng chứng hồi quy, nhưng không tự chứng minh đúng trên mọi đầu vào.
+## Thử ngay · Tính tiền bánh mà không viết lặp công thức
+
+Bạn mua 3 chiếc bánh, mỗi chiếc 5000 đồng, rồi cộng thêm 10% của tiền bánh. Ta đặt tên cho số tiền ban đầu để không phải viết lại phép nhân. Bạn đoán tổng tiền là bao nhiêu?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 3;
+        int unitPrice = 5000;
+        int base = n * unitPrice;
+        int total = base + base / 10;
+        System.out.println("Tong tien: " + total);
+    }
+}
+```
+
+```text
+Tong tien: 16500
+```
+
+1. `n=3` và `unitPrice=5000`, nên `base` nhận 15000. Tên base giúp ta biết đây là tiền trước phần cộng thêm.
+2. `base/10` là 1500. Vì 15000 chia hết cho 10 nên phép chia int không bỏ mất phần lẻ trong ví dụ này.
+3. `total` nhận 15000+1500=16500 rồi được in ra. Nếu viết `n*unitPrice` hai lần vẫn có thể tính đúng, nhưng đọc khó hơn và dễ sửa sót một chỗ.
+
+**Thử sửa.** Đổi `int n = 3;` thành `int n = 0;`. Không mua chiếc bánh nào thì tiền trước và sau phần cộng thêm có khác 0 không?
+
+```text
+Tong tien: 0
+```
+
+base bằng 0, phần cộng thêm cũng bằng 0, nên tổng bằng 0. Bài này học cách làm mã rõ hơn mà giữ kết quả cũ, gọi là cải tiến cấu trúc mã (refactoring).
+
+:::summary Bài này giúp bạn làm được gì?
+Mã đã chạy đúng vẫn có thể khó đọc. Bạn có thể đổi tên biến, tách một việc thành hàm riêng hoặc gom một quy tắc đang bị lặp. Mục tiêu là người khác đọc dễ hơn nhưng chương trình vẫn cho kết quả và tác dụng như trước.
 :::
-:::goals Học xong làm được
-- Nhận diện tên mơ hồ, phương thức nhiều trách nhiệm và mã lặp.
-- Thực hiện rename, extract method, remove duplication mà giữ hợp đồng.
-- Kiểm giá trị trả về, tác dụng phụ và ngoại lệ trước/sau.
-- Ghi change log cụ thể và phân biệt refactor với đổi tính năng.
+:::goals Sau bài này, bạn có thể
+- Đổi tên biến để người đọc biết nó giữ gì.
+- Tách một việc rõ ràng thành phương thức và bỏ lặp đúng chỗ.
+- Chạy lại cùng các ca thử trước và sau khi sửa; ghi rõ mình đã đổi gì.
 :::
-:::recall Dùng lại kiến thức
-Hợp đồng phương thức [[v1-6-3]] và ca kiểm thử [[v1-10-2]]. Tên, phạm vi và tham số quyết định ý nghĩa mã.
+:::recall Nhớ lại một chút
+Hàm có đầu vào, kết quả và điều kiện ở [[v1-6-3]]. Cách chọn ca thử ở [[v1-10-2]] sẽ giúp bạn biết lần sắp xếp lại mã có làm hỏng phần cũ không.
 :::
-:::intuition Bức tranh lớn
-Một phép đổi tên giống dán nhãn rõ hơn lên đúng ngăn kéo: vật bên trong và cách dùng vẫn giữ. Nếu đồng thời đổi công thức giảm giá, bạn đã đổi tính năng; khi test thất bại sẽ khó biết lỗi ở việc sắp xếp hay ở yêu cầu mới.
+:::intuition Hiểu bằng một tình huống gần gũi
+Bạn đổi nhãn “x” thành “tổng số phút” trên một hộp đựng, nhưng không đổi vật bên trong. Đổi tên biến cũng giống vậy. Nếu vừa đổi tên vừa thay công thức tính tiền, bạn đã làm hai việc; khi sai sẽ khó biết lỗi từ đâu.
 :::
 :::figure v1-11-2-h1
-Nếu thất bại, chỉ một bước thay đổi vừa thực hiện cần điều tra.
+Bắt đầu từ một bản đã kiểm, đổi một việc rồi chạy lại cùng các ca. Nếu sai, bạn biết cần xem bước vừa đổi.
 :::
 
-## 1. Hành vi quan sát được
+## 1. Trước và sau phải giống nhau ở điều gì?
 
-:::definition Hành vi quan sát được
-**Refactoring** là thay đổi cấu trúc bên trong giữ hành vi mong đợi theo hợp đồng. Hành vi gồm kết quả, stdout, thay đổi đối tượng/mảng và loại ngoại lệ; hiệu năng cũng có thể là ràng buộc nếu đặc tả yêu cầu. Đọc thành lời: thay cách tổ chức, giữ điều người gọi được hứa. Sửa lỗi nghiệp vụ là thay đổi hành vi có chủ ý, nên ghi riêng.
+:::definition Trước và sau phải giống nhau ở điều gì?
+Giả sử một hàm nhận số lượng và trả tiền. Khi chỉ sắp xếp lại mã, cùng số lượng phải cho cùng tiền. Nếu hàm có in thông báo, sửa mảng hoặc ném ngoại lệ, những điều đó cũng là phần người dùng quan sát được.
+
+Cải tiến cấu trúc mã (refactoring) là thay cách viết bên trong mà giữ hành vi đã cam kết. Sửa một lỗi tính tiền là đổi hành vi có chủ ý, nên ghi thành việc riêng. Nếu yêu cầu có cả giới hạn thời gian chạy, bạn cũng cần kiểm yêu cầu ấy.
 :::
 :::figure v1-11-2-h2
-Không dùng biến toàn cục để thay cho một hợp đồng đầu vào/đầu ra rõ ràng.
+Khi tách hàm, biến được đọc thành đầu vào; giá trị tạo ra thành kết quả trả về. Đừng dùng biến chung để né việc này.
 :::
 
-## 2. Rename và quy ước
+## 2. Đặt tên để khỏi phải đoán
 
-:::definition Rename và quy ước
-Tên lớp UpperCamelCase, biến/phương thức lowerCamelCase, hằng số UPPER_SNAKE_CASE là quy ước phổ biến. Tên nói trách nhiệm và đơn vị, như totalMinutes thay vì x. IDE Rename tìm nơi dùng theo symbol, giúp tránh sửa chuỗi/comment hoặc một biến cùng chữ nhưng khác phạm vi. Sau đổi tên vẫn biên dịch và chạy test; thay public API có thể làm mã khách không biên dịch.
+:::definition Đặt tên để khỏi phải đoán
+Tên totalMinutes cho biết cả việc “tổng” lẫn đơn vị “phút”, rõ hơn tên x. Tên biến và hàm thường dùng lowerCamelCase; tên lớp dùng UpperCamelCase; hằng số thường dùng UPPER_SNAKE_CASE. Đây là cách giúp người đọc nhận ra vai trò, không phải mọi lỗi kiểu chữ đều là lỗi biên dịch.
+
+Khi dùng tính năng Rename của IDE, công cụ tìm đúng biến hoặc hàm rồi sửa các nơi dùng nó. Thay chữ hàng loạt có thể sửa nhầm chuỗi hoặc một biến cùng tên ở phạm vi khác. Dù dùng công cụ, bạn vẫn phải biên dịch và chạy lại. Đổi tên hàm public còn có thể khiến mã đang gọi nó không biên dịch.
 :::
 
-## 3. Extract method
+## 3. Tách một việc thành hàm riêng
 
-:::definition Extract method
-Tách một đoạn tính toán có mục đích rõ thành phương thức; truyền dữ liệu nó cần bằng tham số và trả kết quả. Xác định biến được đọc, biến được ghi, return/break/continue và thứ tự đánh giá trước khi tách. Không biến biến cục bộ thành static field chỉ để đỡ truyền tham số; cách đó tạo trạng thái dùng chung không cần thiết.
+:::definition Tách một việc thành hàm riêng
+Nếu một đoạn chỉ kiểm điểm có nằm trong 0..10 không, ta có thể đặt nó trong validScore(score). Hàm nhận đúng dữ liệu nó cần và trả true hoặc false; phần còn lại của chương trình dùng câu trả lời ấy.
+
+Trước khi tách phương thức (extract method), xem đoạn mã đọc biến nào, sửa biến nào và có return, break, continue hay không. Giữ thứ tự thực hiện. Đừng chuyển mọi biến thành static field chỉ để đỡ truyền tham số: bạn sẽ tạo thêm trạng thái dùng chung khó theo dõi.
 :::
 
-## 4. Remove duplication
+## 4. Gom quy tắc lặp, nhưng đừng gom nhầm
 
-:::definition Remove duplication
-Gom quy tắc thực sự giống nhau vào một nơi, như kiểm miền điểm 0..10. Đừng gom chỉ vì hai đoạn nhìn giống mà có lý do thay đổi khác nhau. Khi thay biểu thức bằng biến trung gian, giữ kiểu dữ liệu, thời điểm tính và số lần gọi hàm có tác dụng phụ.
+:::definition Gom quy tắc lặp, nhưng đừng gom nhầm
+Nếu hai nơi đều kiểm cùng miền điểm 0..10, dùng một hàm chung giúp tránh sửa một nơi mà quên nơi kia. Đó là bỏ lặp (remove duplication). Nhưng hai đoạn nhìn giống nhau chưa chắc cùng ý nghĩa hoặc cùng lý do thay đổi.
+
+Đặc biệt, đọc dữ liệu đầu vào không phải phép tính đứng yên. Hai lần nextInt() đọc hai số khác nhau; thay chúng bằng một lần đọc rồi dùng lại biến sẽ làm chương trình khác đi. Khi gom biểu thức, giữ kiểu, thời điểm tính và các tác động như đọc dữ liệu hoặc tăng biến.
 :::
 
-## 5. Quy trình an toàn và giới hạn test
+## 5. Đổi từng chút rồi chạy lại
 
-:::definition Quy trình an toàn và giới hạn test
-Chụp baseline: mã biên dịch, test có expected độc lập và ghi lỗi sẵn có. Mỗi lần đổi một ý, chạy lại cùng input và so output, không sửa expected chỉ để test xanh. Test hữu hạn cung cấp bằng chứng trên các ca đã chạy; lập luận về phạm vi, bất biến và hợp đồng bổ sung phần còn lại. Change log ghi trigger, thao tác, lý do, test và kết quả.
+:::definition Đổi từng chút rồi chạy lại
+Đầu tiên, lưu bản mã đang có và chạy các ca thử. Mỗi ca cần kết quả đúng được tính từ yêu cầu, không lấy chính kết quả đang chạy làm đáp án. Sau đó chỉ sửa một việc nhỏ, biên dịch và chạy lại cùng đầu vào.
+
+Nếu một ca sai, tìm nguyên nhân trước khi sửa đáp án dự kiến. Nhiều ca đều đạt vẫn chưa chứng minh mọi đầu vào đều đúng; bạn còn cần đọc điều kiện và giải thích cách làm. Nhật ký thay đổi ghi: đổi chỗ nào, vì sao, ai đổi và đã kiểm bằng ca nào.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Thay biểu thức bằng biến trung gian
-**Điều kiện.** Biểu thức xác định, không có tác dụng phụ, được tính ở cùng thời điểm; biến mới có kiểu tương thích và không che khuất tên đang dùng.
+:::theorem Đặt tên cho một phép tính không được đổi việc đang làm
+**Khi nào dùng được?** Biểu thức không đọc dữ liệu hay sửa trạng thái, được tính cùng thời điểm và biến mới có kiểu phù hợp, không che khuất tên đang dùng.
 
-**Kết luận.** Có thể tính biểu thức một lần rồi dùng biến đó mà giữ giá trị và trạng thái quan sát được.
+**Điều bạn có thể kết luận.** Bạn có thể tính biểu thức ấy một lần, đặt vào biến có tên rõ rồi dùng lại mà giữ kết quả và trạng thái quan sát được.
 
-**Nếu bỏ điều kiện.** Thay hai lần nextInt() bằng một lần đọc rồi nhân 2 sẽ tiêu thụ input khác; thay int bằng double cũng có thể đổi phép chia.
+**Thử bỏ một điều kiện xem sao.** Hai nextInt() đọc hai token. Thay bằng một lần đọc rồi nhân đôi sẽ cho kết quả khác, đồng thời để lại một token chưa đọc. Đổi int sang double cũng có thể làm phép chia khác đi.
 :::
-:::proof Giải thích quy tắc
-Biểu thức thuần với cùng đầu vào cho cùng giá trị. Việc đặt tên cho giá trị không sửa trạng thái, nên thay thế bảo toàn kết quả; lập luận không áp dụng cho đọc input hoặc tăng biến.
+:::proof Vì sao cách này đúng?
+Với một phép tính thuần như n*price, cùng n và price sẽ cho cùng giá trị. Đặt tên base cho giá trị ấy không sửa dữ liệu khác. Nhưng đọc dữ liệu đầu vào hoặc tăng biến có tác động riêng, nên giảm số lần làm việc đó không còn chỉ là đổi cách trình bày mã.
 :::
 :::figure v1-11-2-h3
-Hai biểu thức cùng kiểu không đồng nghĩa chúng có thể được tính ít lần hơn.
+n*price không đọc thêm dữ liệu đầu vào; nextInt() có làm vị trí đọc đổi. Hãy nhìn cả giá trị lẫn tác động.
 :::
 
 ## Quy trình áp dụng
 
-:::strategy Các bước
-1. Ghi hợp đồng và chạy bộ test baseline trước thay đổi.
-2. Chọn một vấn đề cụ thể: tên mơ hồ, khối nhiều trách nhiệm hay quy tắc lặp.
-3. Đổi một ý, giữ thứ tự đánh giá và kiểu dữ liệu.
-4. Biên dịch, chạy lại cùng test; xem cả mutation và ngoại lệ.
-5. Ghi change log và kiểm khác biệt source trước khi nhận thay đổi.
+:::strategy Làm theo thứ tự này
+1. Ghi lại hàm đang hứa điều gì và chạy các ca thử trước khi sửa.
+2. Chọn đúng một việc: đổi tên, tách hàm hoặc gom một quy tắc.
+3. Sửa nhỏ và giữ kiểu dữ liệu, thứ tự thực hiện, tác động lên dữ liệu.
+4. Biên dịch rồi chạy lại cùng đầu vào; xem cả kết quả, mảng bị sửa và ngoại lệ.
+5. Ghi thay đổi cùng ca đã chạy, rồi mới chuyển sang việc tiếp theo.
 :::
 :::figure v1-11-2-h4
-Ba loại bằng chứng trả lời đã đổi gì, vì sao và kiểm ra sao.
+Phần mã thay đổi, bảng kết quả thử và nhật ký cần nói về cùng một lần sửa.
 :::
 
 ## Ví dụ giải mẫu theo dạng
 
-:::example Ví dụ 1 — Đổi tên có đơn vị {level=1 dang=D1}
-So hai phiên bản tính phút từ giờ.
+:::example Ví dụ 1 — Đặt tên có đơn vị {level=1 dang=D1}
+Ta muốn đổi 4 giờ thành phút và lưu kết quả dưới tên dễ đọc.
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -111,22 +153,21 @@ int totalMinutes = h * 60;
 System.out.print(totalMinutes);
 ```
 
-:::solution 
-**Nhận dạng.** So hai phiên bản tính phút từ giờ.
+:::solution
+**Cùng đọc mã.** Tên biến mới phải nói rõ con số là phút, không phải giờ.
 
-**Giải.**
+1. h giữ số 4.
+2. Phép nhân h*60 cho 240, được lưu vào totalMinutes.
+3. Đổi tên không làm thay phép nhân nên kết quả vẫn là 240.
 
-1. Tên totalMinutes nêu đơn vị; biểu thức h*60 giữ nguyên.
-2. 4×60=240, không đổi kiểu int trong miền bài.
-
-**Kiểm tra.** Chạy đúng đoạn Java 21 và so sánh stdout với kết quả đã tính; có thể sửa dữ liệu để kiểm thêm biên.
+**Tự đối chiếu.** So với phép tính 4*60 bằng tay; kiểm tên mới có nói rõ đơn vị không.
 
 **Đáp số.** `240`.
 :::
 
 :::
-:::example Ví dụ 2 — Đặt tên cho biểu thức lặp {level=2 dang=D2}
-Tách base khỏi công thức giá mà giữ phép chia nguyên.
+:::example Ví dụ 2 — Đặt tên cho phép tính bị lặp {level=2 dang=D2}
+Hai phiên bản đều tính tiền gốc rồi cộng 10%; ta kiểm chúng có cho cùng kết quả không.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -146,22 +187,21 @@ static int newPrice(int n) {
 for (int n : new int[] { 0, 1, 3 }) System.out.println(oldPrice(n) + ":" + newPrice(n));
 ```
 
-:::solution 
-**Nhận dạng.** Tách base khỏi công thức giá mà giữ phép chia nguyên.
+:::solution
+**Cùng đọc mã.** Giữ nguyên công thức và phép chia int, chỉ làm rõ bước tính tiền gốc.
 
-**Giải.**
+1. Với n=0, hai phiên bản đều cho 0.
+2. Với n=1, tiền gốc 1200 và phần cộng 120, tổng 1320.
+3. Với n=3, tiền gốc 3600 và phần cộng 360, tổng 3960.
 
-1. Cả hai tính base=n×1200 và cộng base/10.
-2. Các input 0, 1, 3 đối chiếu từng cặp, không tự đổi tỷ lệ.
-
-**Kiểm tra.** Chạy đúng đoạn Java 21 và so sánh stdout với kết quả đã tính; có thể sửa dữ liệu để kiểm thêm biên.
+**Tự đối chiếu.** Mỗi dòng in hai kết quả cạnh nhau. Ba cặp đều bằng nhau; đó là bằng chứng cho ba ca đã thử.
 
 **Đáp số.** Mỗi cặp bằng nhau: 0, 1320, 3960.
 :::
 
 :::
-:::example Ví dụ 3 — Extract method có kết quả {level=2 dang=D3}
-Tách kiểm tra miền điểm khỏi phần đếm.
+:::example Ví dụ 3 — Tách việc kiểm điểm {level=2 dang=D3}
+Đếm những số hợp lệ trong -1,0,7,10,11 bằng hàm validScore.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -181,22 +221,21 @@ for (int x : new int[] { -1, 0, 7, 10, 11 }) if (validScore(x)) count++;
 System.out.print(count);
 ```
 
-:::solution 
-**Nhận dạng.** Tách kiểm tra miền điểm khỏi phần đếm.
+:::solution
+**Cùng đọc mã.** Một hàm nhỏ có thể trả lời câu hỏi “điểm này được chấp nhận không?”.
 
-**Giải.**
+1. validScore trả true khi x>=0 và x<=10.
+2. -1 và 11 bị loại; 0,7,10 được nhận.
+3. Mỗi lần nhận thì count tăng 1, tổng cộng 3 lần.
 
-1. validScore nhận x, trả boolean, không sửa dữ liệu.
-2. 0, 7, 10 thuộc miền; -1, 11 bị loại.
-
-**Kiểm tra.** Chạy đúng đoạn Java 21 và so sánh stdout với kết quả đã tính; có thể sửa dữ liệu để kiểm thêm biên.
+**Tự đối chiếu.** Xem lại cả hai mốc 0 và 10; chúng đều phải được tính.
 
 **Đáp số.** `3`.
 :::
 
 :::
-:::example Ví dụ 4 — Bỏ lặp mà giữ quy tắc biên {level=2 dang=D4}
-Dùng một phương thức cho hai vị trí cần cùng điều kiện.
+:::example Ví dụ 4 — Dùng chung một quy tắc ở biên {level=2 dang=D4}
+Ta gọi cùng hàm để kiểm điểm 0 và điểm 10.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -214,22 +253,20 @@ System.out.println(validScore(0));
 System.out.print(validScore(10));
 ```
 
-:::solution 
-**Nhận dạng.** Dùng một phương thức cho hai vị trí cần cùng điều kiện.
+:::solution
+**Cùng đọc mã.** Cả hai đều nằm trong miền đóng từ 0 đến 10.
 
-**Giải.**
+1. validScore(0) thỏa điều kiện dưới và trên.
+2. validScore(10) cũng thỏa vì dùng <=10, không phải <10.
 
-1. Hai điểm biên đều phải được chấp nhận.
-2. Dùng cùng validScore ngăn một nơi viết<10 còn nơi khác<=10.
-
-**Kiểm tra.** Chạy đúng đoạn Java 21 và so sánh stdout với kết quả đã tính; có thể sửa dữ liệu để kiểm thêm biên.
+**Tự đối chiếu.** Nếu một lần gọi trả false, hãy xem lại dấu so sánh ở mốc tương ứng.
 
 **Đáp số.** Hai giá trị `true`.
 :::
 
 :::
-:::example Ví dụ 5 — Không gom lần đọc input {level=3 dang=D5}
-So sánh đọc hai số với đọc một số rồi nhân đôi.
+:::example Ví dụ 5 — Tại sao không được gom hai lần đọc? {level=3 dang=D5}
+Hai token đầu vào là 2 và 9. So cách đọc cả hai với cách chỉ đọc token đầu rồi dùng lại.
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -251,22 +288,21 @@ System.out.println(changed);
 System.out.print(b.nextInt());
 ```
 
-:::solution 
-**Nhận dạng.** So sánh đọc hai số với đọc một số rồi nhân đôi.
+:::solution
+**Cùng đọc mã.** Đọc số làm con trỏ dữ liệu đầu vào di chuyển, không phải một phép tính có thể lặp lại tùy ý.
 
-**Giải.**
+1. Bản đầu đọc 2 rồi 9, nên cộng thành 11.
+2. Bản thay đổi chỉ đọc 2 rồi cộng 2+2, nên được 4.
+3. Token 9 vẫn còn; lệnh đọc tiếp in ra 9.
 
-1. Bản đầu đọc 2 và 9 nên tổng 11, hết dữ liệu.
-2. Bản gom đọc 2 một lần nên tổng 4 và vẫn còn 9.
-
-**Kiểm tra.** Chạy đúng đoạn Java 21 và so sánh stdout với kết quả đã tính; có thể sửa dữ liệu để kiểm thêm biên.
+**Tự đối chiếu.** Cả tổng lẫn lượng dữ liệu đã đọc đều khác nhau. Thay đổi này không giữ hành vi cũ.
 
 **Đáp số.** `11`, `4`, `9`; thay đổi này không là refactor hợp lệ.
 :::
 
 :::
-:::example Ví dụ 6 — Kiểm tác dụng phụ khi tách {level=2 dang=D6}
-Một hàm tăng mọi phần tử phải giữ mutation.
+:::example Ví dụ 6 — Tách hàm vẫn phải giữ việc sửa mảng {level=2 dang=D6}
+Hàm tăng từng phần tử của mảng [2,4]. Người gọi sẽ thấy mảng nào?
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -286,22 +322,21 @@ incrementAll(a);
 System.out.print(Arrays.toString(a));
 ```
 
-:::solution 
-**Nhận dạng.** Một hàm tăng mọi phần tử phải giữ mutation.
+:::solution
+**Cùng đọc mã.** Tham số chứa bản sao tham chiếu, nhưng vẫn đi tới cùng một mảng.
 
-**Giải.**
+1. Vòng lặp tới ô 0 và tăng 2 thành 3.
+2. Nó tới ô 1 và tăng 4 thành 5.
+3. Người gọi đọc lại chính mảng ấy nên nhìn thấy [3,5].
 
-1. Truyền bản sao giá trị tham chiếu đến cùng mảng.
-2. Vòng lặp thay a [0], a [1]; bản refactor không được chỉ đổi biến local.
-
-**Kiểm tra.** Chạy đúng đoạn Java 21 và so sánh stdout với kết quả đã tính; có thể sửa dữ liệu để kiểm thêm biên.
+**Tự đối chiếu.** Nếu bản tách hàm chỉ thay một biến local mà không sửa ô mảng, kết quả sẽ không còn đúng.
 
 **Đáp số.** `[3, 5]`.
 :::
 
 :::
-:::example Ví dụ 7 — Ghi change log có thể kiểm {level=2 dang=D7}
-Sửa tên x thành totalMinutes và tách validScore.
+:::example Ví dụ 7 — Ghi một nhật ký người khác kiểm lại được {level=2 dang=D7}
+Bạn đã đổi tên biến và tách hàm kiểm điểm; cần ghi thế nào?
 
 ```text
 R01 Rename x → totalMinutes; lý do: rõ đơn vị.
@@ -311,16 +346,15 @@ Test LOW/HIGH/OUTSIDE: 0,10,-1,11; PASS.
 Không đổi giao thức input/output; không bổ sung tính năng.
 ```
 
-:::solution 
-**Nhận dạng.** Sửa tên x thành totalMinutes và tách validScore.
+:::solution
+**Cùng đọc mã.** Ghi thao tác cụ thể và ca kiểm, thay vì chỉ ghi “làm mã sạch”.
 
-**Giải.**
+1. Tách hai mục: đổi tên cho rõ đơn vị và tách validScore.
+2. Với mục đổi tên, nêu 4 giờ phải cho 240 phút.
+3. Với mục kiểm điểm, nêu 0,10 được nhận và -1,11 bị loại.
+4. Nói rõ mình không đổi yêu cầu hay thêm tính năng mới.
 
-1. Ghi hai mục thay đổi riêng để mỗi mục có lý do.
-2. Gắn tên test, input và kết quả sau thay đổi.
-3. Nêu giới hạn: không đổi yêu cầu, không kết luận đúng mọi đầu vào chỉ vì vài test.
-
-**Kiểm tra.** Đối chiếu log với source diff và output trong các ví dụ trên.
+**Tự đối chiếu.** Người đọc cần tìm được phần mã đã đổi và chạy lại các ca trong nhật ký.
 
 **Đáp số.** Một log truy vết được quyết định và ca kiểm.
 :::
@@ -329,10 +363,13 @@ Không đổi giao thức input/output; không bổ sung tính năng.
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Đổi công thức và refactor cùng lượt. **Đúng:** Tách sửa hành vi khỏi đổi cấu trúc.
-- **Sai:** Test đỏ thì sửa expected ngay. **Đúng:** Tìm nguyên nhân và đối chiếu hợp đồng trước.
-- **Sai:** Mọi đoạn giống chữ đều nên gom. **Đúng:** Gom khi cùng ý nghĩa và cùng lý do thay đổi.
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Vừa sắp xếp lại mã vừa đổi công thức.
+  **Cách nên làm:** Làm thành hai việc riêng để biết lỗi từ đâu.
+- **Cách dễ sai:** Ca thử sai thì đổi luôn đáp án cho khớp.
+  **Cách nên làm:** Đọc lại yêu cầu và tìm nguyên nhân trước.
+- **Cách dễ sai:** Hai đoạn giống chữ nên gom ngay.
+  **Cách nên làm:** Chỉ gom khi chúng thực sự cùng quy tắc và cần thay đổi cùng nhau.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -353,8 +390,8 @@ Dùng kiến thức này ở [[v1-11-3]].
 | Rename | Mọi nơi dùng đúng symbol, API khách vẫn biên dịch |
 | Extract method | Tham số, return, scope, thứ tự tác dụng phụ |
 | Remove duplication | Cùng quy tắc, không bớt lần đọc/gọi cần thiết |
-| Hồi quy | Cùng input, cùng expected, cùng trạng thái và lỗi |
-| Change log | Thay đổi + lý do + test + kết quả |
+| Hồi quy | Cùng dữ liệu đầu vào, cùng kết quả dự kiến, cùng trạng thái và lỗi |
+| nhật ký thay đổi | Thay đổi + lý do + test + kết quả |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -365,58 +402,46 @@ Dùng kiến thức này ở [[v1-11-3]].
 | rename | đổi tên |
 | extract method | tách phương thức |
 | duplication | lặp mã |
-| regression test | kiểm thử hồi quy |
+| kiểm thử lại phần cũ test | kiểm thử hồi quy |
 | side effect | tác dụng phụ |
 
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Đổi n thành quantity mà sửa mọi nơi dùng đúng có phải refactor?
-
+Đổi n thành quantity, sửa đúng mọi nơi dùng, có thể là refactoring không?
 :::answer Có, nếu giữ hợp đồng
-Đổi tên làm rõ vai trò; vẫn cần compile và test.
+Có, nếu việc đổi tên không làm thay kết quả hay cách mã khác gọi hàm. Vẫn cần biên dịch và chạy lại.
 :::
-
 :::
 :::quiz Câu 2
-Tách hàm mà chuyển phép chia int sang double có mặc nhiên giữ hành vi không?
-
+Tách hàm rồi đổi phép chia int sang double có chắc giữ kết quả không?
 :::answer Không
-Kiểu thay đổi làm phép chia có phần lẻ; cần xem yêu cầu.
+Không. Ví dụ 7/2 cho 3 còn 7/2.0 cho 3.5; đây có thể là thay đổi hành vi.
 :::
-
 :::
 :::quiz Câu 3
-Một bộ test đều đạt có chứng minh mọi input đúng không?
-
+Mọi ca thử đều đạt có chứng minh tất cả đầu vào đều đúng không?
 :::answer Không
-Tập test hữu hạn chỉ cung cấp bằng chứng cho các ca đã chạy.
+Không. Bạn mới có bằng chứng cho các ca đã chạy; còn phải đọc điều kiện và lý giải cách làm.
 :::
-
 :::
 :::quiz Câu 4
-validScore(11) trả gì theo hợp đồng?
-
+validScore(11) trả gì nếu điểm hợp lệ là 0..10?
 :::answer false
-Miền hợp lệ đóng 0..10, 11 ở ngoài.
+11 lớn hơn 10 nên trả false. Đây là ca ngay phía ngoài miền, cần giữ để kiểm dấu so sánh.
 :::
-
 :::
 :::quiz Câu 5
-Gom hai nextInt() thành một biến đọc một lần có an toàn không?
-
+Có thể thay hai nextInt() bằng một lần đọc rồi dùng biến ấy hai lần không?
 :::answer Không nói chung
-Số giá trị input được tiêu thụ thay đổi; ví dụ 2 và 9 cho kết quả khác.
+Không nói chung. Hai token có thể khác nhau, như 2 và 9; số token đã tiêu thụ cũng thay đổi.
 :::
-
 :::
 :::quiz Câu 6
-Change log chỉ ghi “clean code” có đủ không?
-
+Nhật ký chỉ ghi “clean code” có đủ không?
 :::answer Chưa đủ
-Cần thao tác cụ thể, lý do và test để người khác kiểm lại.
+Chưa đủ. Người khác chưa biết bạn đổi gì, vì sao và đã kiểm những ca nào.
 :::
-
 :::
 
 ## Nguồn đối chiếu

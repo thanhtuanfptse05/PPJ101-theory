@@ -4,7 +4,8 @@
   "description": "Website lý thuyết môn học (HTML/CSS/JS tĩnh), build từ Markdown",
   "scripts": {
     "figures": "node tools/figures.js",
-    "verify": "node tools/verify.js",
+    "verify": "node tools/verify.js && node scripts/check-practice.cjs",
+    "check:practice": "node scripts/check-practice.cjs",
     "preview": "node tools/preview.js",
     "format:code": "node tools/format-code.cjs",
     "check:code": "node tools/format-code.cjs --check && node scripts/check-code-display.cjs",

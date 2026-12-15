@@ -16,94 +16,142 @@ next: [v1-7-1]
 # 6.6 CP2: phương thức và bằng chứng (Constructive Participation Two)
 
 :::note Phạm vi và lưu ý
-Đây là bài luyện tự biên soạn cho CP2 ở buổi 31, không phải bộ câu hỏi CQ3.1–CQ3.5 của giảng viên. Syllabus gọi worksheet là CP3 ở nhiều dòng nhưng bảng đánh giá ghi CP2(S31). Chính sách AI cũng dùng nhãn CP3/CQ3.4 và CP5 khác nhãn; phải theo hướng dẫn giảng viên, không tự suy quyền dùng AI từ tên worksheet.
+Bài luyện này do website tự biên soạn cho CP2 ở buổi 31, không phải bộ câu CQ3.1–CQ3.5 của giảng viên. Syllabus có chỗ gọi worksheet là CP3 và nhắc CP5, trong khi bảng đánh giá ghi CP2(S31). Vì nhãn chưa thống nhất, hãy theo hướng dẫn đúng hoạt động của giảng viên, nhất là quy định dùng AI; đừng tự suy từ tên worksheet.
 :::
+
+## Thử ngay · Hai bạn kiểm giúp nhau một đơn hàng
+
+Một bạn viết hàm tính tiền hộp bánh, bạn kia thử cả đơn 3 hộp và trường hợp không mua hộp nào. Mỗi hộp 15 nghìn. Bạn đoán hai dòng kết quả trước khi chạy.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int boxes = 3;
+        System.out.println("Don hang: " + cost(boxes));
+        System.out.println("Thu khong mua: " + cost(0));
+    }
+
+    static int cost(int count) {
+        if (count < 0) throw new IllegalArgumentException("So hop am");
+        return count * 15000;
+    }
+}
+```
+
+```text
+Don hang: 45000
+Thu khong mua: 0
+```
+
+1. Lần đầu, cost(boxes) nhận 3 và trả 3*15000=45000.
+2. Lần thứ hai gửi thẳng 0 để kiểm trường hợp không mua; hàm trả 0.
+3. Hai bạn nên tự tính hai đáp án này trước, rồi mới nhìn output để biết có khớp không.
+4. Mã chỉ có một hàm cost dùng lại cho hai ca, nên nếu sửa công thức phải chạy lại cả hai.
+
+**Thử sửa.** Đổi `int boxes = 3;` thành `int boxes = 0;`. Hai lần gọi bây giờ gửi cùng số nào? Có phải test mới chỉ khác tên dòng in không?
+
+```text
+Don hang: 0
+Thu khong mua: 0
+```
+
+Khi boxes=0, cả hai lần gọi đều gửi 0 nên đều trả 0. Hai dòng này không còn kiểm hai dữ liệu khác nhau. Muốn giữ một bộ test hữu ích, hãy để lại cả ca thường 3 và ca biên 0, thay vì vô tình làm chúng trùng nhau.
+
 :::summary Tóm tắt 1 phút
-CP2 kết hợp phân rã, tham số, phạm vi, đệ quy và kiểm thử trong một sản phẩm có thể giải thích. Cặp đôi cần nộp mã, test, vết và nhật ký sửa lỗi; cặp khác rà theo tiêu chí, giảng viên kiểm định. Bài học cung cấp bảy tình huống luyện độc lập và một quy trình kiểm chéo có bằng chứng.
+Làm theo cặp không chỉ là chia nhau gõ mã. Hai bạn cần cùng hiểu cách chia phương thức, đọc các biến qua lời gọi và đưa dữ liệu kiểm có đáp án tự tính. Bài này tập cách bàn giao mã, test và giải thích để một cặp khác có thể chạy lại và góp ý cụ thể.
 :::
+
 :::goals Học xong làm được
-- Tạo phương thức có hợp đồng rõ và đủ test.
-- Vẽ frame để giải thích kết quả tham số/đệ quy.
-- Rà chéo bằng checklist, ghi lỗi và chứng minh sửa bằng regression.
+- Chuẩn bị mã cùng đầu vào/đáp án để người khác kiểm lại.
+- Giải thích một lời gọi bằng biến và khung riêng.
+- Nhận góp ý có dữ liệu rõ, sửa rồi chạy lại các test cũ.
 :::
+
 :::recall Dùng lại kiến thức
-Phương thức [[v1-6-1]], pass-by-value [[v1-6-2]], hợp đồng [[v1-6-3]], đệ quy [[v1-6-4]].
+Bạn có thể mở lại cách viết phương thức [[v1-6-1]], truyền giá trị [[v1-6-2]], hợp đồng [[v1-6-3]] và đệ quy [[v1-6-4]] khi làm từng tình huống.
 :::
+
 :::intuition Bức tranh lớn
-Một lời giải chạy đúng trên máy mình chưa đủ để đồng đội kiểm tra. Sản phẩm nên giống một hồ sơ thí nghiệm: đề bài, cách chia, kết quả dự kiến, log chạy và giải thích tại sao sửa. Người rà cần tái hiện được mà không nghe người viết đọc suy nghĩ.
+Hãy đưa bài cho bạn ngồi cạnh rồi tạm không giải thích bằng miệng. Bạn ấy có biết cần chạy gì, nhập gì, đúng ra nhận gì không? Nếu chưa, bài còn thiếu hướng dẫn hoặc test. Nếu có thể tự chạy lại, hai bạn mới trao đổi được về một lỗi cụ thể.
 :::
+
 :::figure v1-6-6-h1
-Ba nhóm bằng chứng bổ sung nhau, không thay nhau.
+Mã, thiết kế và test trả lời những câu hỏi khác nhau; đừng chỉ nộp ảnh output.
 :::
 
 ## 1. Sản phẩm và trách nhiệm cặp đôi
 
 :::definition Sản phẩm và trách nhiệm cặp đôi
-Một cặp nên chia người viết/quan sát rồi đổi vai, cùng giải thích mọi phần nộp. Hồ sơ gồm IPO, danh sách method và hợp đồng, mã nguồn, test plan, actual/expected, vết frame, debuglog và changelog. Phân công rõ nhưng không chia đến mức một người không hiểu mã chung.
+Một người có thể gõ, người kia đọc yêu cầu và kiểm, rồi đổi vai. Cả hai vẫn cần hiểu phần nộp chung. Hồ sơ nhỏ nên có IPO, các phương thức và điều chúng nhận/trả, mã nguồn, test cùng expected/actual, sơ đồ lời gọi khi cần, ghi lỗi và bản sửa. Phân công không có nghĩa mỗi người chỉ biết một nửa chương trình.
 :::
+
 :::figure v1-6-6-h2
-Nhận xét phải nối tới một ca kiểm có thể tái hiện.
+Cặp rà đưa dữ liệu cụ thể, cặp viết sửa rồi trả lại kết quả chạy lại.
 :::
 
 ## 2. Năm điểm rà kiến thức
 
 :::definition Năm điểm rà kiến thức
-Checklist luyện: trách nhiệm phương thức; chữ ký và kiểu; bản sao tham số/phạm vi; base case và tiến triển; test bình thường/biên/invalid. Đây là năm tiêu chí học, không phải chép câu hỏi chính thức. Mỗi tiêu chí phải có bằng chứng quan sát được: code, output hoặc sơ đồ frame.
+Khi rà bài, kiểm năm việc: mỗi phương thức làm việc gì; kiểu đầu vào/ra có đúng không; tham số có bị hiểu nhầm là biến caller không; đệ quy có dừng và tiến triển không; test có ca thường, biên và sai không. Đây là các tiêu chí luyện trong bài, không phải chép câu hỏi chính thức. Mỗi câu trả lời nên chỉ tới một đoạn mã, một output hoặc một sơ đồ cụ thể.
 :::
 
 ## 3. Kiểm chéo và phản hồi
 
 :::definition Kiểm chéo và phản hồi
-Cặp khác chạy test từ hướng dẫn, so expected độc lập, vết case rủi ro và ghi nhận xét kèm input cụ thể. Tách lỗi cài đặt, thiếu test và thiếu tài liệu. Nhận xét “code sai” không đủ; ghi “input 0 expected 1 actual 0 ở factorial; giả thuyết base sai”. Người viết phản hồi bằng sửa và log test mới.
+Cặp kiểm khác chạy theo hướng dẫn, tự xem đáp án có đúng yêu cầu rồi ghi dữ liệu gây khác biệt. “Code sai” khó giúp người viết; “gửi 0 vào factorial, mong 1 nhưng nhận 0” dễ tái hiện hơn. Phân biệt lỗi mã, test chưa đủ và thiếu giải thích. Khi nhận góp ý, người viết sửa và đưa kết quả chạy lại thay vì chỉ nói đã sửa.
 :::
 
 ## 4. Đánh giá kết quả và liêm chính
 
 :::definition Đánh giá kết quả và liêm chính
-Giảng viên kiểm định/điều chỉnh điểm peer theo syllabus. Không tự chuyển tổng test đạt thành điểm CP chính thức. Phải giải thích, vết và thay đổi mã khi được hỏi; khai báo nguồn/hỗ trợ theo chính sách đang áp dụng. Các test mẫu trong bài là luyện, không là rubric hay câu CQ chính thức.
+Theo syllabus, giảng viên kiểm định và điều chỉnh điểm đánh giá chéo. Không tự đổi số test đạt thành điểm CP chính thức. Người nộp phải giải thích, dự đoán và sửa mã khi được hỏi; nguồn hay hỗ trợ AI phải theo quy định đúng buổi. Các ví dụ ở đây là bài luyện mới, không phải đề CQ hoặc tiêu chí chấm điểm độc quyền của giảng viên.
 :::
 
 ## 5. Lưu bằng chứng lặp lại
 
 :::definition Lưu bằng chứng lặp lại
-Ghi tên case, input, expected, actual, status, phiên bản và bước chạy. Sau fix chạy toàn bộ bộ test, không xóa case trượt. Nếu hai phương thức ghép, test từng method và đường ghép; không so hai chương trình cùng sao chép một công thức sai rồi gọi đó là oracle.
+Ghi mỗi ca bằng tên, input, expected, actual, đạt/trượt và phiên bản. Sau sửa giữ lại ca từng trượt trong bộ kiểm, rồi chạy cả ca cũ. Test từng phương thức và test đường ghép dữ liệu giữa chúng. Hai chương trình chép cùng một công thức sai không tạo ra một đáp án đối chiếu độc lập; cần quay về yêu cầu hoặc tính tay.
 :::
 
-## Quy tắc và vì sao đúng
+## Điều cần nhớ khi viết mã
 
-:::theorem Rà chéo bằng bằng chứng có thể tái hiện
-**Điều kiện.** Có đặc tả, expected độc lập, hướng dẫn chạy và cùng phiên bản mã; người rà không thay đầu vào/đáp án để làm test đạt.
+:::theorem Góp ý phải đủ rõ để chạy lại
+**Cần thỏa những gì?** Hai bên có cùng phiên bản mã, yêu cầu, expected tự xác định và hướng dẫn chạy; không đổi đầu vào hay đáp án chỉ để làm test xanh.
 
-**Kết luận.** Một lỗi được báo có thể được người viết tái hiện, nêu giả thuyết và xác nhận fix bằng rerun; không bảo đảm hết lỗi chỉ vì checklist đã đánh dấu.
+**Khi đó điều gì xảy ra?** Người viết có thể tái hiện lỗi, thử nguyên nhân và chứng minh bản sửa bằng việc chạy lại. Đánh dấu hết checklist vẫn chưa bảo đảm mọi lỗi đã hết.
 
-**Nếu bỏ điều kiện.** Ảnh chụp “PASS” không gắn input hay phiên bản không đủ xác định mã nào đã chạy; expected chép từ actual không kiểm tính đúng.
+**Nếu viết khác đi.** Một ảnh PASS không có input hay phiên bản không nói rõ đã kiểm mã nào. Expected lấy lại từ actual cũng không giúp biết mã đúng yêu cầu chưa.
 :::
+
 :::proof Giải thích quy tắc
-Bằng chứng có dữ liệu, oracle và phiên bản cho phép lặp thí nghiệm. Khi đổi mã nhưng giữ nguyên đặc tả và test, chênh lệch kết quả phản ánh thay đổi cài đặt.
-:::
-:::figure v1-6-6-h3
-Không gộp mọi vấn đề thành một nhận xét “chưa tốt”.
+Khi giữ nguyên dữ liệu và đáp án mà chỉ đổi mã, bạn mới so được trước/sau sửa. Người khác có thể làm lại cùng thao tác và xác nhận kết quả thay vì chỉ tin lời nói.
 :::
 
-## Quy trình áp dụng
+:::figure v1-6-6-h3
+Chưa có test khác với mã đã cho kết quả sai; góp ý rõ loại giúp sửa đúng việc.
+:::
+
+## Bắt tay vào bài mới
 
 :::strategy Các bước
-1. Đọc guide giảng viên và xác nhận đúng CP buổi 31.
-2. Phân tích IPO, viết method contracts và test trước.
-3. Mỗi người vết một lời gọi/frame và giải thích quyết định.
-4. Cặp khác chạy test, ghi lỗi có input/expected/actual.
-5. Sửa theo giả thuyết, rerun regression, nộp log và khai báo theo chính sách.
-:::
-:::figure v1-6-6-h4
-Giữ test trượt trong bộ regression để lỗi không quay lại.
+1. Đọc hướng dẫn đúng CP buổi 31 và quy định hỗ trợ được phép.
+2. Phân tích yêu cầu, chia phương thức và viết test trước khi nhờ cặp khác kiểm.
+3. Mỗi người thử giải thích một lời gọi, không chỉ đọc to từng dòng.
+4. Người rà ghi input, expected, actual và vị trí nghi sai.
+5. Sửa theo một nguyên nhân rõ, chạy lại cả bộ rồi nộp mã cùng bằng chứng.
 :::
 
-## Ví dụ giải mẫu theo dạng
+:::figure v1-6-6-h4
+Giữ lại ca 0 từng làm factorial sai, đồng thời kiểm 1 và 4 sau khi sửa.
+:::
+
+## Cùng đọc và chạy thêm ví dụ
 
 :::example Ví dụ 1 — Phân rã nhiệm vụ tính điểm {level=1 dang=D1}
-Hàm tính điểm hợp lệ trong 0..10.
+Tách câu hỏi “điểm có hợp lệ không?” thành một phương thức.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static boolean isValid(int score) {
@@ -111,7 +159,7 @@ static boolean isValid(int score) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 System.out.println(isValid(0));
@@ -120,25 +168,21 @@ System.out.println(isValid(10));
 
 System.out.print(isValid(11));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Một trách nhiệm kiểm miền thuần.
-
-**Giải.**
-
-1. 0 và 10 ở hai biên hợp lệ.
-2. 11 vượt trên 10 nên false.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: true, true, false.
+1. isValid chỉ cần kiểm 0<=score<=10 bằng hai so sánh.
+2. 0 và 10 nằm ở hai đầu nên true; 11 vượt trên nên false. Ba test không trùng vai trò.
 
 **Đáp số.** true, true, false.
 :::
 
 :::
-:::example Ví dụ 2 — Rà hàm có lỗi tham số {level=2 dang=D2}
-Bạn A nghĩ reset đổi được x caller.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 2 — Rà hàm có lỗi tham số {level=2 dang=D2}
+Một bạn nghĩ reset(x) sẽ đổi luôn x của main. Dùng ví dụ này để trao đổi.
+
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static void reset(int n) {
@@ -146,7 +190,7 @@ static void reset(int n) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 int x = 9;
@@ -155,25 +199,21 @@ reset(x);
 
 System.out.print(x);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Dùng frame để bácbỏ giả định pass-by-reference.
-
-**Giải.**
-
-1. Tham sốn nhận bản sao giá trị 9.
-2. Gánn 0 chỉsửa frame callee.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: x vẫn 9; nhận xét: cần return vàgán ở caller.
+1. x=9 được sao chép vào tham số n. reset chỉ gán n=0 trong khung của nó.
+2. main không gán lại x nên vẫn in 9. Góp ý cần nói rõ sự khác nhau giữa hai chỗ chứa.
 
 **Đáp số.** x vẫn 9; nhận xét: cần return vàgán ở caller.
 :::
 
 :::
-:::example Ví dụ 3 — Sửa bằng giá trị trả về {level=2 dang=D3}
-Caller muốn resetx.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 3 — Sửa bằng giá trị trả về {level=2 dang=D3}
+Bản sửa cho reset trả kết quả và caller nhận lại.
+
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static int reset(int n) {
@@ -181,7 +221,7 @@ static int reset(int n) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 int x = 9;
@@ -190,25 +230,21 @@ x = reset(x);
 
 System.out.print(x);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Fix thể hiện trong caller.
-
-**Giải.**
-
-1. Method trả 0.
-2. Lệnh gán trong caller đổi x thành 0.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: 0.
+1. reset trả 0 về cho main.
+2. Chính lệnh x=reset(x) gán 0 vào x ở main, nên lần này x đổi thật.
 
 **Đáp số.** 0.
 :::
 
 :::
-:::example Ví dụ 4 — Rà cơ sở factorial sai {level=2 dang=D4}
-So bản cũ base 0 trả 0 với bản sửa.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 4 — Rà cơ sở factorial sai {level=2 dang=D4}
+Giữ cả bản factorial sai và bản sửa để kiểm cơ sở.
+
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static long bad(int n) {
@@ -222,7 +258,7 @@ static long good(int n) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 System.out.println(bad(0));
@@ -231,25 +267,21 @@ System.out.println(good(0));
 
 System.out.print(good(4));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Test cơ sở phát hiện lỗi phép nhân.
-
-**Giải.**
-
-1. Oracle 0!=1, bản cũ trả 0 nên trượt.
-2. Sửa base thành 1; regression fact 4=24.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: Bản cũ 0; bản sửa 1 và 24.
+1. bad(0) trả 0 nhưng expected của 0! là 1, nên đó là ca chỉ ra lỗi.
+2. good(0) trả 1. Tiếp tục good(4) trả 24 để kiểm bản sửa không chỉ qua đúng một ca 0.
 
 **Đáp số.** Bản cũ 0; bản sửa 1 và 24.
 :::
 
 :::
-:::example Ví dụ 5 — Test bảng expected độc lập {level=2 dang=D5}
-Kiểm max 2 vớiâm, bằng nhau, trái thứ tự.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 5 — Test bảng expected độc lập {level=2 dang=D5}
+Viết expected cho max hai số trước khi chạy hàm.
+
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static int max2(int a, int b) {
@@ -257,7 +289,7 @@ static int max2(int a, int b) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 int[][] input = {
@@ -276,25 +308,21 @@ int pass = 0;
 for (int i = 0; i < input.length; i++) if (max2(input[i][0], input[i][1]) == expected[i]) pass++;
 System.out.print(pass);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Test phân hoạch với oracle thủ công.
-
-**Giải.**
-
-1. −2 lớnhơn−5;4 bằng 4;9 lớnhơn 3.
-2. Ba output khớp expected.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: 3/3 đạt.
+1. −5,−2 có max −2; 4,4 có max 4; 9,3 có max 9. Ba đáp án được tự tính từ yêu cầu.
+2. So từng kết quả hàm với đáp án ấy được ba ca đạt. Không lấy output lần đầu làm expected.
 
 **Đáp số.** 3/3 đạt.
 :::
 
 :::
-:::example Ví dụ 6 — Kiểm đường ghép {level=2 dang=D6}
-Hàmđếm và average dùng cùng sốmục.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 6 — Kiểm đường ghép {level=2 dang=D6}
+Ghép hàm tổng với hàm trung bình.
+
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static long sum(int[] a) {
@@ -309,32 +337,28 @@ static double average(long s, int count) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 int[] a = { 2, 5, 8 };
 
 System.out.print(average(sum(a), a.length));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Integration giữa tổng và mẫu số.
-
-**Giải.**
-
-1. sum=15, length 3.
-2. 15/3.0=5.0.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: 5.0.
+1. sum của 2,5,8 là 15; a.length đếm đúng ba số đã cộng.
+2. Gửi 15 và 3 vào average cho 5.0. Đây là kiểm cách hai phần nối dữ liệu, không chỉ kiểm riêng từng hàm.
 
 **Đáp số.** 5.0.
 :::
 
 :::
-:::example Ví dụ 7 — Regression gồm invalid {level=3 dang=D7}
-Đảm bảo average từ chối count 0 sau fix.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 7 — Regression gồm invalid {level=3 dang=D7}
+Đầu vào count=0 cần được thử trong bộ kiểm, không bỏ vì nó báo lỗi.
+
+Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
 ```java
 static double average(long s, int count) {
@@ -343,34 +367,29 @@ static double average(long s, int count) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sau đó đặt các lệnh gọi này vào `main`:
 
 ```java
 average(0, 0);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Bằng chứng đường lỗi thuộc hợp đồng.
-
-**Giải.**
-
-1. count 0 không thỏa miền count>0.
-2. Throw là kết quả dự kiến, không gọi đó là test thất bại.
-
-**Kiểm tra.** Chạy Java 21 và đối chiếu kết quả với vết/đặc tả độc lập: Ca kiểm đạt khi có IllegalArgumentException.
+1. Hợp đồng average không nhận count<=0.
+2. Nó phải ném IllegalArgumentException. Nếu đúng yêu cầu này thì ca kiểm đạt; không phải mọi ngoại lệ đều là test trượt.
 
 **Đáp số.** Ca kiểm đạt khi có IllegalArgumentException.
 :::
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Những chỗ dễ viết sai
 
 :::warning Cách sai và cách đúng
-- **Sai:** Gọi bài luyện là đềCQ chính thức. **Đúng:** Ghi rõ tự biên soạn, dùng guide giảng viên khi có.
-- **Sai:** Báo “sai” mà không case. **Đúng:** Ghi input, expected, actual và phiên bản.
-- **Sai:** Đổi expected đểxanh. **Đúng:** Sửa nguyên nhân từ đặc tả, giữ oracle độc lập.
-- **Sai:** Suy AI được phép từ nhãn CP3 trong sheet. **Đúng:** Nhãn mâu thuẫn; theo quy định giảng viên cho đúng buổi.
+- **Dễ viết nhầm:** Gọi ví dụ tự luyện là đề CQ chính thức. **Nên viết:** Phân biệt bài trên site với hướng dẫn và câu hỏi do giảng viên cung cấp.
+- **Dễ viết nhầm:** Chỉ ghi “không đúng” trong nhận xét. **Nên viết:** Đưa input, đáp án đúng, kết quả thật và phiên bản để người viết chạy lại.
+- **Dễ viết nhầm:** Đổi expected để hết màu đỏ. **Nên viết:** Quay về yêu cầu và sửa nguyên nhân ở mã hoặc lỗi hiểu yêu cầu.
+- **Dễ viết nhầm:** Đọc chữ CP3 trên worksheet rồi tự cho rằng AI được phép. **Nên viết:** Theo quy định đúng buổi vì syllabus đang có nhãn mâu thuẫn.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -380,10 +399,10 @@ average(0, 0);
 | Unit / integration | Từng method / cách ghép dữ liệu. |
 
 :::note Nhìn trước
-Dùng kiến thức này ở [[v1-7-1]].
+Sau khi kiểm các phương thức nhỏ, [[v1-7-1]] giúp bạn giữ nhiều giá trị cùng loại trong một mảng để xử lý có tổ chức.
 :::
 
-## Bảng quy tắc và công thức
+## Bảng nhớ nhanh
 
 :::formulas Tra nhanh
 | Hồ sơ | Nội dung cần có |
@@ -409,50 +428,49 @@ Dùng kiến thức này ở [[v1-7-1]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-isValid(−1) miền 0..10?
-
+Miền điểm 0..10 có nhận −1 không?
 :::answer false
-Dữ liệu âm ngoài miền.
+Không. Đây là dữ liệu ngoài miền; isValid trả false.
 :::
 
 :::
+
 :::quiz Câu 2
-reset tham sốvoid cóđổi n caller=4?
-
+Reset void chỉ gán tham số, n ở caller đang 4 có đổi không?
 :::answer Không, còn 4
-Pass-by-value không gánlại biến caller.
+Không, caller vẫn 4. Cần return và gán lại nếu mục đích là đổi biến ở caller.
 :::
 
 :::
+
 :::quiz Câu 3
-Fact 4 base 0 trả 1?
-
+Fact(4) cơ sở 0!=1 phải trả gì để dùng làm expected?
 :::answer 24
-Oracle 4*3*2*1.
+24, tính 4*3*2*1. Đáp án này lấy từ định nghĩa chứ không lấy từ lần chạy đang nghi sai.
 :::
 
 :::
+
 :::quiz Câu 4
-Hai test sum{2,3} expected 5 vàsum{} expected 0 đạt bao nhiêu?
-
+Hai ca sum{2,3} expected 5 và sum{} expected 0, nếu cả hai khớp thì có mấy ca đạt?
 :::answer 2
-Tổng rỗng quyước 0; hai test có expected độc lập.
+2 ca. Một ca thường và một ca rỗng theo quy ước tổng rỗng 0.
 :::
 
 :::
+
 :::quiz Câu 5
-Actual 7 expected 8 trạng thái?
-
+Actual 7 nhưng expected 8 thì ghi gì?
 :::answer FAIL
-Giữ expected theo đặc tả, không đổi nó cho khớp actual.
+FAIL. Ghi lại dữ liệu và chênh lệch, rồi tìm nguyên nhân thay vì sửa expected theo mã.
 :::
 
 :::
+
 :::quiz Câu 6
-average(6,2) theo hợp đồngcount>0?
-
+Average nhận tổng 6 từ 2 mục thì đáp án?
 :::answer 3.0
-Miền thỏa, phép chia thực trả 3.0.
+3.0. Count 2 hợp lệ và phép chia được thực hiện ở kiểu số thực.
 :::
 
 :::

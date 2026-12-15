@@ -15,14 +15,41 @@ next: [v1-2-1]
 
 # 1.4 Từ vựng, cú pháp, ngữ nghĩa và dịch (Language Levels and Translation)
 
+## Thử ngay · Tính tiền hai ly nước có thêm topping
+
+Mỗi ly giá 20 nghìn, mỗi phần topping giá 5 nghìn. Cả hai ly đều thêm topping. Bạn thử tính bằng tay trước. Đoạn này đã tính đủ chưa?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int bill = 2 * 20 + 5;
+        System.out.println(bill);
+    }
+}
+```
+
+```text
+45
+```
+
+`int bill` tạo chỗ lưu số nguyên với tên `bill`. Máy tính vế phải rồi mới lưu vào đó. Phép nhân làm trước nên hai ly có giá 40 nghìn. Máy chỉ cộng 5 nghìn **một lần**. Dòng cuối in số đã lưu.
+
+**Thử sửa.** Đổi `2 * 20 + 5` thành `2 * (20 + 5)`. Bạn đoán màn hình sẽ in gì?
+
+```text
+50
+```
+
+Nhờ dấu ngoặc, máy cộng cả topping vào giá một ly trước rồi nhân đôi. Cả hai phiên bản đều chạy được. Bạn phải đọc đề mới biết bản nào tính đúng hóa đơn.
+
 :::summary Tóm tắt 1 phút
-Từ vựng chia mã thành token; cú pháp ghép token thành cấu trúc; ngữ nghĩa quy định ràng buộc kiểu và hành vi. Java thường được javac dịch sang bytecode, rồi JVM thực thi bằng interpreter/JIT. Phân loại đúng tầng giúp tìm đúng nguyên nhân. Lỗi logic vẫn có thể vượt qua mọi bước kiểm tra biên dịch.
+Java kiểm tra cách bạn viết lệnh và loại dữ liệu bạn dùng. Đến lúc chạy, chương trình vẫn có thể gặp lỗi hoặc in sai tiền. Ta sẽ xem máy kiểm tra được gì và phần nào phải tự thử.
 :::
 :::goals Học xong làm được
-- Nhận diện keyword, identifier, literal, operator và separator.
-- Đọc ngữ pháp con và phân biệt hợp cú pháp với hợp ngữ nghĩa.
-- Theo dõi token → cây cú pháp → bytecode → thực thi.
-- So sánh mô hình Java/C/Python theo implementation, không gắn nhãn tuyệt đối cho ngôn ngữ.
+- Nhìn một dòng code và tách được tên, giá trị và phép tính.
+- Phân biệt viết sai, dùng sai kiểu, lỗi khi chạy và tính sai yêu cầu.
+- Giải thích đường đi từ tệp Java tới máy ảo.
 :::
 :::recall Dùng lại kiến thức
 Đã chạy chương trình đầu tiên ở [[v1-1-3]].
@@ -34,53 +61,65 @@ Một câu có thể đúng chính tả và trật tự từ nhưng diễn đạ
 Một tầng phía trái đúng chưa bảo đảm tầng phía phải đúng.
 :::
 
-## 1. Phần tử từ vựng và định danh
+## 1. Java đọc một dòng thành những phần nào?
 
-:::definition Phần tử từ vựng và định danh
-Token là đơn vị dùng để ghép cú pháp: keyword như class/int; identifier như count; literal như 18/"ok"; operator như+; separator như;, (, ). Khoảng trắng và comment không là token ngữ pháp. Java cho phép nhiều ký tự Unicode trong identifier theo JavaIdentifierStart/Part. Quy ước bài học dùng chữ ASCII, chữ số, underscore; không bắt đầu bằng chữ số, không dùng từ khóa hoặc `_` đứng một mình. Java phân biệt hoa/thường: total khác Total.
+:::definition Java đọc một dòng thành những phần nào?
+Trong `int score = 18;`, hãy tách năm mảnh. `int` là từ khóa (keyword), `score` là tên bạn đặt (identifier), `=` là toán tử gán (operator), `18` là giá trị viết trực tiếp (literal), `;` là dấu phân cách (separator). Mỗi mảnh gọi là một **token**. Dấu cách và ghi chú giúp người đọc, chúng không được tính thành token.
+
+Bạn có thể dùng nhiều chữ Unicode theo quy tắc JavaIdentifierStart và JavaIdentifierPart. Khi mới viết, dùng chữ cái Latin, chữ số và dấu gạch dưới. Tránh bắt đầu bằng số, dùng từ khóa hoặc dùng riêng `_`. `total` và `Total` là hai tên khác nhau.
 :::
 :::figure v1-1-4-h2
 Dấu cộng ở gốc có lá trái 2 và nhánh phải là phép nhân. Tính hai lá 3,4 dưới nhánh nhân trước, rồi cộng 2 để được 14.
 :::
 
-## 2. Cú pháp và ngữ pháp con
+## 2. Vì sao viết đủ dấu vẫn có thể sai?
 
-:::definition Cú pháp và ngữ pháp con
-Cú pháp (syntax) quy định cách ghép token. Ngữ pháp minh họa: `Expr ::= Term { "+" Term }`; `Term ::= number | name | "(" Expr ")"`. Đây chỉ là mô hình rút gọn, không thay toàn bộ JLS. `a + (b + 2)` có thể ghép theo quy tắc này, còn `a + )` không có toán hạng hợp lệ sau dấu cộng. Cây cú pháp thể hiện quan hệ toán tử và các thành phần con.
+:::definition Vì sao viết đủ dấu vẫn có thể sai?
+`a + (b + 2)` có đủ hai phía của dấu cộng. `a + )` thiếu phần sau. Quy tắc ghép các mảnh là **cú pháp** (syntax). Vẽ phép cộng ngoài cùng ở trên, hai phần nó cần ở dưới, bạn có một cây cú pháp.
+
+Nếu đề cho `Expr ::= Term { "+" Term }`, đọc là bắt đầu bằng một phần rồi có thể nối thêm nhiều phần bằng dấu cộng. `Term ::= number
 :::
 
-## 3. Ngữ nghĩa tĩnh, động và lỗi logic
+## 3. Lỗi xảy ra lúc nào?
 
-:::definition Ngữ nghĩa tĩnh, động và lỗi logic
-Ngữ nghĩa tĩnh (static semantics) ràng buộc tên, kiểu và phạm vi lúc biên dịch. `int n="hi";` có cấu trúc khai báo nhưng sai kiểu. Ngữ nghĩa động (dynamic semantics) mô tả trạng thái thay đổi khi chạy, bao gồm thứ tự đánh giá và ngoại lệ. Lỗi logic là hành vi không đáp ứng đặc tả, ví dụ dùng diện tích thay chu vi. Trong bài, “semantic error” ở giai đoạn biên dịch được gọi rõ là lỗi ngữ nghĩa tĩnh/kiểu để tránh lẫn lỗi logic.
+:::definition Lỗi xảy ra lúc nào?
+`int n = "hi";` có đủ các phần nhưng không thể đặt chữ vào biến số nguyên. Java kiểm tra tên, kiểu và phạm vi sử dụng trước khi chạy. Đó là **ngữ nghĩa tĩnh** (static semantics).
+
+Khi chạy, từng lệnh thay đổi giá trị hoặc gây ra lỗi, chẳng hạn chia số nguyên cho 0. Các quy tắc mô tả điều này gọi là **ngữ nghĩa động** (dynamic semantics). Còn tính thiếu một phần topping là **lỗi logic** (logic error). Máy vẫn làm đúng lệnh bạn viết.
 :::
 
-## 4. Compilation, interpretation, bytecode và JIT
+## 4. Máy làm gì với tệp Java?
 
-:::definition Compilation, interpretation, bytecode và JIT
-Compilation dịch một biểu diễn chương trình sang biểu diễn khác; đích không nhất thiết là mã máy. javac tạo bytecode trong file class. JVM nạp, kiểm tra và thực thi; interpreter xử lý lệnh qua bộ điều phối. JIT (just-in-time compiler) của một implementation có thể dịch bytecode lúc chạy thành mã máy, thường tối ưu phần chạy nhiều. JIT không phải javac và không phải mọi JVM đều tối ưu giống nhau.
+:::definition Máy làm gì với tệp Java?
+`javac` dịch mã bạn viết thành các lệnh cho máy ảo (bytecode) trong tệp `.class`. Việc chuyển chương trình từ dạng này sang dạng khác gọi là biên dịch (compilation).
+
+Máy ảo Java nạp và kiểm tra các lệnh đó. Nó có thể đọc và thực hiện từng lệnh (interpretation). Với đoạn chạy nhiều lần, bộ dịch lúc chạy (JIT) có thể chuyển sang mã máy để chạy nhanh hơn. Cách tối ưu tùy máy ảo.
 :::
 
-## 5. So sánh mô hình dịch phổ biến
+## 5. Java khác C và Python ở bước nào?
 
-:::definition So sánh mô hình dịch phổ biến
-Với công cụ thông dụng như GCC, C thường được biên dịch và liên kết thành mã máy cho nền tảng. Java thường theo chuỗi javac → bytecode → JVM. CPython thường dịch nguồn thành bytecode nội bộ rồi đánh giá bằng VM. Vì vậy gọi Python “thông dịch” không có nghĩa không có bước biên dịch. Mỗi ngôn ngữ có thể có nhiều implementation; kiểu tĩnh/động là một tiêu chí khác, xem [[v1-3-4]].
+:::definition Java khác C và Python ở bước nào?
+C với GCC thường được dịch và liên kết thành mã máy. Java thường đi qua tệp `.class` rồi chạy trên JVM. CPython thường dịch Python thành bytecode riêng rồi thực hiện bằng máy ảo của nó.
+
+Đó là các cách triển khai phổ biến. Một ngôn ngữ có thể có nhiều bộ công cụ. Thời điểm kiểm tra kiểu dữ liệu là câu hỏi riêng ở [[v1-3-4]].
 :::
 
-## 6. Quan sát bytecode bằng javap
+## 6. Tự xem lệnh sau khi dịch
 
-:::definition Quan sát bytecode bằng javap
-Sau `javac Demo.java`, dùng `javap -c Demo` để xem các lệnh bytecode được giải mã. Cộng hai biến int có thể dùng iload và iadd; compiler có thể gộp hằng nên không phải mỗi dấu+ trong nguồn luôn sinh một iadd. javap không khôi phục nguyên vẹn comment hoặc mọi tên biến cục bộ. Công cụ giúp nối cấu trúc nguồn với thao tác máy ảo.
+:::definition Tự xem lệnh sau khi dịch
+Sau khi chạy `javac Demo.java`, gõ `javap -c Demo`. Với hai biến số nguyên, bạn có thể thấy `iload` lấy số và `iadd` cộng hai số. Nếu hai số đều là hằng, trình dịch có thể tính sẵn nên bạn không thấy `iadd`.
+
+`javap` cho xem lệnh trong tệp lớp. Bạn không thể dựa vào nó để khôi phục đầy đủ lời chú thích và tên biến ban đầu.
 :::
 
 ## Quy tắc và vì sao đúng
 
 :::theorem Đạt một tầng chưa bảo đảm tầng sau
-**Điều kiện.** Xét chuỗi xử lý Java chuẩn và phân loại theo quy tắc, không chỉ theo một từ trong diagnostic.
+**Điều kiện.** Xét chuỗi xử lý Java chuẩn và phân loại theo quy tắc, không chỉ theo một từ trong thông báo lỗi.
 
 **Kết luận.** Token hợp lệ chưa bảo đảm cấu trúc hợp cú pháp; cấu trúc đúng chưa bảo đảm kiểu đúng; biên dịch thành công chưa bảo đảm không có lỗi runtime hoặc lỗi logic.
 
-**Nếu bỏ điều kiện.** `int n="7";` có dạng khai báo nhưng sai kiểu. `int x=2,y=0; System.out.println(x/y);` biên dịch được nhưng ném ArithmeticException khi chạy.
+**Nếu bỏ điều kiện.** `int n="7";` có dạng khai báo nhưng sai kiểu. Chia số nguyên cho một biến có giá trị 0 có thể qua bước dịch rồi gây `ArithmeticException` khi chạy.
 :::
 :::proof Giải thích quy tắc
 Mỗi tầng kiểm một nhóm ràng buộc khác nhau. Đặc tả bài toán nằm ngoài hệ thống kiểu của Java nên cần test và lập luận riêng.
@@ -95,8 +134,8 @@ JIT nằm trong thời gian chạy; javac là bước biên dịch nguồn trư�
 1. Chỉ ra token và vị trí lỗi đầu tiên.
 2. Kiểm cấu trúc câu lệnh, ngoặc và dấu chấm phẩy.
 3. Kiểm tên, kiểu, phạm vi và chuyển kiểu.
-4. Nếu biên dịch được, dùng input tái hiện và vết trạng thái.
-5. So hành vi với đặc tả; sửa rồi compile/run/test lại.
+4. Nếu biên dịch được, chạy lại với dữ liệu gây lỗi và ghi xem từng biến thay đổi ra sao.
+5. So hành vi với đặc tả; sửa rồi dịch, chạy và thử lại.
 :::
 :::figure v1-1-4-h4
 Các ô là những mô hình để so sánh, không phải các bước của một chuỗi thực thi.
@@ -104,10 +143,10 @@ Các ô là những mô hình để so sánh, không phải các bước của m
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — Tách token khai báo {level=2 dang=D1}
 Phân loại `int score = 18;`.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int score = 18;
@@ -115,38 +154,36 @@ int score = 18;
 System.out.print(score);
 ```
 
-:::solution 
-**Nhận dạng.** Một khai báo gồm năm token ngữ pháp.
+:::solution
+**Nhận dạng.** Tách theo vai trò của từng mảnh.
 
 **Giải.**
 
-1. int là keyword; score là identifier.
-2. = là operator;18 là literal; dấu; là separator.
+1. `int` nói loại số, `score` đặt tên cho chỗ lưu số.
+2. `=` đưa giá trị `18` vào đó và `;` kết thúc khai báo.
 
-**Kiểm tra.** Đối chiếu năm token với JLS 3; kiểmJava xác nhận khai báo cógiátrị 18.
+**Kiểm tra.** Đếm lại mà bỏ qua khoảng trắng.
 
-**Đáp số.** 5 token; khoảng trắng không là token.
+**Đáp số.** 5 token.
 :::
 
 :::
 :::example Ví dụ 2 — Cây cú pháp và ưu tiên {level=2 dang=D2}
 Dự đoán giá trị 2+3*4.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.print(2 + 3 * 4);
 ```
 
-:::solution 
-**Nhận dạng.** Phép nhân nằm ở nhánh con phải của phép cộng.
+:::solution
+**Nhận dạng.** Tìm phép toán được làm trước.
 
 **Giải.**
 
-1. Tính 3*4=12 do ưu tiên phép nhân.
-2. Gốc cộng 2 với 12.
+1. `3 * 4` được tính trước vì nhân được ưu tiên hơn cộng.
+2. Lấy 2 cộng với 12.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Viết lại thành `2 + (3 * 4)` để kiểm.
 
 **Đáp số.** 14.
 :::
@@ -155,76 +192,68 @@ System.out.print(2 + 3 * 4);
 :::example Ví dụ 3 — Literal chưa kết thúc {level=2 dang=D3}
 Đoạn sau thiếu gì ở literal chuỗi?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 String s = "oops;
 ```
 
-:::solution 
-**Nhận dạng.** Lỗi từ vựng xuất hiện trước khi ghép đủ câu lệnh.
+:::solution
+**Nhận dạng.** Chuỗi mở ra mà chưa đóng.
 
 **Giải.**
 
-1. String literal cần nháy kép đóng trước hết dòng.
-2. Bổ sung nháy và ngoặc còn thiếu để tạo câu lệnh hợp lệ.
+1. Máy gặp dấu nháy trước chữ oops nên bắt đầu đọc chữ.
+2. Thêm nháy kép trước dấu chấm phẩy để được `String s = "oops";`.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Bản đã sửa có một cặp nháy khớp nhau.
 
-**Đáp số.** Compiler báo unclosed string literal.
+**Đáp số.** Thông báo `unclosed string literal` nghĩa là thiếu nháy kết thúc.
 :::
 
 :::
 :::example Ví dụ 4 — Lỗi cú pháp {level=2 dang=D4}
 Vì sao `+ )` không phải biểu thức hợp lệ ở đây?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 int n = 2 +);
 ```
 
-:::solution 
-**Nhận dạng.** Dấu cộng cần toán hạng tiếp theo.
+:::solution
+**Nhận dạng.** Dấu cộng cần một giá trị phía sau.
 
 **Giải.**
 
-1. Sau+ phải có một biểu thức phù hợp.
-2. Dấu) không thể tự làm toán hạng ở vị trí này.
+1. Bạn đã có số 2 ở bên trái.
+2. Bên phải chỉ có ngoặc đóng. Hãy thay nó bằng một số hoặc biểu thức hợp lệ.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Kiểm tra thêm xem còn ngoặc nào chưa khớp không.
 
-**Đáp số.** Lỗi cú pháp; chưa chạy.
+**Đáp số.** Lỗi cú pháp, chưa chạy.
 :::
 
 :::
 :::example Ví dụ 5 — Lỗi ngữ nghĩa tĩnh {level=2 dang=D5}
-`int n="7";` có phải chỉ thiếu dấu; không?
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+`int n="7";` có phải chỉ thiếu dấu chấm phẩy không?
 
 ```java
 int n = "7";
 ```
 
-:::solution 
-**Nhận dạng.** Cấu trúc khai báo có đủ nhưng kiểu không tương thích.
+:::solution
+**Nhận dạng.** Nhìn dấu nháy quanh số 7.
 
 **Giải.**
 
-1. Câu đã có dấu; và cấu trúc khai báo.
-2. Giá trịString không thể gán trực tiếp vào biến int.
+1. `"7"` là chữ còn `int` đòi số nguyên.
+2. Để ghi trực tiếp số, dùng `int n = 7;`.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Dấu chấm phẩy đã có sẵn, thêm một dấu nữa không giải quyết được.
 
-**Đáp số.** Lỗi kiểu lúc biên dịch.
+**Đáp số.** Sai kiểu khi biên dịch.
 :::
 
 :::
 :::example Ví dụ 6 — Runtime sau compile {level=2 dang=D6}
 Xét phép chia nguyên cho 0 thông qua biến.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int x = 8,
@@ -233,24 +262,22 @@ int x = 8,
 System.out.print(x / y);
 ```
 
-:::solution 
-**Nhận dạng.** Phân biệt kiểm kiểu với điều kiện dữ liệu lúc chạy.
+:::solution
+**Nhận dạng.** Hai số có thể chia về mặt kiểu dữ liệu.
 
 **Giải.**
 
-1. x, y có kiểu int hợp lệ; phép chia có kiểu hợp lệ.
-2. Khi chạy, y=0 khiến phép chia nguyên ném ngoại lệ.
+1. `x` và `y` đều là số nguyên nên máy chấp nhận lệnh.
+2. Khi thực sự tính, `y` bằng 0. Phép chia dừng trước khi `print` có giá trị để in.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Xét riêng trường hợp mẫu số bằng 0 trước khi chia.
 
-**Đáp số.** ArithmeticException.
+**Đáp số.** `ArithmeticException`
 :::
 
 :::
 :::example Ví dụ 7 — Lỗi logic qua kiểm compile {level=2 dang=D7}
 Yêu cầu chu vi hình chữ nhật cạnh 4,7 nhưng mã tính tích.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int a = 4,
@@ -261,17 +288,17 @@ System.out.println(a * b);
 System.out.print(2 * (a + b));
 ```
 
-:::solution 
-**Nhận dạng.** Đặc tả bài toán khác với công thức đang cài đặt.
+:::solution
+**Nhận dạng.** Hãy tự đi quanh bốn cạnh hình chữ nhật.
 
 **Giải.**
 
-1. 4*7=28 hợp cú pháp và kiểu int, nhưng là diện tích.
-2. Chu vi đúng 2*(4+7)=22; test chỉ ra chênh lệch.
+1. Dòng đầu nhân hai cạnh, thu được diện tích 28.
+2. Dòng sau cộng hai cạnh kề rồi nhân đôi để tính chu vi.
 
-**Kiểm tra.** Đối chiếu từng bước với dữ kiện và quy tắc; ví dụ có mã được biên dịch, chạy lại bằng Java 21 trong bộ kiểm.
+**Kiểm tra.** Cộng theo đường đi 4 + 7 + 4 + 7 cũng bằng 22.
 
-**Đáp số.** Lỗi logic; kết quả cần sửa thành 22.
+**Đáp số.** Dùng kết quả dòng thứ hai, chu vi bằng 22.
 :::
 
 :::
@@ -279,9 +306,9 @@ System.out.print(2 * (a + b));
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Mọi lỗi lúc compile đều là lỗi cú pháp. **Đúng:** Còn có lỗi từ vựng, tên và kiểu/ngữ nghĩa tĩnh.
-- **Sai:** Java chỉ thông dịch, không biên dịch. **Đúng:** javac dịch bytecode; JVM có thể dùng interpreter/JIT.
-- **Sai:** Python kiểu động nên không có compiler ở mọi implementation. **Đúng:** Hệ kiểu và mô hình dịch là hai tiêu chí khác nhau.
+- **Sai:** Mọi lỗi khi dịch đều là lỗi cú pháp. **Đúng:** Còn có lỗi từ vựng, tên và kiểu/ngữ nghĩa tĩnh.
+- **Sai:** Java chỉ thông dịch, không biên dịch. **Đúng:** `javac` tạo bytecode. Máy ảo có thể thông dịch hoặc dịch tiếp thành mã máy.
+- **Sai:** Python kiểm kiểu khi chạy nên không thể có bước dịch. **Đúng:** Hệ kiểu và mô hình dịch là hai tiêu chí khác nhau.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -338,10 +365,10 @@ Có dạng khai báo nhưng kiểu String không phù hợp biến int.
 
 :::
 :::quiz Câu 3
-Giá trị(2+3)*4?
+Giá trị (2+3)*4?
 
 :::answer 20
-Ngoặc làm phép cộng thành nhánh con được tính trước:5*4=20.
+Ngoặc làm phép cộng thành nhánh con được tính trước: 5*4=20.
 :::
 
 :::
@@ -349,7 +376,7 @@ Ngoặc làm phép cộng thành nhánh con được tính trước:5*4=20.
 JIT chạy trước hay trong thời gian thực thi?
 
 :::answer Trong thời gian thực thi
-Khác javac chạy trước; implementation quyết định việc JIT và tối ưu.
+Khác javac chạy trước; cách triển khai quyết định việc JIT và tối ưu.
 :::
 
 :::
@@ -365,7 +392,7 @@ Không phải công cụ chứng minh mã đáp ứng đặc tả bài toán.
 Biên dịch thành công có loại hết lỗi logic không?
 
 :::answer Không
-Một công thức sai vẫn có thể đúng cú pháp và kiểu; cần expected độc lập để kiểm.
+Một công thức sai vẫn có thể đúng cú pháp và kiểu; cần kết quả tự tính trước để kiểm.
 :::
 
 :::

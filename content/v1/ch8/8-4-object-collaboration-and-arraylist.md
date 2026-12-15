@@ -15,19 +15,56 @@ next: [v1-9-1]
 
 # 8.4 Cộng tác đối tượng và ArrayList (Object Collaboration and ArrayList)
 
-:::summary Tóm tắt 1 phút
-Các đối tượng cộng tác qua phương thức và tham chiếu thành phần. ArrayList lưu một dãy tham chiếu có thể đổi kích thước, giúp quản lý nhiều đối tượng khi chưa biết số lượng trước. Bài này nối trách nhiệm lớp với add/get/set/remove, duyệt và tìm đối tượng.
+## Thử ngay · Thêm các cuốn sách vào danh sách
+
+Bạn ghi tên sách khi mua thêm, không biết trước sẽ có bao nhiêu cuốn. Đoạn mã dưới tạo đúng số tên cần ghi. Hãy đoán size và danh sách được in.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        java.util.ArrayList<String> books = new java.util.ArrayList<>();
+        int count = 2;
+        for (int i = 0; i < count; i++) {
+            books.add("Sách " + (i + 1));
+        }
+        System.out.println(books.size());
+        System.out.println(books);
+    }
+}
+```
+
+```text
+2
+[Sách 1, Sách 2]
+```
+
+ArrayList bắt đầu rỗng. Hai lượt lặp gọi add để thêm Sách 1 rồi Sách 2. size() vì thế trả 2.
+
+ArrayList quản lý số ô đang dùng và tự tăng dung lượng khi cần. Khác với mảng thường, bạn thêm phần tử bằng add thay vì cố viết vào một ô chưa có.
+
+**Thử sửa.** Đổi `int count = 2;` thành `int count = 0;`. Không thêm cuốn nào thì danh sách có dùng được không?
+
+```text
+0
+[]
+```
+
+count bằng 0 khiến vòng không chạy. books vẫn là một danh sách hợp lệ nhưng chưa có phần tử: size là 0 và in ra []. Phần dưới giải thích thêm, thay, xóa và lưu đối tượng trong danh sách.
+
+:::summary Bài này giúp bạn làm gì?
+ArrayList giữ một dãy có thể thêm hoặc xóa phần tử. Bạn sẽ biết lúc nào dùng add, get, set, remove và vì sao thêm đối tượng không tự tạo một bản sao. Các lớp nên cộng tác qua trách nhiệm rõ thay vì để giao diện làm mọi việc.
 :::
-:::goals Học xong làm được
-- Dùng ArrayList<T> để thêm, đọc, thay và xóa.
-- Phân biệt size với capacity và ô danh sách với đối tượng phần tử.
-- Thiết kế cộng tác giữa lớp quản lý và đối tượng miền.
+:::goals Học xong, bạn tự làm được
+- Dùng ArrayList để thêm, đọc, thay và xóa đúng chỉ số.
+- Phân biệt số phần tử với dung lượng phía sau.
+- Theo dõi đối tượng trong danh sách và chia trách nhiệm giữa các lớp.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-8-3]].
 :::
-:::intuition Bức tranh lớn
-Danh sách mượn sách giữ các thẻ chỉ đến sách, không tự nhân bản sách mỗi lần thêm. Lớp Library chịu trách nhiệm quản lý tập sách; Book biết thông tin và hành vi của chính nó. Nhờ vậy giao diện không phải tự sửa hàng loạt fields.
+:::intuition Hình dung trước khi đọc tên gọi
+Danh sách sách giống sổ có các dòng chỉ tới từng cuốn. Ghi thêm cùng một cuốn hai lần không tự tạo một cuốn mới. Một lớp Catalog nên quản lý sổ; từng Book giữ dữ liệu và việc thuộc chính cuốn sách ấy.
 :::
 :::figure v1-8-4-h1
 Mũi tên thể hiện lời gọi từ giao diện đến quản lý và đối tượng miền.
@@ -36,7 +73,7 @@ Mũi tên thể hiện lời gọi từ giao diện đến quản lý và đối
 ## 1. ArrayList và kiểu phần tử
 
 :::definition ArrayList và kiểu phần tử
-`ArrayList<Book> books=new ArrayList<>();` tạo danh sách rỗng chứa tham chiếu Book. Chỉ số0..size−1, số lượng đọc bằng size(), không dùng length. Đối số kiểu là kiểu tham chiếu; dùng Integer thay int trong ArrayList<Integer>, Java tự boxing/unboxing khi phù hợp. ArrayList cho phép null, nhưng ứng dụng có thể cấm bằng hợp đồng riêng.
+ArrayList<Book> books = new ArrayList<>(); tạo danh sách rỗng chứa tham chiếu Book. Đọc số phần tử bằng size(), không dùng length. Với s phần tử, chỉ số đang có là 0 đến s - 1. Kiểu trong dấu <> phải là kiểu tham chiếu; dùng Integer thay cho int, Java có thể tự đóng hộp/mở hộp khi phù hợp. ArrayList cho phép null, nhưng ứng dụng của bạn có thể đặt quy tắc cấm null.
 :::
 :::figure v1-8-4-h2
 Không có bản sao Book tự động khi thêm vào list.
@@ -45,51 +82,51 @@ Không có bản sao Book tự động khi thêm vào list.
 ## 2. Thao tác cơ bản và miền chỉ số
 
 :::definition Thao tác cơ bản và miền chỉ số
-add(x) nối cuối; add(i,x) chèn với0≤i≤size; get(i) đọc, set(i,x) thay và trả phần tử cũ với0≤i<size. remove(i) xóa theo chỉ số, dịch các phần tử sau sang trái; remove(Object) xóa lần xuất hiện đầu bằng equals và trả boolean. Chỉ số không hợp lệ ném IndexOutOfBoundsException.
+add(x) nối cuối; add(i, x) chèn vào vị trí i và cho phép i bằng size. get(i) đọc ô có sẵn; set(i, x) thay ô ấy và trả giá trị cũ, không thêm ô. remove(i) xóa theo chỉ số rồi dịch phần tử sau sang trái. remove(Object) tìm lần đầu bằng equals và trả boolean. get, set, remove theo chỉ số đều cần 0 <= i < size; sai miền gây IndexOutOfBoundsException.
 :::
 
 ## 3. Size, capacity và xóa khi duyệt
 
 :::definition Size, capacity và xóa khi duyệt
-size là số phần tử logic; capacity là dung lượng mảng nền, không đồng nghĩa số phần tử. Không truy cập ô trống chỉ vì capacity còn. Khi remove theo chỉ số, phần tử sau dịch trái: nếu duyệt tăng i vô điều kiện có thể bỏ sót. Cách đơn giản để xóa nhiều là duyệt chỉ số từ cuối về đầu; không sửa cấu trúc bằng list.remove trong for-each thông thường.
+size là số phần tử thật, còn capacity là dung lượng mảng nền. Còn chỗ chứa không có nghĩa get được ô chưa thêm. Khi remove(i), phần tử kế tiếp dịch vào i nên vòng tăng i có thể bỏ sót. Muốn xóa nhiều phần tử bằng cách đơn giản trong bài, duyệt chỉ số từ cuối về đầu. Không gọi list.remove để sửa cấu trúc trong for-each thông thường.
 :::
 
 ## 4. Đối tượng trong danh sách và alias
 
 :::definition Đối tượng trong danh sách và alias
-add(book) sao giá trị tham chiếu vào ô danh sách. Sửa book qua method sẽ hiện khi lấy lại cùng đối tượng từ list; thêm cùng book hai lần tạo hai ô cùng trỏ một đối tượng, không hai sách độc lập. Xóa một ô không nhất thiết làm đối tượng không reachable nếu còn biến hoặc ô khác trỏ tới.
+add(book) chỉ chép tham chiếu vào ô. Sửa Book qua một biến khác thì get từ danh sách cũng thấy thay đổi nếu đó là cùng đối tượng. Thêm cùng book hai lần tạo hai ô cùng trỏ tới nó. Xóa một ô cũng chưa chắc khiến đối tượng đủ điều kiện thu gom: biến khác hoặc ô khác có thể còn trỏ đến.
 :::
 
 ## 5. Cộng tác, composition và tìm kiếm
 
 :::definition Cộng tác, composition và tìm kiếm
-Lớp Catalog có một ArrayList<Book> và cung cấp add/find/count. Đây là quan hệ has-a/composition theo thiết kế trách nhiệm; mức sở hữu vòng đời cần nêu rõ, không suy chỉ từ field. UI gọi Catalog, Catalog duyệt Book và hỏi getter; mỗi lớp giữ quy tắc riêng. Tìm theo id cần xử lý trùng/notfound theo hợp đồng; không dựa == để so chuỗi id.
+Catalog có danh sách Book và cung cấp thêm, tìm, đếm. Giao diện hỏi Catalog; Catalog duyệt và hỏi các Book qua phương thức. Đó là cộng tác (collaboration) và cách dùng các đối tượng như thành phần (composition, quan hệ has-a). Cần nói rõ ai tạo, giữ và được sửa thành phần; chỉ có một trường tham chiếu chưa tự chứng minh sở hữu độc quyền. Tìm id phải chốt cách xử lý trùng và không thấy, dùng so nội dung cho chuỗi.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Xóa từ cuối không bỏ sót ô chưa xét
-**Điều kiện.** Duyệt i từ size ban đầu−1 về0, chỉ xóa ô i nếu thỏa điều kiện; không thay đổi cấu trúc ở nơi khác trong lúc duyệt.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Duyệt i từ size ban đầu - 1 về 0; chỉ xóa ô i nếu thỏa điều kiện; không có nơi khác cùng sửa cấu trúc.
 
-**Kết luận.** Mỗi phần tử ban đầu được xét đúng một lần; các ô chưa xét ở chỉ số nhỏ hơn i không bị dịch khỏi vị trí.
+**Điều bạn có thể tin vào.** Bạn xét đủ từng phần tử ban đầu mà không bỏ qua phần tử dịch chỗ.
 
-**Nếu bỏ điều kiện.** Duyệt tăng i rồi remove(i) ở [2,2,3] có thể bỏ qua số2 thứ hai vì nó dịch vào ô vừa xét.
+**Nếu làm sai điều kiện.** Duyệt tăng i rồi xóa trong [2, 2, 3] có thể bỏ số 2 thứ hai vì nó dịch vào ô vừa xét.
 :::
-:::proof Giải thích quy tắc
-Xóa i chỉ dịch vùng chỉ số lớn hơn i sang trái. Vùng nhỏ hơn i chưa xét không đổi; giảm i vẫn chọn đúng phần tử kế tiếp cần xét.
+:::proof Giải thích bằng những bước bạn vừa làm
+Xóa ô i chỉ làm các ô phía sau dịch trái. Những ô nhỏ hơn i mà bạn chưa xét vẫn nằm nguyên. Giảm i tiếp sẽ đi đúng tới phần tử chưa xét kế tiếp.
 :::
 :::figure v1-8-4-h3
 Không dùng chỉ số cũ sau xóa mà chưa tính lại vị trí.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Chọn lớp phần tử và lớp quản lý danh sách cùng hợp đồng null/trùng.
-2. Tạo list rỗng; phân biệt add chèn với set thay.
-3. Kiểm chỉ số theo thao tác và size hiện tại.
-4. Duyệt đọc bằng for-each; xóa có kiểm soát bằng chỉ số ngược.
-5. Test0/1 phần tử, trùng, không thấy và remove Integer overload.
+:::strategy Làm lần lượt, đừng đoán
+1. Chọn kiểu phần tử, quy tắc null và dữ liệu trùng.
+2. Phân biệt đang thêm một ô hay thay ô đã có.
+3. Kiểm chỉ số theo size hiện tại và theo thao tác.
+4. Chỉ đọc thì dùng for-each; xóa nhiều thì dùng cách kiểm soát được sự dịch ô.
+5. Thử rỗng, một phần tử, trùng, không thấy và hai kiểu remove của Integer.
 :::
 :::figure v1-8-4-h4
 Với Integer, phân biệt remove(1) và remove(Integer.valueOf(1)).
@@ -98,9 +135,7 @@ Với Integer, phân biệt remove(1) và remove(Integer.valueOf(1)).
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Thêm và đọc {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống thêm và đọc.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 ArrayList<String> a = new ArrayList<>();
@@ -114,24 +149,15 @@ System.out.println(a.size());
 System.out.print(a.get(1));
 ```
 
-:::solution 
-**Nhận dạng.** Danh sách tăng số phần tử bằng add.
+:::solution
+Hai lần add đưa Lan vào ô 0 và Minh vào ô 1. size là 2. get(1) lấy ô thứ hai nên được Minh.
 
-**Giải.**
-
-1. Hai lần add tạo hai ô logic0,1.
-2. size2 và get(1) là Minh.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `2` rồi `Minh`.
+**Kết quả để đối chiếu.** Chương trình in: `2` rồi `Minh`.
 :::
 
 :::
 :::example Ví dụ 2 — Thay khác chèn {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống thay khác chèn.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 ArrayList<String> a = new ArrayList<>(List.of("A", "C"));
@@ -145,24 +171,15 @@ System.out.println(old);
 System.out.print(a);
 ```
 
-:::solution 
-**Nhận dạng.** add(index) tăng size, set không tăng.
+:::solution
+Chèn B ở chỉ số 1 làm C dịch sang 2. set(0, X) thay A bằng X mà không đổi size và trả lại A. Danh sách cuối là [X, B, C].
 
-**Giải.**
-
-1. Chèn B ở1, C dịch sang2.
-2. Thay ô0 bằngX, set trả phần tử cũ A.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `A` rồi `[X, B, C]`.
+**Kết quả để đối chiếu.** Chương trình in: `A` rồi `[X, B, C]`.
 :::
 
 :::
 :::example Ví dụ 3 — Remove theo chỉ số {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống remove theo chỉ số.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 ArrayList<Integer> a = new ArrayList<>(List.of(7, 1, 9));
@@ -172,24 +189,15 @@ System.out.println(a.remove(1));
 System.out.print(a);
 ```
 
-:::solution 
-**Nhận dạng.** Đối số int chọn remove(int index).
+:::solution
+Đối số 1 là int nên Java chọn remove(int index). Nó xóa ô 1 chứa số 1 và trả phần tử ấy. Số 9 dịch về ô 1, danh sách còn [7, 9].
 
-**Giải.**
-
-1. Xóa ô1 chứa1, trả giá trị đã xóa.
-2. 9 dịch từ2 về1.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `1` rồi `[7, 9]`.
+**Kết quả để đối chiếu.** Chương trình in: `1` rồi `[7, 9]`.
 :::
 
 :::
 :::example Ví dụ 4 — Remove theo giá trị {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống remove theo giá trị.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 ArrayList<Integer> a = new ArrayList<>(List.of(7, 1, 9));
@@ -199,24 +207,15 @@ System.out.println(a.remove(Integer.valueOf(7)));
 System.out.print(a);
 ```
 
-:::solution 
-**Nhận dạng.** Integer object chọn remove(Object).
+:::solution
+Integer.valueOf(7) làm đối số thuộc kiểu Integer, chọn remove(Object). Nó tìm giá trị 7, xóa lần đầu và trả true. Đây không phải yêu cầu xóa ô số 7.
 
-**Giải.**
-
-1. Tìm giá trị bằng7, lần đầu ở0.
-2. Xóa và trảtrue; không hiểu7 là chỉ số.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `true` rồi `[1, 9]`.
+**Kết quả để đối chiếu.** Chương trình in: `true` rồi `[1, 9]`.
 :::
 
 :::
 :::example Ví dụ 5 — Sửa đối tượng đã thêm {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống sửa đối tượng đã thêm.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Book {
@@ -229,7 +228,7 @@ static class Book {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Book b = new Book(10);
@@ -243,24 +242,15 @@ b.price = 20;
 System.out.print(a.get(0).price);
 ```
 
-:::solution 
-**Nhận dạng.** List giữ cùng tham chiếu.
+:::solution
+b và ô đầu danh sách cùng trỏ Book B. Thay b.price thành 20 là sửa B, nên lấy qua get(0) cũng đọc 20. add không tạo Book thứ hai.
 
-**Giải.**
-
-1. Ô0 và biến b cùng trỏ Book B.
-2. Ghi B.price20 được thấy qua get(0).
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `20`.
+**Kết quả để đối chiếu.** Chương trình in: `20`.
 :::
 
 :::
 :::example Ví dụ 6 — Xóa nhiều từ cuối {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống xóa nhiều từ cuối.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 ArrayList<Integer> a = new ArrayList<>(List.of(2, 2, 3, 2));
@@ -270,24 +260,15 @@ for (int i = a.size() - 1; i >= 0; i--) if (a.get(i) == 2) a.remove(i);
 System.out.print(a);
 ```
 
-:::solution 
-**Nhận dạng.** Duyệt ngược tránh bỏ phần tử dịch trái.
+:::solution
+Vòng đi từ chỉ số cuối. Nó xóa số 2 ở ô 3, rồi ô 1, rồi ô 0. Các ô nhỏ hơn chỉ số đang xét chưa bị dịch, nên không bỏ sót hai số 2 đứng cạnh nhau. Chỉ còn [3].
 
-**Giải.**
-
-1. Xóa ô3 rồi ô1 rồi ô0.
-2. Chỉ3 ở lại, không bỏ qua hai số2 kề nhau.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `[3]`.
+**Kết quả để đối chiếu.** Chương trình in: `[3]`.
 :::
 
 :::
 :::example Ví dụ 7 — Tìm đối tượng theo id {level=3 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống tìm đối tượng theo id.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Book {
@@ -300,7 +281,7 @@ static class Book {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 ArrayList<Book> a = new ArrayList<>();
@@ -320,28 +301,21 @@ for (Book b : a)
 System.out.print(found == null ? "missing" : found.id);
 ```
 
-:::solution 
-**Nhận dạng.** Duyệt tham chiếu và hỏi thuộc tính miền.
+:::solution
+Lượt đầu gặp B1 nên chưa chọn. Lượt sau id của Book bằng nội dung B2 thì found nhận tham chiếu đối tượng ấy và thoát. Nếu không có Book phù hợp, found giữ null và nhánh in sẽ báo missing.
 
-**Giải.**
-
-1. B1 không trùng, B2 trùng nội dung.
-2. found nhận tham chiếu đối tượng B2; null là quy ước không thấy.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `B2`.
+**Kết quả để đối chiếu.** Chương trình in: `B2`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** ArrayList<int>. **Đúng:** Dùng ArrayList<Integer>.
-- **Sai:** set(size,x) để thêm cuối. **Đúng:** Dùng add(x); set cần i<size.
-- **Sai:** remove(7) để xóa giá trị7 trong list Integer. **Đúng:** Dùng remove(Integer.valueOf(7)) nếu muốn xóa theo giá trị.
-- **Sai:** Xóa trong for-each bằng list.remove. **Đúng:** Dùng cách duyệt/xóa đúng hợp đồng, ở bài này duyệt chỉ số ngược.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Viết ArrayList<int>. **Hãy sửa thế này:** Dùng ArrayList<Integer>.
+- **Dễ viết nhầm:** Gọi set(size, x) để thêm cuối. **Hãy sửa thế này:** Dùng add(x); set cần một ô đang tồn tại.
+- **Dễ viết nhầm:** Dùng remove(7) để xóa giá trị 7 trong danh sách Integer. **Hãy sửa thế này:** Dùng remove(Integer.valueOf(7)) nếu muốn xóa theo giá trị.
+- **Dễ viết nhầm:** Xóa bằng list.remove trong for-each. **Hãy sửa thế này:** Chọn cách duyệt/xóa phù hợp, như chỉ số ngược trong bài.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -355,17 +329,17 @@ System.out.print(found == null ? "missing" : found.id);
 Dùng kiến thức này ở [[v1-9-1]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Thao tác | Miền và kết quả |
+:::formulas Mở lại khi bạn quên cú pháp
+| Việc | Lệnh và giới hạn |
 |---|---|
-| get,set,remove(index) | 0≤i<size |
-| add(index,x) | 0≤i≤size |
-| size() | Số phần tử logic |
-| add(x) | Nối cuối |
-| remove(value) | Lần đầu bằng equals; boolean |
-| Xóa nhiều | Duyệt chỉ số từ cuối về0 |
+| Nối cuối | add(x) |
+| Chèn | add(i, x), 0 <= i <= size |
+| Đọc/thay/xóa theo ô | get, set, remove(i), 0 <= i < size |
+| Đếm phần tử | size() |
+| Xóa theo giá trị | remove(Object), dùng equals, trả boolean |
+| Xóa nhiều | Duyệt chỉ số từ cuối về 0 |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -382,52 +356,46 @@ Dùng kiến thức này ở [[v1-9-1]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-List rỗng size bằng?
+Danh sách mới tạo chưa thêm gì có size bằng mấy?
 
 :::answer 0
-Chưa có phần tử dù có thể có dung lượng nền.
+Bằng 0; dung lượng bên trong nếu có không được tính là phần tử.
 :::
-
 :::
 :::quiz Câu 2
-set có làm size tăng không?
+set có tăng số phần tử không?
 
 :::answer Không
-Nó thay ô hiện có; dùng add để thêm.
+Không. Nó thay giá trị của một ô đã có; add mới thêm ô.
 :::
-
 :::
 :::quiz Câu 3
-[5,7,9].remove(1) xóa giá trị nào?
+Với [5, 7, 9], remove(1) xóa số nào?
 
 :::answer 7
-1 là chỉ số vì đối số int.
+Xóa 7 vì đối số int 1 là chỉ số.
 :::
-
 :::
 :::quiz Câu 4
-Muốn xóa giá trị1 phải viết gì?
+Muốn xóa giá trị 1 trong ArrayList<Integer> thì chọn cách nào?
 
 :::answer remove(Integer.valueOf(1))
-Chọn overload nhận Object, không overload chỉ số.
+Dùng remove(Integer.valueOf(1)) để chọn bản nhận Object.
 :::
-
 :::
 :::quiz Câu 5
-Thêm cùng Book hai lần tạo hai Book?
+Thêm cùng Book hai lần có tạo hai Book không?
 
 :::answer Không
-Tạo hai ô cùng tham chiếu; new mới tạo đối tượng.
+Không. Chỉ có hai ô chứa cùng tham chiếu, trừ khi bạn chủ động tạo đối tượng khác.
 :::
-
 :::
 :::quiz Câu 6
-List2 ô get(2) có đúng không?
+Danh sách hai phần tử có get(2) được không?
 
 :::answer Không
-Chỉ số hợp lệ0,1;2 bằng size.
+Không. Hai chỉ số hợp lệ là 0 và 1; 2 bằng size nên đã vượt biên.
 :::
-
 :::
 
 ## Nguồn đối chiếu

@@ -1,5 +1,8 @@
 # Quy ước PPJ101
 
+- Mở bài bằng một việc người học muốn làm. Cho đoán kết quả, xem một chương trình Main.java hoàn chỉnh, theo từng bước rồi thay một chi tiết và giải thích sự khác biệt. Hai bản đều phải chạy được bằng Java 21.
+- Giải thích bằng lời Việt và tình huống cụ thể trước khi đặt tên khái niệm. Giữ các điều kiện chính xác để người học có thể quay lại tra cứu.
+
 - Code phải xuống dòng, thụt lề4 khoảng trắng và có khoảng cách quanh toán tử; không dồn nhiều câu lệnh trên một dòng. Chạy `npm run format:code` hoặc `npm run build` sau khi sửa bài. Tô màu cú pháp được render sẵn để dùng offline, có màu riêng cho sáng/tối. Formatter phải giữ nguyên tokenJava, kể cả ví dụ cố ý sai.
 
 - Tiếng Việt có dấu; thuật ngữ Anh trong ngoặc ở lần đầu. Trực giác → định nghĩa → quy tắc có điều kiện → ứng dụng.

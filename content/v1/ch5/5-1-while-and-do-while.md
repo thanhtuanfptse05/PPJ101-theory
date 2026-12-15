@@ -15,86 +15,143 @@ next: [v1-5-2]
 
 # 5.1 While, do-while và tính dừng (While and Do While)
 
+## Thử ngay · Pha đủ số cốc đã đặt
+
+Khách đặt 3 cốc. Mỗi lượt bạn pha một cốc và báo số thứ tự. Máy có biết dừng sau cốc thứ 3 không?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int cups = 3;
+        int done = 0;
+        while (done < cups) {
+            done++;
+            System.out.println("Pha coc " + done);
+        }
+        System.out.println("Da pha: " + done);
+    }
+}
+```
+
+```text
+Pha coc 1
+Pha coc 2
+Pha coc 3
+Da pha: 3
+```
+
+`cups` là số cốc khách đặt. `done` là số cốc đã pha. Đọc `while (done < cups)` thành “chừng nào số cốc đã pha còn ít hơn số cốc khách đặt thì pha tiếp”.
+
+| Trước khi pha | Còn cần pha không? | Máy làm gì? |
+|---|---|---|
+| 0 cốc | `0 < 3` đúng | Tăng `done` lên 1, in cốc 1 |
+| 1 cốc | `1 < 3` đúng | Tăng lên 2, in cốc 2 |
+| 2 cốc | `2 < 3` đúng | Tăng lên 3, in cốc 3 |
+| 3 cốc | `3 < 3` sai | Ra khỏi vòng và in tổng |
+
+Máy hỏi **4 lần** nhưng chỉ pha **3 cốc**. Lần hỏi cuối giúp máy biết đã đủ. Dòng `done++` nằm trước lệnh in, vì thế cốc đầu tiên mang số 1.
+
+**Thử sửa.** Đổi `int cups = 3;` thành `int cups = 0;`. Nếu không có cốc nào được đặt, thân while có chạy không?
+
+```text
+Da pha: 0
+```
+
+Ngay lần đầu, `0 < 0` đã sai. Máy bỏ qua cả hai dòng trong vòng lặp. Dòng in tổng nằm sau dấu `}` nên vẫn chạy. Đây là lý do một vòng `while` có thể chạy **0 lần**.
+
 :::summary Tóm tắt 1 phút
-Vòng lặp thực hiện lại một nhóm lệnh khi điều kiện còn đúng. while kiểm trước nên có thể chạy 0 lần; do-while kiểm sau nên thân chạy ít nhất 1 lần nếu vào cấu trúc và hoàn tất bình thường. Bạn sẽ lập vết, chọn mô hình lặp và giải thích tính dừng bằng đại lượng tiến về điểm kết thúc.
+while giúp bạn làm đi làm lại một việc cho tới khi không cần làm nữa. do-while cũng lặp, nhưng làm một lần rồi mới hỏi có tiếp tục không. Bài này dùng bảng theo dõi từng lượt để bạn nhìn được lúc bắt đầu, lúc cập nhật và lúc dừng.
 :::
+
 :::goals Học xong làm được
-- Chọn while hay do-while theo yêu cầu 0 lần/ít nhất 1 lần.
-- Vết điều kiện, thân và cập nhật ở từng vòng.
-- Nêu bất biến, đại lượng giảm và phát hiện vòng không dừng.
+- Chọn được while hay do-while từ một tình huống.
+- Theo dõi biến trước/sau mỗi lượt lặp.
+- Giải thích vì sao vòng sẽ dừng hoặc đang có nguy cơ chạy mãi.
 :::
+
 :::recall Dùng lại kiến thức
-Điều kiện Boolean [[v1-4-1]], bảng vết [[v1-2-4]].
+Bạn cần đọc được câu hỏi đúng/sai ở [[v1-4-1]]. Cách ghi trạng thái từng bước nằm ở [[v1-2-4]].
 :::
+
 :::intuition Bức tranh lớn
-while giống kiểm tra “còn tiền không?” trước mỗi lần mua. do-while giống nhập mật khẩu ít nhất một lần rồi mới quyết định yêu cầu nhập lại. Thay đổi biến trong thân không làm điều kiện được kiểm ngay giữa thân: chỉ kiểm lại khi tới vị trí kiểm theo cấu trúc.
+while giống hỏi “còn cốc cần pha không?” trước khi làm. do-while giống thử nhập mật khẩu một lần rồi mới hỏi có phải nhập lại không. Không có nhu cầu ban đầu thì while có thể bỏ qua; còn do-while đã bước vào thì làm thân trước.
 :::
+
 :::figure v1-5-1-h1
-Mũi tên true đi xuống thân; sau cập nhật, đường vòng bên trái trở lại phép kiểm. Đường false đi sang lệnh sau vòng, không qua thân.
+Theo mũi tên true để vào thân; sau cập nhật quay lại kiểm. False đi ra sau vòng.
 :::
 
 ## 1. while: kiểm trước
 
 :::definition while: kiểm trước
-Cú pháp `while(P){body;}` đánh giá P trước mỗi vòng. P sai ngay lần đầu thì thân không chạy. Nếu thân hoàn tất bình thường, máy quay lại kiểm P. Đọc thành lời: “chừng nào P còn đúng, thực hiện thân rồi kiểm lại”. Một thay đổi làm P sai giữa thân không tự bỏ các lệnh còn lại.
+Trong `while(P){...}`, P là câu hỏi có cần tiếp tục không. Máy kiểm P trước mỗi lượt; đúng thì chạy thân, sai thì đi ra sau vòng. Nếu P sai ngay lần đầu, thân không chạy. Khi biến đổi giữa thân khiến P trở thành sai, máy vẫn làm các dòng còn lại của lượt đó; nó chỉ kiểm P lại khi quay tới chỗ kiểm.
 :::
+
 :::figure v1-5-1-h2
-Dấu khác biệt là vị trí lần kiểm đầu.
+do-while bắt đầu ở thân, vì thế không thể bỏ qua lượt đầu giống while.
 :::
 
 ## 2. do-while: kiểm sau
 
 :::definition do-while: kiểm sau
-Cú pháp `do{body;}while(P);` có dấu; cuối. Thân chạy trước lần kiểm đầu nên ít nhất một lần khi đi vào cấu trúc (trừ khi không thể hoàn tất do ngoại lệ/thoát sớm). Phù hợp đọc lần đầu rồi kiểm có cần lặp; không phù hợp yêu cầu xử lý 0 phần tử mà chưa có guard.
+Cách viết `do{...}while(P);` làm thân trước, rồi mới kiểm P. Vì vậy khi đã đi vào cấu trúc này, thân bắt đầu ít nhất một lượt. Nếu thân gặp ngoại lệ hay lệnh thoát sớm, đường đi có thể kết thúc khác thường. Dùng nó cho việc cần thử trước, như đọc một lựa chọn rồi kiểm có cần hỏi lại. Đừng quên dấu chấm phẩy cuối do-while.
 :::
 
-## 3. Trạng thái, bất biến và biến thể
+## 3. Làm sao biết mình pha đúng và sẽ dừng?
 
-:::definition Trạng thái, bất biến và biến thể
-Bất biến (loop invariant) là mệnh đề đúng ở mỗi điểm kiểm được chọn, như sau k số đầu sum là tổng các số đã xử lý. Phải xác nhận khởi tạo và duy trì. Biến thể (variant) là đại lượng nguyên không âm giảm nghiêm ngặt mỗi vòng khi điều kiện đúng, ví dụ n−i. Bất biến hỗ trợ tính đúng; biến thể hỗ trợ tính dừng; hai nhiệm vụ khác nhau.
+:::definition Hai câu hỏi để tự kiểm tra
+**Đã làm đúng đến đâu?** Mỗi khi quay về dòng `while`, số trong `done` bằng số cốc đã pha. Ban đầu cả hai bằng 0. Mỗi lượt pha một cốc và tăng biến đúng một lần, nên câu này vẫn đúng. Điều được giữ đúng như vậy gọi là **bất biến vòng lặp** (loop invariant).
+
+**Còn bao nhiêu việc?** Lấy `cups - done`, bạn lần lượt được 3, 2, 1, 0. Mỗi lượt hoàn thành làm số nguyên không âm này nhỏ đi. Khi nó bằng 0 thì điều kiện sai. Số dùng để giải thích vì sao vòng lặp dừng gọi là **đại lượng giảm** (loop variant).
+
+Hãy tưởng tượng quên dòng `done++`. Với đơn 3 cốc, máy sẽ hỏi đi hỏi lại `0 < 3` và in mãi cốc số 0. Bạn có thể nhận ra lỗi này trên giấy trước khi chạy.
 :::
 
 ## 4. Lỗi lặp và điều kiện tiến triển
 
 :::definition Lỗi lặp và điều kiện tiến triển
-Quên cập nhật, cập nhật sai chiều hoặc continue bỏ cập nhật có thể không dừng. Dùng != với bước nhảy có thể bỏ qua đích: i tăng 2 từ 0 sẽ không bằng 5. Với int hữu hạn, overflow có thể phá lập luận giảm/tăng. Chứng minh tính dừng phải giả thiết phép tính nằm trong miền không tràn; không chạy đoạn vô hạn chỉ để “kiểm”.
+Quên tăng done thì máy sẽ luôn thấy còn thiếu cốc. Tăng sai chiều cũng có thể chạy mãi. Dùng i!=5 nhưng tăng i mỗi lần 2 có thể đi 0,2,4,6 mà không chạm 5. Cũng phải giới hạn số đủ nhỏ để không tràn int; một phép tăng vượt giới hạn có thể quay thành số âm, làm lý do “cứ tăng thì sẽ đến” không còn đúng.
 :::
 
-## Quy tắc và vì sao đúng
+## Điều cần nhớ khi viết mã
 
-:::theorem Tính đúng và dừng của lặp đếm
-**Điều kiện.** n nguyên,0≤n và đủ nhỏ để int không tràn; i khởi tạo 0, mỗi vòng i<n xử lý đúng một mục rồi tăng i đúng 1; thân dừng.
+:::theorem Đếm đủ n lượt bằng while
+**Cần thỏa những gì?** n là số nguyên không âm; i bắt đầu 0, mỗi lượt khi i<n thì làm đúng một mục rồi tăng i lên 1; thân chạy xong và phép tăng không tràn.
 
-**Kết luận.** Thân chạy đúng n lần, kiểm điều kiện n+1 lần khi không có break/exception, kết thúc với i=n.
+**Khi đó điều gì xảy ra?** Máy làm thân n lần, rồi kết thúc với i=n. Câu hỏi i<n được kiểm thêm một lần cuối để biết đã xong, nên có n+1 lần kiểm.
 
-**Nếu bỏ điều kiện.** Tăng i theo 2 với điều kiện i!=n có thể bỏ qua n lẻ. Không tăng i làm vòng không dừng khi n>0.
+**Nếu viết khác đi.** Nếu tăng theo 2 trong khi đợi i!=n về sai, máy có thể nhảy qua n. Nếu không tăng, điều kiện đúng có thể không bao giờ đổi.
 :::
+
 :::proof Giải thích quy tắc
-Sau k vòng i=k là bất biến. Khi i<n, n−i là số nguyên dương và giảm 1 mỗi vòng. Nó về 0 sau n bước, điều kiện sai.
-:::
-:::figure v1-5-1-h3
-Bất biến cho ý nghĩa trạng thái; biến thể cho tiến triển về dừng.
+Sau mỗi lượt, i chính là số mục đã làm. Chưa đủ n thì n−i còn dương. Mỗi lần tăng i lên 1 làm số việc còn lại giảm 1, cho tới 0. Khi đó i=n và i<n sai, nên máy dừng.
 :::
 
-## Quy trình áp dụng
+:::figure v1-5-1-h3
+Giữ câu “i là số mục đã xử lý” để hiểu kết quả; nhìn n−i giảm để hiểu vì sao dừng.
+:::
+
+## Bắt tay vào bài mới
 
 :::strategy Các bước
-1. Xác định có thể cần 0 lần hay ít nhất 1 lần.
-2. Viết trạng thái ban đầu và điều kiện tiếp tục.
-3. Đảm bảo mọi đường đi có cập nhật tiến về dừng.
-4. Lập bảng i/P/body/update, gồm hàng kiểm cuối.
-5. Test 0 lần,1 lần, nhiều lần và mốc tràn theo miền đã chọn.
-:::
-:::figure v1-5-1-h4
-Đừng đếm chỉ các lần kiểm đúng và quên lần kiểm kết thúc.
+1. Hỏi xem nhiệm vụ có thể cần 0 lượt hay buộc phải thử ít nhất 1 lượt.
+2. Ghi các biến ban đầu và câu hỏi tiếp tục.
+3. Tìm dòng làm số việc còn lại giảm đi.
+4. Viết thử bảng trước lượt, trong lượt, sau cập nhật và lần kiểm cuối.
+5. Chạy với 0 lượt, 1 lượt và nhiều lượt; thử cả trường hợp dễ bỏ qua mốc.
 :::
 
-## Ví dụ giải mẫu theo dạng
+:::figure v1-5-1-h4
+Với i<3, thân chạy ở i=0,1,2; còn lần kiểm i=3 chỉ dùng để dừng.
+:::
+
+## Cùng đọc và chạy thêm ví dụ
 
 :::example Ví dụ 1 — Đếm ba vòng {level=1 dang=D1}
-Vết i và số lần chạy.
+Theo dõi i từ 0 trong lúc máy in các số dưới 3.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các đoạn lệnh rời trong bài đặt bên trong `main`. Nếu cần `Scanner` hoặc `Objects`, thêm `import java.util.*;` trước dòng khai báo lớp.
 
 ```java
 int i = 0;
@@ -106,25 +163,20 @@ while (i < 3) {
 
 System.out.print("end=" + i);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Lặp đếm kiểm trước.
-
-**Giải.**
-
-1. i=0,1,2 thỏa i<3 và được in.
-2. Sau tăng từ 2 lên 3, kiểm false và in end=3.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 0 1 2 end=3.
+1. i=0,1,2 đều làm i<3 đúng, nên từng số được in.
+2. Sau khi in 2, i++ thành 3. Lần kiểm 3<3 sai nên thoát.
+3. Lệnh cuối nằm sau vòng và in end=3.
 
 **Đáp số.** 0 1 2 end=3.
 :::
 
 :::
-:::example Ví dụ 2 — Không chạy lần nào {level=1 dang=D2}
-Khi i đã bằng n.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 2 — Không chạy lần nào {level=1 dang=D2}
+Nếu điều kiện sai từ đầu, biến count có tăng không?
 
 ```java
 int i = 0,
@@ -136,25 +188,19 @@ while (i < 0) {
 
 System.out.print(count);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Điều kiện sai trước thân.
-
-**Giải.**
-
-1. 0<0 sai ngay.
-2. count giữ 0.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 0 lần.
+1. i=0 nhưng điều kiện là i<0, nên sai.
+2. Máy bỏ qua toàn bộ thân; count vẫn 0 và được in.
 
 **Đáp số.** 0 lần.
 :::
 
 :::
-:::example Ví dụ 3 — Do chạy một lần {level=2 dang=D3}
-Điều kiện ban đầu không thỏa vẫn chạy thân.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 3 — Do chạy một lần {level=2 dang=D3}
+So với while, do-while làm gì khi điều kiện cuối không đúng?
 
 ```java
 int i = 5,
@@ -167,25 +213,19 @@ do {
 
 System.out.print(count + "," + i);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Kiểm sau thân.
-
-**Giải.**
-
-1. Tăng count thành 1, i thành 6.
-2. 6<3 sai, dừng.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: count 1, i 6.
+1. Thân chạy trước: count tăng từ 0 lên 1, i tăng từ 5 lên 6.
+2. Sau đó mới kiểm 6<3 và nhận false, nên dừng.
 
 **Đáp số.** count 1, i 6.
 :::
 
 :::
-:::example Ví dụ 4 — Tổng bằng while {level=2 dang=D4}
-Tính 1+2+3+4 với trạng thái tích lũy.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 4 — Tổng bằng while {level=2 dang=D4}
+Cộng các số 1,2,3,4 bằng một biến tổng.
 
 ```java
 int i = 1,
@@ -198,25 +238,20 @@ while (i <= 4) {
 
 System.out.print(sum + "," + i);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Invariant sum là tổng 1..i−1.
-
-**Giải.**
-
-1. Sau mỗi vòng sum lần lượt 1,3,6,10.
-2. i tăng 5, điều kiện sai.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: sum 10, i 5.
+1. sum bắt đầu 0; sau các lượt lần lượt thành 1,3,6,10.
+2. i tăng sau mỗi lần cộng. Khi i=5, điều kiện i<=4 sai.
+3. Vì vậy in tổng 10 cùng giá trị i=5.
 
 **Đáp số.** sum 10, i 5.
 :::
 
 :::
-:::example Ví dụ 5 — Kiểm ở đầu vòng {level=2 dang=D5}
-Điều kiện có sai giữa thân thì lệnh còn lại có chạy?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 5 — Kiểm ở đầu vòng {level=2 dang=D5}
+x trở thành 2 giữa thân. Máy có bỏ lệnh inA không?
 
 ```java
 int x = 1;
@@ -228,25 +263,20 @@ while (x < 2) {
 
 System.out.print("B");
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Thân không tự dừng khi biến thay đổi.
-
-**Giải.**
-
-1. Gán x=2 nhưng còn lệnh inA trong thân.
-2. Đầu vòng sau x<2 false rồi inB.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: AB.
+1. Máy chỉ kiểm x<2 ở đầu lượt, lúc x còn 1.
+2. Gán x=2 không tự bỏ phần thân còn lại, nên vẫn inA.
+3. Đến đầu lượt sau mới thoát và inB ở bên ngoài.
 
 **Đáp số.** AB.
 :::
 
 :::
-:::example Ví dụ 6 — Chia đôi đến 0 {level=2 dang=D6}
-Đếm số phép chia nguyên của 20.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 6 — Chia đôi đến 0 {level=2 dang=D6}
+Bắt đầu 20, mỗi lượt chia nguyên cho 2 tới 0.
 
 ```java
 int n = 20,
@@ -259,25 +289,19 @@ while (n > 0) {
 
 System.out.print(count);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Biến thể n giảm với n>0.
-
-**Giải.**
-
-1. 20→10→5→2→1→0.
-2. Có 5 phép chia, khi 0 điều kiện sai.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 5 vòng.
+1. Các giá trị sau chia là 10,5,2,1,0. Chia nguyên bỏ phần lẻ nên 5/2 thành 2.
+2. Có 5 lần chia; count tăng 5 lần rồi vòng dừng khi n=0.
 
 **Đáp số.** 5 vòng.
 :::
 
 :::
-:::example Ví dụ 7 — Sửa bước nhảy bỏ đích {level=3 dang=D7}
-Dùng < thay != khi bước tăng 2 và chỉ xử lý dưới 5.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 7 — Sửa bước nhảy bỏ đích {level=3 dang=D7}
+Bước tăng 2 không đi qua 5. Ta chỉ muốn in các số nhỏ hơn 5.
 
 ```java
 int i = 0;
@@ -289,28 +313,23 @@ while (i < 5) {
 
 System.out.print("end=" + i);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Bước nhảy không đi qua 5.
-
-**Giải.**
-
-1. Các giá trị xử lý 0,2,4.
-2. Tăng thành 6 rồi 6<5 sai; i!=5 sẽ không chặn tại 6.
-
-**Kiểm tra.** Chạy Java 21, kiểm kết quả và miền đầu vào: 0 2 4 end=6.
+1. Các lượt in 0,2,4. Sau đó i tăng thành 6.
+2. 6<5 sai nên dừng đúng ý. Nếu cứ đợi i==5, điều đó sẽ không xảy ra trong các bước này.
 
 **Đáp số.** 0 2 4 end=6.
 :::
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Những chỗ dễ viết sai
 
 :::warning Cách sai và cách đúng
-- **Sai:** Cho rằng while luôn chạy 1 lần. **Đúng:** while có thể 0 lần; do-while mới kiểm sau.
-- **Sai:** P sai giữa thân thì tự thoát. **Đúng:** Chỉ kiểm P khi đến vị trí kiểm; cần break nếu muốn thoát sớm.
-- **Sai:** Chỉ có bất biến là đủ chứng minh dừng. **Đúng:** Cần đại lượng giảm về cận và giả thiết không tràn.
+- **Dễ viết nhầm:** Cho rằng while phải làm ít nhất một lượt. **Nên viết:** Kiểm câu hỏi đầu tiên; sai thì có thể làm 0 lượt.
+- **Dễ viết nhầm:** Biến làm điều kiện sai giữa thân thì các dòng sau bị bỏ. **Nên viết:** Theo hết lượt hiện tại, trừ khi có break, return hoặc ngoại lệ.
+- **Dễ viết nhầm:** Chỉ nói “biến có thay đổi” là đủ chắc sẽ dừng. **Nên viết:** Nói rõ nó tiến tới mốc nào, có thể bỏ qua mốc không và có tràn số không.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -320,10 +339,10 @@ System.out.print("end=" + i);
 | Điều kiện tiếp tục / điều kiện dừng | P / !P khi thoát bình thường. |
 
 :::note Nhìn trước
-Dùng kiến thức này ở [[v1-5-2]].
+Khi đã biết trước cách đếm lượt, for ở [[v1-5-2]] sẽ đặt khởi tạo, kiểm và cập nhật cạnh nhau cho dễ nhìn.
 :::
 
-## Bảng quy tắc và công thức
+## Bảng nhớ nhanh
 
 :::formulas Tra nhanh
 | Mẫu | Quy tắc |
@@ -348,50 +367,49 @@ Dùng kiến thức này ở [[v1-5-2]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-while(false) chạy thân mấy lần?
-
+Nếu điều kiện while sai ngay lần đầu, thân chạy mấy lượt?
 :::answer 0
-Điều kiện sai trước vòng đầu.
+0 lượt. Câu hỏi nằm trước thân nên máy có thể đi thẳng ra sau vòng.
 :::
 
 :::
+
 :::quiz Câu 2
-do{c++;}while(false) từ c=0?
-
+Bắt đầu c=0, do tăng c rồi kiểm false: c còn 0 hay thành 1?
 :::answer 1
-Thân chạy trước kiểm.
+Thành 1. do làm trước rồi mới hỏi có cần lặp lại.
 :::
 
 :::
+
 :::quiz Câu 3
-i từ 0, while(i<2)i++; kết thúc i?
-
+i=0, mỗi lượt tăng 1 trong khi i<2. Khi dừng i bằng mấy?
 :::answer 2
-Chạy với i 0,1; kiểm cuối với 2.
+i=2. Hai lượt dùng i=0 và 1; lần kiểm với 2 là lần làm vòng dừng.
 :::
 
 :::
+
 :::quiz Câu 4
-n=8 chia 2 nguyên đến 0 có mấy vòng?
-
+8 chia nguyên cho 2 đến 0 có mấy lượt?
 :::answer 4
-8→4→2→1→0.
+Bốn lượt: 8→4→2→1→0. Đừng bỏ lượt từ 1 về 0.
 :::
 
 :::
+
 :::quiz Câu 5
-i từ 1 đến 3 gồm cả hai đầu, tổng?
-
+Cộng 1,2,3 bằng sum bắt đầu 0 thì được gì?
 :::answer 6
-1+2+3=6, khởi sum 0.
+6. Mỗi lượt cộng đúng số hiện tại rồi chuyển sang số tiếp theo.
 :::
 
 :::
+
 :::quiz Câu 6
-i=0 tăng 2 dưới 6: bao nhiêu giá trị xử lý?
-
+i từ 0 tăng 2 trong khi i<6 có mấy lượt?
 :::answer 3
-Các giá trị 0,2,4;6 bị loại bởi<.
+Ba lượt với 0,2,4. Giá trị 6 là mốc dừng, không được xử lý trong thân.
 :::
 
 :::

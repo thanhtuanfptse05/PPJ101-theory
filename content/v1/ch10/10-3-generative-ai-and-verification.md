@@ -16,21 +16,54 @@ next: [v1-10-4]
 # 10.3 AI sinh mã, kiểm chứng và khai báo (Generative AI and Verification)
 
 :::note Phạm vi và lưu ý
-Theo syllabus: AI không được dùng trong Progress Tests, Lab1/2, PE và vấn đáp cá nhân. Cho phép có khai báo: workshop, project và các mục được ghi CP3(CQ3.4)/CP5. Nhãn CP này mâu thuẫn lịch CP1/2/3; không tự gán quyền cho S31/S54, phải theo hướng dẫn giảng viên.
+Theo syllabus: AI không được dùng trong Progress Tests, Lab 1/2, PE và vấn đáp cá nhân. Cho phép có khai báo: workshop, project và các mục được ghi CP3(CQ3.4)/CP5. Nhãn CP này mâu thuẫn lịch CP1/2/3; không tự gán quyền cho S31/S54, phải theo hướng dẫn giảng viên.
 :::
-:::summary Tóm tắt 1 phút
-AI sinh mã có thể gợi ý giải pháp, giải thích lỗi và đề xuất sửa, nhưng câu trả lời trôi chảy không chứng minh đúng. Ta bắt đầu bằng IPO và test, đối chiếu API rồi chạy mã để đánh giá. Người nộp vẫn chịu trách nhiệm hiểu, sửa và khai báo sử dụng AI đúng phạm vi môn học.
+
+## Thử ngay · Mã được gợi ý có lấy đúng trung bình không?
+
+Một gợi ý nói rằng đoạn sau tính trung bình của hai số có tổng là 5. Bạn hãy tự tính 5 chia 2 rồi so với chương trình; đừng vội tin chỉ vì mã chạy được.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int total = 5;
+        int count = 2;
+        double average = total / count;
+        System.out.println(average);
+    }
+}
+```
+
+```text
+2.0
+```
+
+total và count đều là int nên total / count thực hiện chia nguyên trước, nhận 2. Sau đó 2 mới được gán sang double, thành 2.0.
+
+Tên biến average và lời giải thích nghe hợp lý không thay đổi quy tắc Java. Bạn cần một kết quả đúng tự tính trước để phát hiện điều chưa đúng.
+
+**Thử sửa.** Đổi `double average = total / count;` thành `double average = (double) total / count;`. Vì sao thêm kiểu double vào phép chia mới giữ được phần lẻ?
+
+```text
+2.5
+```
+
+(double) total biến một toán hạng thành số thực trước khi chia nên 5.0 / 2 cho 2.5. Đây là ví dụ nhỏ về việc đọc, thử và sửa gợi ý bằng bằng chứng, dù mã đến từ AI hay từ chính bạn.
+
+:::summary Bài này giúp bạn làm gì?
+AI có thể gợi ý mã và giải thích lỗi, nhưng bạn vẫn phải hiểu và thử kết quả. Bài này hướng dẫn hỏi bằng đặc tả rõ, kiểm API, tìm ca làm sai và khai báo dùng AI đúng quy định. Có quyền dùng không có nghĩa mã đúng; mã đúng cũng không tự cấp quyền dùng trong bài cấm.
 :::
-:::goals Học xong làm được
-- Giải thích khái quát sinh token và giới hạn trong lập trình.
-- Phát hiện API bịa, lỗi logic, giả định thiên lệch và thiếu biên.
-- Viết prompt có đặc tả/test và bản khai có bằng chứng kiểm chứng.
+:::goals Học xong, bạn tự làm được
+- Nêu được AI giúp việc gì và có thể sai chỗ nào.
+- Dùng yêu cầu, tài liệu và test để đánh giá một gợi ý.
+- Giữ trách nhiệm hiểu mã và khai báo theo đúng hoạt động.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-10-2]].
 :::
-:::intuition Bức tranh lớn
-Hãy coi AI là người đề xuất nhiều giả thuyết rất nhanh. Giả thuyết có thể ích lợi nhưng cần được so với hợp đồng, compiler và test. Chữ “chắc chắn đúng” trong câu trả lời không thay cho kết quả chạy.
+:::intuition Hình dung trước khi đọc tên gọi
+Hãy coi lời AI là một đề xuất cần thử, không phải đáp án đã được chứng minh. Một đề xuất có thể giúp bạn tiến nhanh, nhưng câu chắc chắn đúng không thay kết quả compiler, tài liệu API hoặc test bạn tự chạy.
 :::
 :::figure v1-10-3-h1
 Quyền sử dụng và tính đúng là hai điều kiện riêng, đều cần kiểm.
@@ -39,7 +72,7 @@ Quyền sử dụng và tính đúng là hai điều kiện riêng, đều cần
 ## 1. AI sinh nội dung ở mức khái quát
 
 :::definition AI sinh nội dung ở mức khái quát
-Mô hình ngôn ngữ lớn (large language model) học các quan hệ từ dữ liệu và tạo nội dung từng token dựa trên ngữ cảnh. Token có thể là phần từ, từ hoặc dấu. Đây không phải việc trình biên dịch chứng minh mã đúng; cùng yêu cầu có thể tạo lời giải khác. Công cụ agent có thể thêm bước chạy compiler/test, nhưng phải phân biệt kết quả công cụ thực với lời tự khẳng định đã kiểm.
+Mô hình ngôn ngữ lớn (large language model) học các quan hệ trong dữ liệu rồi tạo nội dung từng đơn vị nhỏ gọi là token. Một token có thể là từ, một phần từ hoặc dấu. Đây không phải việc compiler đã xác nhận mã đáp ứng đề; cùng câu hỏi có thể nhận lời giải khác. Một công cụ agent có thể chạy compiler/test, nhưng bạn cần phân biệt log thật của việc chạy với câu nói đã kiểm trong lời trả lời.
 :::
 :::figure v1-10-3-h2
 Đặt tiêu chí trước khi xem gợi ý để tránh chấp nhận theo cảm giác.
@@ -48,57 +81,57 @@ Mô hình ngôn ngữ lớn (large language model) học các quan hệ từ d�
 ## 2. Khả năng hữu ích
 
 :::definition Khả năng hữu ích
-Trong hoạt động được phép, AI có thể gợi ý skeleton, giải thích thông báo lỗi, đề xuất test và cách refactor. Đưa đặc tả, JDK21, giới hạn kiến thức, code hiện tại và test giúp ngữ cảnh rõ hơn. Tự thử trước; yêu cầu giải thích từng nhánh và phản ví dụ, rồi xác minh với tài liệu chính thức và chạy thực tế.
+Trong bài cho phép, bạn có thể nhờ gợi ý khung mã, giải thích thông báo lỗi, nghĩ thêm ca thử hoặc đề xuất tách phương thức. Hãy tự thử trước và đưa Java 21, yêu cầu, giới hạn, mã hiện tại cùng expected cụ thể. Nhờ giải thích từng nhánh rồi tự kiểm bằng tài liệu và chạy lại; đừng bỏ qua phần hiểu chỉ vì đã có mã để dán.
 :::
 
 ## 3. Lỗi logic và API ảo giác
 
 :::definition Lỗi logic và API ảo giác
-Mã có thể biên dịch nhưng chia nguyên sai hoặc bỏ ca biên. API hallucination là tên lớp/phương thức nghe hợp lý nhưng không tồn tại hoặc sai phiên bản; kiểm Java21 API và javac, không cài thư viện lạ chỉ vì lời gợi ý. Test do AI tạo cũng có thể sao cùng giả định sai nên oracle phải đến từ IPO/đặc tả.
+Một gợi ý có thể chia nguyên sai như ví dụ mở đầu, quên mảng rỗng hoặc dùng tên phương thức không tồn tại. Thông tin nghe hợp lý nhưng bịa/sai ấy thường gọi là ảo giác (hallucination). Tra API đúng phiên bản Java 21 và dùng javac để xác nhận; đừng cài thư viện lạ chỉ để hợp thức hóa một cái tên. Test do AI tạo cũng có thể lặp lại cùng giả định sai nên expected phải dựa vào đề.
 :::
 
 ## 4. Bias, thiếu ngữ cảnh và phụ thuộc quá mức
 
 :::definition Bias, thiếu ngữ cảnh và phụ thuộc quá mức
-Mẫu trong dữ liệu hoặc giả định trong prompt có thể ưu tiên một kiểu tên/ngôn ngữ/định dạng và bỏ dữ liệu người dùng khác. Ví dụ yêu cầu chấp nhận tên có chữ Việt nhưng mã chỉ cho ASCII là lệch yêu cầu. Chạy được không giải quyết tự động vấn đề đó. Phụ thuộc quá mức (over-reliance) khiến người học không vết hoặc giải thích được mã; cần tự dự đoán, test và sửa bằng lý do.
+Nếu đề cho tên tiếng Việt mà mã chỉ nhận A-Z và a-z, nó đã loại dữ liệu hợp lệ. Giả định lệch như vậy có thể đến từ mẫu dữ liệu hoặc ngữ cảnh thiếu, thường được bàn dưới tên thiên lệch (bias). Compile không bắt được hết việc sai yêu cầu này. Nếu không còn tự vết, giải thích hoặc sửa được mã vì dựa vào AI quá nhiều, đó là phụ thuộc quá mức (over-reliance); hãy tập đoán và giải thích trước khi chạy.
 :::
 
 ## 5. Prompt dựa IPO và test
 
 :::definition Prompt dựa IPO và test
-Prompt tốt nêu input/output/constraints, hành vi sai/rỗng, ví dụ test expected và giới hạn API. Không chứa thông tin cá nhân hoặc bí mật không cần cho bài. Có thể yêu cầu hướng dẫn từng bước trước mã để còn tự làm. Prompt càng rõ vẫn không bảo đảm đúng; nó giúp kết quả dễ đánh giá theo cùng hợp đồng.
+Một prompt dễ đánh giá nên nói đầu vào, đầu ra, giới hạn, dữ liệu rỗng/sai và vài ca có expected. Nêu rõ chỉ dùng kiến thức và API nào. Không đưa bí mật hoặc thông tin cá nhân không cần thiết. Bạn cũng có thể xin gợi ý từng bước thay vì xin trọn mã. Prompt rõ giúp kiểm gợi ý theo cùng tiêu chí, nhưng vẫn không bảo đảm gợi ý đúng.
 :::
 
 ## 6. Liêm chính và khai báo theo môn
 
 :::definition Liêm chính và khai báo theo môn
-Syllabus cấm AI ở PT, Lab1/2, PE và individual viva. Workshop và project cho phép với khai báo. Các nhãn CP3(CQ3.4)/CP5 không nhất quán với CP2(S31)/CP3(S54), nên hỏi hướng dẫn chính thức trước dùng AI cho CP cụ thể. Tài liệu môn, Java docs, thông báo compiler/IDE và visualizer luôn được syllabus cho dùng; điều đó không biến tính năng AI tích hợp IDE thành được phép trong bài cấm AI. Bản khai ghi công cụ, mục đích, phần ảnh hưởng, test, sửa đổi và đóng góp hiểu biết của người nộp.
+Theo syllabus, không dùng AI trong PT, Lab 1/2, PE và vấn đáp cá nhân. Workshop và project cho dùng khi khai báo. Nhãn CP3(CQ3.4)/CP5 không nhất quán với lịch CP2(S31)/CP3(S54), nên phải theo hướng dẫn giảng viên trước khi dùng cho CP cụ thể. Tài liệu môn, Java docs, thông báo compiler/IDE và visualizer được cho dùng không có nghĩa tính năng AI trong IDE cũng được dùng ở bài cấm. Bản khai ghi công cụ, mục đích, phần ảnh hưởng, test và phần bạn sửa; người nộp vẫn tự giải thích mã.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Nhận mã theo bằng chứng và phạm vi được phép
-**Điều kiện.** Hoạt động cho phép AI; có IPO và oracle độc lập; người học đã kiểm API, compile, chạy test và tự giải thích được phần nộp.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Hoạt động cho phép AI; có yêu cầu và expected độc lập; bạn tra API, compile, thử và giải thích được phần nộp.
 
-**Kết luận.** Có thể dùng gợi ý như một phần giải pháp được khai báo, với kết luận giới hạn theo bằng chứng kiểm đã thực hiện.
+**Điều bạn có thể tin vào.** Bạn có thể dùng gợi ý như một phần giải pháp được khai báo, với kết luận giới hạn theo bằng chứng thật.
 
-**Nếu bỏ điều kiện.** Mã qua một test thường nhưng thiếu ca mảng rỗng, hoặc dùng trong Lab cấm AI, không trở thành hợp lệ chỉ vì có bản khai.
+**Nếu làm sai điều kiện.** Qua một ca thường chưa chứng minh mã đúng; có bản khai cũng không biến Lab cấm AI thành hoạt động được phép.
 :::
-:::proof Giải thích quy tắc
-Tính đúng dựa hợp đồng và kiểm chứng; liêm chính còn phụ thuộc quy tắc hoạt động. Hai điều kiện độc lập: test không cấp quyền dùng AI và quyền dùng AI không chứng minh mã đúng.
+:::proof Giải thích bằng những bước bạn vừa làm
+Quy định trả lời câu hỏi có được dùng không. Kiểm chứng trả lời câu hỏi làm đúng yêu cầu không. Hai câu hỏi cần hai căn cứ riêng, không lấy một câu trả lời thay cho câu còn lại.
 :::
 :::figure v1-10-3-h3
 Một gợi ý qua compiler vẫn cần hai bước kiểm tiếp theo.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Kiểm quy định hoạt động; chưa rõ CP thì theo hướng dẫn giảng viên.
-2. Tự phân tích IPO, thử giải và lập test với expected độc lập.
-3. Nếu được phép, prompt rõ Java21, constraints, test và phần cần hỗ trợ.
-4. Đọc/vết, tra API, biên dịch và chạy thường/sai/biên.
-5. Sửa theo nguyên nhân, lưu bằng chứng và khai báo trung thực phần AI ảnh hưởng.
+:::strategy Làm lần lượt, đừng đoán
+1. Kiểm quy định hoạt động trước; CP chưa rõ thì theo hướng dẫn giảng viên.
+2. Tự phân tích yêu cầu và tính expected trước khi nhận gợi ý.
+3. Nếu được phép, hỏi rõ Java 21, giới hạn và phần đang cần giúp.
+4. Đọc từng bước, tra API và chạy ca thường, sai, biên.
+5. Sửa theo nguyên nhân, lưu bằng chứng rồi khai báo phần AI ảnh hưởng.
 :::
 :::figure v1-10-3-h4
 Không chỉ ghi “có dùng AI”; nêu việc đã làm để kiểm và sửa.
@@ -109,25 +142,15 @@ Không chỉ ghi “có dùng AI”; nêu việc đã làm để kiểm và sử
 :::example Ví dụ 1 — Prompt từ đặc tả tìm kiếm {level=2 dang=D1}
 Cần AI gợi ý phương thức tìm vị trí đầu trong int[] cho bài được phép.
 
-:::solution 
-**Nhận dạng.** Nêu hợp đồng trước khi xin mã.
+:::solution
+Trước khi hỏi mã, chốt rằng a khác null, dãy chưa cần sắp, kết quả là vị trí đầu hoặc -1 và không sửa a. Ba ca mẫu buộc gợi ý phải xử lý khóa trùng, dãy rỗng và không thấy. Yêu cầu giải thích vòng lặp giúp bạn còn kiểm được lý do, không chỉ nhận một khối mã.
 
-**Giải.**
-
-1. Input:a khác null, không yêu cầu sắp; key là int.
-2. Output:chỉ số đầu hoặc-1; không sửa a.
-3. Test:[4,7,4],4→0; [],4→-1; [1],9→-1. Yêu cầu Java21, vòng for, giải thích invariant.
-
-**Kiểm tra.** Đối chiếu đặc tả, trách nhiệm và bằng chứng nêu trong tình huống; đây là mẫu tự biên soạn, không phải rubric chính thức của giảng viên.
-
-**Đáp số.** Prompt gồm IPO, ràng buộc,3 ca kiểm và yêu cầu giải thích; không bảo đảm gợi ý đúng.
+**Kết quả để đối chiếu.** Prompt gồm IPO, ràng buộc,3 ca kiểm và yêu cầu giải thích; không bảo đảm gợi ý đúng.
 :::
 
 :::
 :::example Ví dụ 2 — Mã đúng cú pháp nhưng sai trung bình {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống mã đúng cú pháp nhưng sai trung bình.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 2, 3 };
@@ -141,24 +164,15 @@ System.out.println(sum / a.length);
 System.out.print((double) sum / a.length);
 ```
 
-:::solution 
-**Nhận dạng.** Compile không phát hiện chọn sai phép chia.
+:::solution
+sum là 5 và length là 2. Chia hai int được 2, không phải 2,5. Khi ép sum sang double trước phép chia, kết quả thành 2.5. Compile thành công chưa phát hiện được bạn chọn phép chia không đúng ý đề.
 
-**Giải.**
-
-1. sum=5,length2.
-2. Chia int cho2 được2; ép trước chia được2.5 theo đặc tả trung bình.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `2` rồi `2.5`.
+**Kết quả để đối chiếu.** Chương trình in: `2` rồi `2.5`.
 :::
 
 :::
 :::example Ví dụ 3 — API nghe hợp lý nhưng không có {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống api nghe hợp lý nhưng không có.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 2, 3 };
@@ -166,24 +180,15 @@ int[] a = { 2, 3 };
 System.out.print(Arrays.average(a));
 ```
 
-:::solution 
-**Nhận dạng.** Ngữ nghĩa tĩnh về API
+:::solution
+Arrays của Java 21 không có average(int[]) như lời gợi ý. Compiler sẽ không tìm được phương thức. Hãy dùng cách tổng hợp đã học hoặc một API đã tra thật, không đoán tên từ vẻ hợp lý.
 
-**Giải.**
-
-1. java.util.Arrays của Java21 không có phương thức average(int[]); cần tự tổng hợp hoặc API đã kiểm thật.
-2. javac phải từ chối; sửa nguyên nhân rồi biên dịch lại.
-
-**Kiểm tra.** Bộ kiểm gọi javac và yêu cầu biên dịch thất bại với chẩn đoán tương ứng.
-
-**Đáp số.** Lỗi biên dịch ở mức ngữ nghĩa tĩnh về api.
+**Kết quả để đối chiếu.** Lỗi biên dịch ở mức ngữ nghĩa tĩnh về api.
 :::
 
 :::
 :::example Ví dụ 4 — Khởi tạo cực trị sai {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống khởi tạo cực trị sai.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { -7, -2 };
@@ -201,24 +206,15 @@ System.out.println(bad);
 System.out.print(good);
 ```
 
-:::solution 
-**Nhận dạng.** Gợi ý giả định dữ liệu không âm không khớp IPO.
+:::solution
+bad bắt đầu bằng 0 nên không số âm nào làm nó tăng, kết quả sai thành 0. good bắt đầu từ -7 thật trong dãy rồi đổi thành -2 khi đọc số sau. Dữ liệu toàn âm đã bác bỏ giả định khởi tạo bằng 0.
 
-**Giải.**
-
-1. bad bắt đầu0 nên không nhận số âm.
-2. good bắt đầu phần tử thật−7 rồi nâng thành−2.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `0` rồi `-2`.
+**Kết quả để đối chiếu.** Chương trình in: `0` rồi `-2`.
 :::
 
 :::
 :::example Ví dụ 5 — Giả định ASCII làm lệch yêu cầu {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống giả định ascii làm lệch yêu cầu.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 String name = "Lâm";
@@ -233,63 +229,40 @@ for (int i = 0; i < name.length(); i++) if (!Character.isLetter(name.charAt(i)))
 System.out.print(valid);
 ```
 
-:::solution 
-**Nhận dạng.** Tên chữ Việt bị loại bởi mẫu chỉ ASCII.
+:::solution
+Mẫu [A-Za-z]+ không có chữ â nên loại Lâm. Kiểm Character.isLetter ở ví dụ các chữ Latin tiếng Việt này nhận được các chữ và trả true. Tên có dấu tổ hợp hoặc ký tự khác còn cần đặc tả Unicode riêng; đừng hứa một ví dụ đã xử lý mọi dạng tên.
 
-**Giải.**
-
-1. Regex A-Z/a-z không bao gồmâ nênfalse.
-2. Kiểm Character.isLetter cho ví dụ Latin tiếng Việt này nhận tất cả ô nêntrue; tên có emoji/combining mark cần đặc tả Unicode riêng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `false` rồi `true`.
+**Kết quả để đối chiếu.** Chương trình in: `false` rồi `true`.
 :::
 
 :::
 :::example Ví dụ 6 — Khai báo không cấp quyền {level=2 dang=D6}
-Sinh viên dùng AI trong Lab1 rồi ghi đầy đủ tool/prompt/test.
+Sinh viên dùng AI trong Lab 1 rồi ghi đầy đủ tool/prompt/test.
 
-:::solution 
-**Nhận dạng.** Phải kiểm quy định trước chất lượng kết quả.
+:::solution
+Lab 1 đã được ghi là không AI. Khai báo trung thực vẫn cần, nhưng không tự thay quy định hoạt động. Hãy tự làm bằng những công cụ được cho phép và xử lý việc đã dùng theo hướng dẫn của giảng viên.
 
-**Giải.**
-
-1. Lab1 được syllabus ghi không AI.
-2. Khai báo trung thực không biến hoạt động cấm thành được phép.
-3. Dùng tài liệu/Java docs/compiler/visualizer theo quy định và tự làm; xử lý việc đã dùng theo hướng dẫn giảng viên.
-
-**Kiểm tra.** Đối chiếu đặc tả, trách nhiệm và bằng chứng nêu trong tình huống; đây là mẫu tự biên soạn, không phải rubric chính thức của giảng viên.
-
-**Đáp số.** Bản khai không thay quyền dùng AI; quy định hoạt động vẫn quyết định.
+**Kết quả để đối chiếu.** Bản khai không thay quyền dùng AI; quy định hoạt động vẫn quyết định.
 :::
 
 :::
 :::example Ví dụ 7 — Ghi bằng chứng sửa gợi ý {level=2 dang=D7}
 Trong project được phép, AI gợi ý max=0 nhưng nhóm cần dữ liệu có số âm.
 
-:::solution 
-**Nhận dạng.** Cần hồ sơ thể hiện người học kiểm và sửa.
+:::solution
+Ghi gợi ý AI đã đặt max = 0 ở đâu, test [-7, -2] mong -2 nhưng nhận 0. Sau khi sửa từ phần tử đầu với điều kiện không rỗng, chạy thêm rỗng, một ô, toàn âm. Bản khai cần chỉ ra bạn kiểm và sửa gì, không chỉ ghi có dùng AI.
 
-**Giải.**
-
-1. Ghi mục đích:gợi ý tìm max, file Statistics.java và method liên quan.
-2. Giữ test[-7,-2] expected−2, actual0 trước sửa.
-3. Đổi khởi tạo a[0] với điều kiện không rỗng; kiểm rỗng,1 ô,toàn âm; ghi pass và giải thích.
-
-**Kiểm tra.** Đối chiếu đặc tả, trách nhiệm và bằng chứng nêu trong tình huống; đây là mẫu tự biên soạn, không phải rubric chính thức của giảng viên.
-
-**Đáp số.** Bản khai nêu phần AI ảnh hưởng, test làm sai, nguyên nhân và thay đổi do nhóm chịu trách nhiệm.
+**Kết quả để đối chiếu.** Bản khai nêu phần AI ảnh hưởng, test làm sai, nguyên nhân và thay đổi do nhóm chịu trách nhiệm.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** AI nói đã test nên tin ngay. **Đúng:** Yêu cầu/giữ log công cụ và tự chạy lại.
-- **Sai:** Có khai báo thì dùng AI trong mọi bài. **Đúng:** Phải được phép trước; khai báo là điều kiện bổ sung.
-- **Sai:** AI sinh cả code và expected thì oracle chắc độc lập. **Đúng:** Tính expected từ đặc tả, đối chiếu bằng cách riêng.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Tin câu đã test mà không có lần chạy để xem. **Hãy sửa thế này:** Giữ log và tự chạy lại các ca quan trọng.
+- **Dễ viết nhầm:** Có khai báo là dùng được trong mọi bài. **Hãy sửa thế này:** Phải được phép ở hoạt động ấy trước; khai báo là điều kiện thêm.
+- **Dễ viết nhầm:** Cho AI viết cả code lẫn expected rồi xem như hai nguồn độc lập. **Hãy sửa thế này:** Expected cần đến từ đề hoặc cách kiểm riêng của bạn.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -302,16 +275,16 @@ Trong project được phép, AI gợi ý max=0 nhưng nhóm cần dữ liệu c
 Dùng kiến thức này ở [[v1-10-4]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Kiểm gợi ý | Căn cứ |
+:::formulas Mở lại khi bạn quên cú pháp
+| Cần kiểm | Căn cứ |
 |---|---|
-| Quyền | Policy hoạt động, CP nhãn mâu thuẫn phải làm rõ |
-| API | Tài liệu Java21 + compile thật |
-| Logic | IPO + oracle + trace + normal/invalid/boundary |
-| Hiểu | Tự dự đoán, giải thích và sửa |
-| Khai báo | Tool, purpose, phần ảnh hưởng, test, repair |
+| Có được dùng? | Quy định hoạt động, hướng dẫn CP khi nhãn mâu thuẫn |
+| API có thật? | Java 21 docs và compile |
+| Làm đúng đề? | Yêu cầu, expected, vết và test |
+| Có hiểu? | Tự đoán, giải thích và sửa được |
+| Khai báo | Công cụ, mục đích, phần ảnh hưởng, kiểm và sửa |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -329,52 +302,46 @@ Dùng kiến thức này ở [[v1-10-4]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Mã do AI tạo compile được có chứng minh đúng không?
+Mã AI compile được đã chứng minh làm đúng đề chưa?
 
 :::answer Không
-Compiler không kiểm đầy đủ yêu cầu nghiệp vụ.
+Chưa. Compiler kiểm quy tắc ngôn ngữ, không biết hết điều bài toán cần.
 :::
-
 :::
 :::quiz Câu 2
-Arrays.average tồn tại chắc vì AI đề xuất?
+AI viết Arrays.average thì có thể tin phương thức ấy có thật không?
 
 :::answer Không
-Tra API phiên bản và biên dịch để xác nhận, không suy từ tên hợp lý.
+Không. Tra API đúng phiên bản và compile để xác nhận tên cùng chữ ký.
 :::
-
 :::
 :::quiz Câu 3
-Trung bình int của2 và3 có giữ phần lẻ không?
+Hai int 5 / 2 có giữ phần lẻ không?
 
 :::answer Không
-5/2 với int cắt phần lẻ; cần chia thực.
+Không. Nó cho 2; gán kết quả sau đó sang double không khôi phục phần lẻ.
 :::
-
 :::
 :::quiz Câu 4
-Workshop được dùng AI theo điều kiện nào?
+Workshop cho dùng AI với điều kiện nào?
 
 :::answer Có khai báo và tự kiểm/giải thích
-Syllabus cho phép nhưng người học vẫn chịu trách nhiệm.
+Có khai báo, và bạn vẫn tự kiểm, hiểu, giải thích phần nộp.
 :::
-
 :::
 :::quiz Câu 5
-CP3 trong policy có thể tự đồng nhất mọi CP ởS54?
+Có thể tự coi CP3 trong policy là mọi hoạt động ở S54 không?
 
 :::answer Không
-Các nhãn và mã câu hỏi mâu thuẫn; cần theo hướng dẫn giảng viên.
+Không. Nhãn và mã câu hỏi đang mâu thuẫn; cần theo hướng dẫn giảng viên.
 :::
-
 :::
 :::quiz Câu 6
-API bịa chỉ là vấn đề chính tả?
+Tên API bị bịa chỉ là vấn đề viết sai chữ nhỏ thôi sao?
 
 :::answer Không
-Có thể sai toàn bộ giả định thư viện/phiên bản; phải xác minh hợp đồng tồn tại.
+Không. Nó có thể kéo theo giả định sai về thư viện hoặc phiên bản, nên phải kiểm việc tồn tại và cách dùng thật.
 :::
-
 :::
 
 ## Nguồn đối chiếu

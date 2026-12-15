@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { marked } = require('marked');
 const P = require('./preview.js');
+const { practice, renderPractice } = require('./practice.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = path.join(ROOT, 'content');
@@ -64,11 +65,19 @@ function renderLesson(lesson) {
   const [meta, body] = P.parseFrontMatter(src);
   const errors = [];
   const ctx = { dir: path.dirname(file), figNo: 0, exampleCount: 0, warnings: [] };
-  const [protectedSrc0, store] = P.protectMath(body, errors);
+  let exercise;
+  try {
+    exercise = practice(body);
+  } catch (error) {
+    throw new Error(lesson.id + ' · ' + error.message);
+  }
+  const [protectedSrc0, store] = P.protectMath(body.replace(exercise.raw, '\n\nPRACTICEHERE\n\n'), errors);
   const protectedSrc = P.resolveWikiLinks(protectedSrc0, (id) => `${id}.html`, ctx.warnings);
   const tree = P.parseBlocks(protectedSrc);
-  let html = P.makeRenderer(ctx)(tree);
+  let html = P.makeRenderer(ctx)(tree).replace('<p>PRACTICEHERE</p>', () =>
+    renderPractice(exercise, s => marked.parse(P.resolveWikiLinks(s, id => id + '.html', ctx.warnings))));
 
+  if (!html.includes('<section class="practice">')) throw Error('Thiếu phần thực hành ' + lesson.id);
   // Tiêu đề h1 lấy riêng ra để đặt trong phần đầu trang
   let h1 = '';
   html = html.replace(/<h1>([\s\S]*?)<\/h1>/, (_, inner) => {
@@ -117,7 +126,7 @@ function navTree(root, currentId, done) {
         .map((l) => {
           const cls = ['nav-link', l.id === currentId ? 'current' : '', done.has(l.id) ? '' : 'missing'].filter(Boolean).join(' ');
           const tag = TAG_LABEL[l.tag] ? `<span class="tag tag-${l.tag}">${TAG_LABEL[l.tag]}</span>` : '';
-          return `<li><a class="${cls}" data-id="${l.id}" href="${lessonHref(l.id, root)}"${l.id === currentId ? ' aria-current="page"' : ''}><span class="sec">${l.section}</span><span class="t">${esc(l.titleVi)}</span>${tag}</a></li>`;
+          return `<li><a class="${cls}" data-id="${l.id}" href="${lessonHref(l.id, root)}"${l.id === currentId ? ' aria-current="page"' : ''}><span class="sec">${l.section}</span><span class="t">${esc(l.studyTitle)}</span>${tag}</a></li>`;
         })
         .join('');
       parts.push(`<details class="nav-ch"${open}><summary><span class="ch-no">Ch.${c.ch}</span> ${esc(c.titleVi)}</summary><ul>${items}</ul></details>`);
@@ -203,16 +212,18 @@ function lessonPage(lesson, r, prev, next, built) {
   const body = `
     <nav class="crumbs" aria-label="Vị trí"><a href="${root}index.html">Trang chủ</a> › <span>${esc(v.title)}</span> › <span>Ch.${c.ch} ${esc(c.titleVi)}</span></nav>
     <article class="lesson">
-      <div class="chips">${chips}</div>
-      <h1>${r.h1}</h1>
-      <p class="subtitle">${esc(lesson.titleVi)}</p>
+      <h1>${lesson.section} · ${esc(lesson.studyTitle)}</h1>
+      <details class="lesson-meta"><summary>Học trước bài nào? · Thông tin buổi học</summary>
+        <p>${esc(lesson.titleVi)} (${esc(lesson.title)})</p>
+        <div class="chips">${chips}</div>
+        ${rel(r.meta.prereq, 'Cần học trước:') || '<p>Bạn có thể bắt đầu ngay từ đây.</p>'}
+      </details>
+      ${r.html}
       <div class="lesson-tools">
         <button type="button" class="btn btn-done" data-id="${lesson.id}">☐ Đánh dấu đã học</button>
         <button type="button" class="btn btn-toggle-all">Mở tất cả lời giải</button>
         <button type="button" class="btn" onclick="window.print()">In / lưu PDF</button>
       </div>
-      ${rel(r.meta.prereq, 'Cần học trước:')}
-      ${r.html}
       ${rel(r.meta.next, 'Học tiếp:')}
     </article>
     <nav class="prevnext" aria-label="Chuyển bài">${pn(prev, 'prev')}${pn(next, 'next')}</nav>`;
@@ -235,7 +246,7 @@ function homePage(stats, built) {
       <div class="ch-grid">${v.chapters
         .map(
           (c) => `<div class="ch-card"><h3><span class="ch-no">Ch.${c.ch}</span> ${esc(c.titleVi)}</h3><p class="ch-en">${esc(c.title)}</p><ol>${c.lessons
-            .map((l) => `<li><a class="nav-link" data-id="${l.id}" href="bai/${l.id}.html"><span class="sec">${l.section}</span> ${esc(l.titleVi)}${TAG_LABEL[l.tag] ? ` <span class="tag tag-${l.tag}">${TAG_LABEL[l.tag]}</span>` : ''}</a></li>`)
+            .map((l) => `<li><a class="nav-link" data-id="${l.id}" href="bai/${l.id}.html"><span class="sec">${l.section}</span> ${esc(l.studyTitle)}${TAG_LABEL[l.tag] ? ` <span class="tag tag-${l.tag}">${TAG_LABEL[l.tag]}</span>` : ''}</a></li>`)
             .join('')}</ol></div>`
         )
         .join('')}</div>
@@ -256,6 +267,7 @@ function homePage(stats, built) {
       <div class="progress big" data-progress="${COURSE.lessons.map((l) => l.id).join(',')}"><div class="bar"><i></i></div><span class="pct"></span></div>
       <div class="hero-links">
         <a class="btn btn-primary" id="continue-link" href="bai/${COURSE.lessons[0].id}.html">Bắt đầu học →</a>
+        <a class="btn" href="bai/v1-1-3.html">Viết lời chào đầu tiên</a>
         <a class="btn" href="lo-trinh.html">Lộ trình ${NSESS} buổi</a>
         <a class="btn" href="on-thi.html">Bản đồ ôn thi</a>
         <a class="btn" href="cong-thuc.html">Bảng công thức</a>
@@ -406,10 +418,10 @@ function main() {
       return {
         id: l.id,
         s: `${lessonTag(l)}`,
-        t: l.titleVi,
+        t: l.studyTitle,
         e: l.title,
         h: r.toc.map((t) => stripTags(t.html)),
-        b: r.boxTitles,
+        b: [l.titleVi, ...r.boxTitles],
         g: r.glossary.map(([en, vi]) => `${stripTags(en)} — ${stripTags(vi)}`),
       };
     });

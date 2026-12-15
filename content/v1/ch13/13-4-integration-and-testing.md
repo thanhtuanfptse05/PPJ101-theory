@@ -16,93 +16,148 @@ next: [v1-13-5]
 # 13.4 Dự án: tích hợp và kiểm thử (Integration and Testing)
 
 :::note Phạm vi và lưu ý
-Studio tích hợp và kiểm thử S56. Dùng lại mẫu StudyLog ở §13.3; dữ liệu chỉ trong RAM và topic một token. Đây là bài luyện, không phải bộ test/rubric chính thức. AI trong Project phải được khai báo và kiểm chứng.
+Studio tích hợp và kiểm thử S56. Dùng lại mẫu StudyLog ở §13.3; dữ liệu chỉ trong RAM và topic một token. Đây là bài luyện, không phải bộ test/tiêu chí chấm điểm chính thức. AI trong Project phải được khai báo và kiểm chứng.
 :::
-:::summary Tóm tắt 1 phút
-Tích hợp nối các phần đã viết thành một luồng sử dụng chung, nơi lỗi hợp đồng giữa UI và service thường xuất hiện. Test đơn lẻ cần bổ sung kịch bản nhiều lệnh, input sai và state sau lỗi. Bộ test lặp lại cùng README/change log cho biết phiên bản hiện tại thực sự chạy được tới đâu.
+
+## Thử ngay · Thử thêm thời lượng mà không làm hỏng tổng cũ
+
+Bạn đã ghi 30 phút học. Ba lần nhập tiếp theo là 0,20,601 phút; ứng dụng chỉ nhận 1..600 phút. Hãy đoán sau ba lần thử, tổng có phải 651 phút không?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 3;
+        int[] attempts = { 0, 20, 601 };
+        int total = 30;
+        int accepted = 0;
+        for (int i = 0; i < n; i++) {
+            int value = attempts[i];
+            if (value >= 1 && value <= 600) {
+                total += value;
+                accepted++;
+            }
+        }
+        System.out.println("Nhan them: " + accepted);
+        System.out.println("Tong phut: " + total);
+    }
+}
+```
+
+```text
+Nhan them: 1
+Tong phut: 50
+```
+
+1. total bắt đầu 30 vì đã có dữ liệu cũ; accepted=0 vì chưa nhận lần nhập mới nào.
+2. value=0 không qua điều kiện value>=1, nên hai biến không đổi.
+3. value=20 hợp lệ: total thành 50 và accepted thành 1.
+4. value=601 lớn hơn 600, nên lại bị bỏ qua. Vì vậy ta chỉ nhận thêm một phiên, tổng cuối là 50.
+
+**Thử sửa.** Đổi `int n = 3;` thành `int n = 0;`. Nếu chưa thử thêm lần nào, 30 phút đã có từ trước có bị mất không?
+
+```text
+Nhan them: 0
+Tong phut: 30
+```
+
+Vòng lặp không chạy khi n=0. accepted vẫn 0 nhưng total vẫn 30. Khi ghép nhiều phần của ứng dụng, bạn phải kiểm cả việc thêm đúng lẫn việc dữ liệu cũ không bị đổi khi gặp lỗi.
+
+:::summary Bài này giúp bạn làm được gì?
+Mỗi hàm chạy đúng riêng lẻ chưa có nghĩa cả ứng dụng chạy đúng. Hãy thử một chuỗi thao tác như thêm rồi xem tổng, nhập sai rồi xem lại danh sách. Bài này giúp bạn tìm lỗi ở chỗ các lớp làm việc với nhau và giữ dữ liệu không hỏng sau lỗi.
 :::
-:::goals Học xong làm được
-- Kiểm luồng console xuyên UI→service→model bằng input cố định.
-- Chọn normal/invalid/boundary cho add, total, list, quit và EOF.
-- Xác nhận lỗi không làm biến đổi state ngoài ý muốn.
-- Phân loại lỗi tích hợp, ghi nguyên nhân, sửa và chạy hồi quy.
+:::goals Sau bài này, bạn có thể
+- Chạy một chuỗi lệnh qua phần console, lớp quản lý và lớp dữ liệu.
+- Chọn dữ liệu thường, biên và sai cho từng lệnh.
+- Kiểm dữ liệu sau một lệnh báo lỗi và tách trạng thái giữa các ca thử.
+- Ghi lỗi đủ để chạy lại, sửa nhỏ rồi kiểm lại các phần cũ.
 :::
-:::recall Dùng lại kiến thức
-Kiến trúc và source StudyLog ở [[v1-13-3]]; thiết kế test [[v1-10-2]], debugging [[v1-10-4]].
+:::recall Nhớ lại một chút
+Ứng dụng StudyLog đã có ở [[v1-13-3]]. Bạn dùng cách chọn ca ở [[v1-10-2]] và cách đặt giả thuyết ở [[v1-10-4]] để kiểm phần ghép này.
 :::
-:::intuition Bức tranh lớn
-Hai người có thể viết phần đúng riêng lẻ nhưng ghép lại sai: một bên dùng phút, bên kia tưởng giây; một UI tạo StudyLog mới cho mỗi lệnh nên mất dữ liệu. Kịch bản add→total làm lộ lỗi ở ranh giới mà test constructor riêng không nhìn thấy.
+:::intuition Hiểu bằng một tình huống gần gũi
+Một người viết phần đọc phút, người khác viết phần tính tổng. Nếu người đầu chuyển giây còn người sau tưởng là phút, mỗi phần có thể tự chạy mà kết quả ghép vẫn sai. Một chuỗi add rồi total giúp bạn kiểm đường dữ liệu thật, không chỉ từng hàm riêng.
 :::
 :::figure v1-13-4-h1
-Expected của kịch bản kiểm cả tương tác, không chỉ một phương thức riêng.
+Đi từ các dòng người dùng nhập qua phần console tới lớp quản lý và dữ liệu. Kết quả cuối cần kiểm cả đường này.
 :::
 
-## 1. Test đơn vị và test tích hợp
+## 1. Kiểm một phần khác với kiểm các phần ghép lại
 
-:::definition Test đơn vị và test tích hợp
-**Unit test** tập trung một phương thức/lớp trong điều kiện cô lập; **integration test** kiểm tương tác giữa các phần. Console script mô phỏng input người dùng rồi so stdout đúng thứ tự. Không có JUnit vẫn viết được kiểm lặp bằng Scanner(String), expected và so kết quả. Đọc thành lời: phần đúng riêng cần được chứng minh cùng làm việc đúng với nhau.
+:::definition Kiểm một phần khác với kiểm các phần ghép lại
+Kiểm riêng một hàm hoặc lớp là kiểm thử đơn vị (unit test). Kiểm những phần gọi nhau và chuyển dữ liệu cho nhau là kiểm thử tích hợp (integration test). Với console, ta cho trước nhiều dòng lệnh rồi xem các dòng in ra có đúng thứ tự không.
+
+Bạn chưa cần thư viện JUnit để bắt đầu. Scanner(String) có thể giả lập dữ liệu người dùng. Nhưng kết quả cần có phải được tính từ yêu cầu trước; nếu chỉ chạy rồi chép lại kết quả, bạn chưa thật sự kiểm đúng/sai.
 :::
 :::figure v1-13-4-h2
-Hai mốc 1 và 600 là hợp lệ; test ngay bên ngoài để bắt lỗi dấu so sánh.
+Nhìn ba vùng: dưới 1 bị từ chối,1..600 được nhận, trên 600 bị từ chối.
 :::
 
-## 2. Hợp đồng ở ranh giới
+## 2. Thống nhất cách hiểu ở chỗ hai phần gặp nhau
 
-:::definition Hợp đồng ở ranh giới
-UI chịu parse/số token, model chịu miền topic/minutes, service chịu tập và tổng. Thống nhất đơn vị phút, output viết hoa, thứ tự list, lệnh quit và EOF. Không kiểm trùng lặp mâu thuẫn: ví dụ UI nhận 600 còn model từ chối 600 sẽ tạo lỗi biên. Tài liệu giao thức là căn cứ cho cả người viết UI và test.
+:::definition Thống nhất cách hiểu ở chỗ hai phần gặp nhau
+Trong mẫu, console kiểm tên lệnh và số token; StudySession kiểm tên/chỉ số phút; StudyLog quản lý tập và tính tổng. Các bên phải cùng hiểu đơn vị phút, mốc 1..600, thứ tự liệt kê, chữ ADDED/ERROR và việc dừng.
+
+Ví dụ, nếu console cho 600 nhưng constructor lại dùng <600, người dùng sẽ bị báo lỗi ở một biên đáng lẽ hợp lệ. Bảng giao thức ở bài trước là bản thống nhất chung, không phải mỗi thành viên tự đoán một cách.
 :::
 
-## 3. Phân vùng và biên của input
+## 3. Chọn dữ liệu làm lộ lỗi
 
-:::definition Phân vùng và biên của input
-Normal: add hai mục, total, list, quit. Invalid: lệnh lạ, thiếu/thừa token, minutes không là số, 0, âm, 601. Boundary: 1, 600, log rỗng, EOF, dòng blank; thêm thử vừa đủ/một quá giới hạn. Chuỗi lệnh phải xét state trước/sau lỗi. Topic mẫu là một token; tiêu đề nhiều từ bị từ chối, không “hỗ trợ” âm thầm bằng cách mất bớt từ.
+:::definition Chọn dữ liệu làm lộ lỗi
+Ca thường: thêm hai phiên rồi xem tổng, danh sách và thoát. Ca biên: 1,600, danh sách rỗng, dòng trắng và hết dữ liệu đầu vào. Ca sai: 0, số âm,601, chữ không phải số, lệnh lạ hoặc sai số token.
+
+Tên chủ đề của mẫu chỉ có một token. Một tên nhiều từ phải bị xử lý theo đúng quy ước, không âm thầm mất bớt chữ. Hãy kiểm thêm lệnh total sau một add sai để biết lỗi có lỡ sửa dữ liệu không.
 :::
 
-## 4. State sau lỗi và cô lập test
+## 4. Giữ chung trong một phiên, tách riêng giữa các ca
 
-:::definition State sau lỗi và cô lập test
-Mỗi test bắt đầu với StudyLog mới để kết quả không phụ thuộc thứ tự chạy test trước. Trong một test nhiều lệnh phải dùng cùng log để kiểm state xuyên lệnh. add không hợp lệ phải in ERROR và không thêm mục; total sau đó phải phản ánh chỉ dữ liệu hợp lệ. Dữ liệu shared/test static có thể làm test lúc đạt lúc không.
+:::definition Giữ chung trong một phiên, tách riêng giữa các ca
+Một ca thử add rồi total phải dùng cùng StudyLog, vì đó là dữ liệu của cùng một phiên người dùng. Nếu tạo lại log trước mỗi lệnh, total sẽ quên lần thêm trước.
+
+Ngược lại, hai ca thử độc lập nên bắt đầu bằng hai log mới. Nếu ca sau dùng dữ liệu còn sót từ ca trước, kết quả có thể phụ thuộc thứ tự chạy. Trạng thái dùng chung không chủ ý làm bạn khó biết lỗi thuộc mã hay thuộc cách kiểm.
 :::
 
-## 5. Nhật ký tích hợp và gói bàn giao
+## 5. Ghi lỗi và chuẩn bị bản bàn giao
 
-:::definition Nhật ký tích hợp và gói bàn giao
-Log lỗi nêu phiên bản, input, expected, actual, giả thuyết về ranh giới và sửa. Sau sửa chạy ca lỗi cùng toàn bộ tập hồi quy đã chọn. README ghi lệnh chạy và giới hạn thực; change log chỉ rõ phần tích hợp/sửa từ thành viên nào. Chuẩn bị demo từ một bản source đã kiểm, không lấy file .class cũ của máy cá nhân.
+:::definition Ghi lỗi và chuẩn bị bản bàn giao
+Khi một chuỗi lệnh sai, ghi bản mã, các dòng đầu vào, kết quả cần có và thực tế. Sau đó mới nêu giả thuyết: sai đơn vị, tạo lại đối tượng hay lệnh sửa dữ liệu quá sớm? Sửa một việc rồi chạy lại cả ca lỗi và tập ca cũ.
+
+README phải nói đúng lệnh chạy và giới hạn hiện có. Nhật ký nêu phần ghép/sửa của từng thành viên. Trước demo, biên dịch lại chính mã sẽ nộp, tránh dùng file .class cũ đã có sẵn trên máy.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Lỗi add không được làm đổi log
-**Điều kiện.** Parse và tạo StudySession hoàn tất trước log.add; add từ chối null trước khi mutate; UI bắt đúng loại lỗi input/model.
+:::theorem Lệnh thêm sai không được lén đổi danh sách
+**Khi nào dùng được?** Phân tích số và tạo StudySession hoàn tất trước log.add. add kiểm null trước khi sửa tập; console bắt lỗi đầu vào theo quy ước.
 
-**Kết luận.** Một lệnh add sai tạo ERROR và các lệnh total/list sau đó quan sát cùng state như trước lệnh sai.
+**Điều bạn có thể kết luận.** Lệnh add sai in ERROR, còn total/list sau đó thấy cùng dữ liệu như trước lệnh sai.
 
-**Nếu bỏ điều kiện.** Nếu tăng count trước validate hoặc dùng số phút mặc định khi parse sai, tổng và số mục đổi dù UI báo lỗi.
+**Thử bỏ một điều kiện xem sao.** Nếu tăng bộ đếm hoặc thêm một phiên tạm trước khi kiểm, ứng dụng có thể vừa báo lỗi vừa để lại dữ liệu không hợp lệ.
 :::
-:::proof Giải thích quy tắc
-Các bước trước điểm thêm chưa chạm list. Nếu ngoại lệ phát sinh tại đó, luồng nhảy sang catch và bỏ qua add; log cũ được giữ. Đây là tính chất phải kiểm qua cả UI lẫn service.
+:::proof Vì sao cách này đúng?
+Các bước đọc và tạo đối tượng chưa đụng danh sách. Khi lỗi xảy ra ở đó, chương trình nhảy tới catch và không thực hiện lệnh add. Chỉ khi mọi điều kiện đều qua, danh sách mới đổi. Bạn vẫn cần chạy cả chuỗi để kiểm rằng mã thật giữ đúng thứ tự này.
 :::
 :::figure v1-13-4-h3
-Nếu tổng hoặc size thay đổi sau ERROR, kiểm lại nơi mutation xảy ra.
+Tổng trước là 25; add 0 bị lỗi; tổng sau vẫn phải là 25. Đó mới là kiểm trạng thái sau lỗi.
 :::
 
 ## Quy trình áp dụng
 
-:::strategy Các bước
-1. Chốt phiên bản và hợp đồng console từ §13.3, liệt kê ranh giới cần kiểm.
-2. Viết script input cùng expected độc lập, mỗi test dùng log mới.
-3. Chạy từ clean compile; ghi stdout và trạng thái cuối.
-4. Khoanh lỗi theo lớp chịu trách nhiệm, sửa nhỏ nhất.
-5. Chạy hồi quy, cập nhật README/change log và danh sách giới hạn.
+:::strategy Làm theo thứ tự này
+1. Đọc lại giao thức và chọn những lần chuyển dữ liệu giữa các phần cần thử.
+2. Viết các dòng đầu vào và kết quả cần có; tạo log mới cho mỗi ca độc lập.
+3. Biên dịch rồi chạy, ghi cả kết quả in và dữ liệu cuối phiên.
+4. Tìm lớp chịu trách nhiệm cho điều sai, sửa một nguyên nhân nhỏ.
+5. Chạy lại tập ca cũ rồi cập nhật tài liệu và phần việc của từng người.
 :::
 :::figure v1-13-4-h4
-Tách trạng thái giữa test nhưng giữ trạng thái trong phiên người dùng là hai yêu cầu khác nhau.
+Giữa các ca dùng log mới. Trong một phiên nhiều lệnh, dùng cùng log. Hai yêu cầu này không mâu thuẫn.
 :::
 
 ## Ví dụ giải mẫu theo dạng
 
-:::example Ví dụ 1 — Luồng thường xuyên ba lớp {level=1 dang=D1}
-Thêm hai phiên rồi xem tổng và danh sách.
+:::example Ví dụ 1 — Thêm, xem tổng, liệt kê và thoát {level=1 dang=D1}
+Ta chạy đủ một phiên: thêm Java 25, thêm Loops 15, xem tổng và xem danh sách.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -221,22 +276,22 @@ StudyLog l = new StudyLog();
 new ConsoleUI(new Scanner("add Java 25\nadd Loops 15\ntotal\nlist\nquit\n"), l).run();
 ```
 
-:::solution 
-**Nhận dạng.** Thêm hai phiên rồi xem tổng và danh sách.
+:::solution
+**Cùng đọc mã.** Các lệnh nối nhau phải nhìn cùng dữ liệu.
 
-**Giải.**
+1. Hai add đều hợp lệ, mỗi lần in ADDED.
+2. Tổng 25+15 là 40 nên total in TOTAL=40.
+3. list in Java rồi Loops theo thứ tự thêm.
+4. quit in BYE và dừng.
 
-1. Hai add tạo 2 session và tổng 25+15=40.
-2. list duyệt đúng thứ tự thêm; quit in BYE.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Theo dõi chính một log xuyên suốt, không tạo mới giữa các lệnh.
 
 **Đáp số.** ADDED hai lần, TOTAL=40, hai dòng dữ liệu vàBYE.
 :::
 
 :::
-:::example Ví dụ 2 — Biên thấp và cao đều hợp lệ {level=2 dang=D2}
-Thêm phiên 1 và 600 phút.
+:::example Ví dụ 2 — Hai đầu miền đều được nhận {level=2 dang=D2}
+Thử 1 phút và 600 phút trong cùng một phiên.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -355,22 +410,21 @@ StudyLog l = new StudyLog();
 new ConsoleUI(new Scanner("add A 1\nadd B 600\ntotal\n"), l).run();
 ```
 
-:::solution 
-**Nhận dạng.** Thêm phiên 1 và 600 phút.
+:::solution
+**Cùng đọc mã.** Đây là hai biên hợp lệ của quy ước đã chọn.
 
-**Giải.**
+1. 1 không nhỏ hơn 1 nên hợp lệ.
+2. 600 không lớn hơn 600 nên hợp lệ.
+3. Cộng hai phiên được 601 phút. Hết dữ liệu đầu vào dừng mà không in BYE.
 
-1. Hai biên thuộc miền đóng.
-2. Tổng 1+600=601; EOF kết thúc không in BYE.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Đừng nhầm tổng 601 với một phiên 601 phút: tổng nhiều phiên có thể lớn hơn 600.
 
 **Đáp số.** `ADDED`, `ADDED`, `TOTAL=601`.
 :::
 
 :::
-:::example Ví dụ 3 — Input sai không được làm mất log cũ {level=2 dang=D3}
-Sau mục hợp lệ, thử ba loại lỗi rồi total.
+:::example Ví dụ 3 — Ba lỗi khác nhau, tổng cũ phải giữ {level=2 dang=D3}
+Sau Java 25, ta thử số 0, chữ abc và số 601, rồi xem tổng.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -492,23 +546,21 @@ new ConsoleUI(
 ).run();
 ```
 
-:::solution 
-**Nhận dạng.** Sau mục hợp lệ, thử ba loại lỗi rồi total.
+:::solution
+**Cùng đọc mã.** Một ca vừa kiểm báo lỗi vừa kiểm trạng thái sau lỗi.
 
-**Giải.**
+1. 0 sai miền, abc không đọc thành int,601 sai miền.
+2. Cả ba bị chặn trước khi thêm, mỗi lệnh in ERROR.
+3. Phiên Java 25 vẫn còn và không có mục lỗi nào được thêm.
 
-1. Lệnh đầu thêm 25 phút.
-2. 0 và 601 sai miền; abc không parse int; cả ba chưa mutate list.
-3. total vẫn 25.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** TOTAL phải vẫn là 25; chỉ thấy ERROR chưa đủ kết luận dữ liệu an toàn.
 
 **Đáp số.** MộtADDED, baERROR, TOTAL=25.
 :::
 
 :::
-:::example Ví dụ 4 — Thiếu hoặc thừa token {level=2 dang=D4}
-Không chấp nhận lệnh add mơ hồ.
+:::example Ví dụ 4 — Sai số token {level=2 dang=D4}
+Thử add thiếu số phút, add thừa chữ và total thừa chữ.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -630,23 +682,22 @@ new ConsoleUI(
 ).run();
 ```
 
-:::solution 
-**Nhận dạng.** Không chấp nhận lệnh add mơ hồ.
+:::solution
+**Cùng đọc mã.** Mỗi lệnh có số phần đã thống nhất, không được đoán hộ ý người dùng.
 
-**Giải.**
+1. add Java thiếu một token.
+2. add Java 25 extra có bốn token thay vì ba.
+3. total extra có hai token thay vì một.
+4. Cả ba báo lỗi; total đúng sau đó vẫn thấy tập rỗng.
 
-1. add cần đúng 3 token; hai lệnh đầu sai.
-2. total cần 1 token nên total extra cũng bị từ chối.
-3. Log chưa đổi nên tổng 0.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Kết quả cần có ba ERROR rồi TOTAL=0, không thêm một phần dữ liệu cho lệnh sai.
 
 **Đáp số.** BaERROR rồiTOTAL=0.
 :::
 
 :::
-:::example Ví dụ 5 — Dòng trắng và EOF {level=1 dang=D5}
-Một phiên input chỉ có whitespace và total.
+:::example Ví dụ 5 — Dòng trống và hết dữ liệu đầu vào {level=1 dang=D5}
+dữ liệu đầu vào có các dòng chỉ chứa khoảng trắng trước lệnh total.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -765,22 +816,21 @@ StudyLog l = new StudyLog();
 new ConsoleUI(new Scanner("   \n\ntotal\n"), l).run();
 ```
 
-:::solution 
-**Nhận dạng.** Một phiên input chỉ có whitespace và total.
+:::solution
+**Cùng đọc mã.** Tách dữ liệu không có nội dung với một lệnh sai thật sự.
 
-**Giải.**
+1. trim làm các dòng trắng thành chuỗi rỗng và chúng được bỏ qua.
+2. total hỏi log rỗng và in 0.
+3. Hết dữ liệu đầu vào tự kết thúc, không thêm BYE.
 
-1. trim biến hai dòng đầu thành rỗng và bỏ qua.
-2. total in 0; EOF dừng mà không cóBYE.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Nếu bạn muốn hành vi khác, phải sửa cả quy ước và ca thử; đừng để nó xảy ra tình cờ.
 
 **Đáp số.** `TOTAL=0`.
 :::
 
 :::
-:::example Ví dụ 6 — Quit phải dừng trước lệnh sau {level=2 dang=D6}
-Không thực hiện add nằm sau quit.
+:::example Ví dụ 6 — Thoát phải dừng thật {level=2 dang=D6}
+dữ liệu đầu vào còn add Java 25 sau quit. Mục ấy có được thêm không?
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -901,22 +951,21 @@ new ConsoleUI(new Scanner("quit\nadd Java 25\n"), l).run();
 System.out.print("SIZE=" + l.size());
 ```
 
-:::solution 
-**Nhận dạng.** Không thực hiện add nằm sau quit.
+:::solution
+**Cùng đọc mã.** quit cần return khỏi vòng đọc, không chỉ in một thông báo.
 
-**Giải.**
+1. Chương trình gặp quit trước và in BYE.
+2. return kết thúc run nên dòng add chưa được xử lý.
+3. Lệnh ngoài run kiểm size và vẫn thấy 0.
 
-1. quit in BYE rồi return khỏi run.
-2. Dòng add còn trong input nhưng không được xử lý; size vẫn 0.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Dòng sau quit giúp phân biệt “đã dừng” với “chỉ in chữ kết thúc”.
 
 **Đáp số.** `BYE`, `SIZE=0`.
 :::
 
 :::
-:::example Ví dụ 7 — Lập log lỗi tích hợp và sửa {level=3 dang=D7}
-UI phiên bản lỗi tạo service mới cho mỗi dòng.
+:::example Ví dụ 7 — Ghi lỗi mất dữ liệu giữa hai lệnh {level=3 dang=D7}
+Một bản console tạo StudyLog mới ở mỗi dòng, nên thêm xong xem tổng lại được 0.
 
 ```text
 INT01: add Java 25; total
@@ -926,16 +975,15 @@ Sửa: tạo một log trước vòng lặp, truyền qua constructor.
 Sau sửa: TOTAL=25; hồi quy: EMPTY, INVALID, LIMITS, QUIT.
 ```
 
-:::solution 
-**Nhận dạng.** UI phiên bản lỗi tạo service mới cho mỗi dòng.
+:::solution
+**Cùng đọc mã.** Đây là lỗi vòng đời đối tượng, không nhất thiết là lỗi phép cộng.
 
-**Giải.**
+1. Với add Java 25 rồi total, trước hết tính cần có TOTAL=25.
+2. Quan sát thực tế là TOTAL=0 và đặt giả thuyết log bị tạo lại.
+3. Chuyển việc tạo log ra trước vòng đọc và dùng chung.
+4. Chạy lại ca này cùng các ca rỗng, sai và biên.
 
-1. Dùng script add Java 25 rồi total, expectedTOTAL=25.
-2. ActualTOTAL=0 gợi ý state bị thay, khác lỗi công thức cộng.
-3. Di chuyển StudyLog ra ngoài vòng đọc; chạy lại script và bộ invalid/boundary.
-
-**Kiểm tra.** Đối chiếu input/output với VD1/VD3; không sửa expected thành 0 để hợp thức hóa.
+**Tự đối chiếu.** Đừng đổi đáp án thành 0 để hợp với lỗi; giữ yêu cầu và sửa nơi dữ liệu bị mất.
 
 **Đáp số.** Lỗi được sửa tại vòng đời đối tượng dùng chung, có test hồi quy.
 :::
@@ -944,17 +992,20 @@ Sau sửa: TOTAL=25; hồi quy: EMPTY, INVALID, LIMITS, QUIT.
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Chỉ test hàm total mà không test add→total. **Đúng:** Thêm kịch bản tích hợp cùng log.
-- **Sai:** Dùng cùng log giữa mọi test. **Đúng:** Khởi tạo state mới để test không phụ thuộc thứ tự.
-- **Sai:** Báo ERROR nhưng đã thêm dữ liệu mặc định. **Đúng:** Validate trước mutate và kiểm total sau lỗi.
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Chỉ thử total mà không thử add rồi total.
+  **Cách nên làm:** Thêm một chuỗi lệnh dùng chung dữ liệu để kiểm phần ghép.
+- **Cách dễ sai:** Tất cả ca dùng chung một danh sách.
+  **Cách nên làm:** Khởi tạo dữ liệu mới giữa các ca độc lập.
+- **Cách dễ sai:** Báo lỗi nhưng đã thêm dữ liệu mặc định.
+  **Cách nên làm:** Kiểm tổng và số mục sau lỗi, không chỉ kiểm dòng thông báo.
 :::
 
 | Dễ nhầm | Cách phân biệt |
 |---|---|
 | Unit / integration | Một phần / tương tác và giao thức. |
-| EOF / quit | Hết luồng / lệnh chủ động, output có thể khác. |
-| Case độc lập / phiên lệnh | State mới giữa test / state chung trong một script. |
+| EOF / quit | Hết luồng / lệnh chủ động, kết quả in ra có thể khác. |
+| Case độc lập / phiên lệnh | trạng thái mới giữa test / trạng thái chung trong một script. |
 
 :::note Nhìn trước
 Dùng kiến thức này ở [[v1-13-5]].
@@ -968,8 +1019,8 @@ Dùng kiến thức này ở [[v1-13-5]].
 | Normal | add→total→list→quit |
 | Boundary |1, 600, rỗng, EOF, blank |
 | Invalid |0, 601, âm, không-số, lệnh sai, token sai |
-| State | Sau ERROR tổng/size không đổi |
-| Cô lập | Mỗi test log mới |
+| trạng thái | Sau ERROR tổng/size không đổi |
+| Cô lập | Mỗi bảng ghi kết quả kiểm thử mới |
 | Hồi quy | Ca lỗi + các ca trước đã đạt |
 :::
 
@@ -981,63 +1032,51 @@ Dùng kiến thức này ở [[v1-13-5]].
 | unit test | kiểm thử đơn vị |
 | test isolation | cô lập kiểm thử |
 | protocol | giao thức |
-| state transition | chuyển trạng thái |
-| regression suite | bộ kiểm thử hồi quy |
+| trạng thái transition | chuyển trạng thái |
+| kiểm thử lại phần cũ suite | bộ kiểm thử hồi quy |
 
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Mẫu có cho minutes=0 không?
-
+0 phút có là một phiên hợp lệ trong mẫu không?
 :::answer Không
-Miền 1..600; 0 phải ERROR và không thêm dữ liệu.
+Không. Phiên phải có 1..600 phút; cần báo lỗi trước khi thêm.
 :::
-
 :::
 :::quiz Câu 2
-Sau add 20 rồi add 0 bị lỗi, total là bao nhiêu?
-
+Thêm 20 rồi thử thêm 0 bị lỗi, tổng cần là bao nhiêu?
 :::answer 20
-Lệnh lỗi không làm đổi log.
+Vẫn 20. Lệnh sai không được đổi tập đang có.
 :::
-
 :::
 :::quiz Câu 3
-Mỗi test nên dùng log mới hay log từ test trước?
-
+Ca thử sau nên dùng log còn từ ca trước không?
 :::answer Log mới
-Cô lập tránh phụ thuộc thứ tự và lỗi tích lũy state.
+Không nếu chúng là hai ca độc lập. Hãy tạo log mới để kết quả không phụ thuộc thứ tự.
 :::
-
 :::
 :::quiz Câu 4
-Nếu từng unit test đạt thì bỏ integration test được không?
-
+Các hàm riêng đã đạt hết thì có thể bỏ kiểm tích hợp không?
 :::answer Không
-Lỗi đơn vị, lifecycle và giao thức chỉ lộ khi ghép các phần.
+Không. Sai giao thức, sai đơn vị và mất trạng thái có thể chỉ lộ khi các phần gọi nhau.
 :::
-
 :::
 :::quiz Câu 5
-Đầu vào EOF có tự in BYE trong mẫu không?
-
+Hết dữ liệu đầu vào có tự in BYE trong mẫu không?
 :::answer Không
-Chỉ lệnh quit hợp lệ in BYE.
+Không. Chỉ lệnh quit hợp lệ in BYE; hết dữ liệu đầu vào dừng im lặng theo quy ước.
 :::
-
 :::
 :::quiz Câu 6
-Test 600 và 601 có trùng vai trò không?
-
+Thử 600 và 601 có kiểm cùng một điều không?
 :::answer Không
-600 là biên hợp lệ, 601 là ngay ngoài miền, giúp bắt lỗi <= và <.
+Không. 600 cần được nhận; 601 cần bị từ chối. Hai phía của biên giúp kiểm đúng dấu so sánh.
 :::
-
 :::
 
 ## Nguồn đối chiếu
 
-- [MOOC.fi Part 6.3](https://java-programming.mooc.fi/part-6/3-introduction-to-testing/) — Đã mở kiểm thử, Scanner input cố định và bằng chứng gỡ lỗi.
+- [MOOC.fi Part 6.3](https://java-programming.mooc.fi/part-6/3-introduction-to-testing/) — Đã mở kiểm thử, Scanner dữ liệu đầu vào cố định và bằng chứng gỡ lỗi.
 - [Javanotes 9 §8.2](https://math.hws.edu/javanotes/c8/s2.html) — Đã mở tiền/hậu điều kiện, trạng thái và bất biến.
 - [Javanotes 9 §8.3](https://math.hws.edu/javanotes/c8/s3.html) — Đã mở if kiểm biên và cơ chế throw/catch.
 - [MOOC.fi Part 6.4](https://java-programming.mooc.fi/part-6/4-complex-programs/) — Đã mở tổng kết tách trách nhiệm và các mối quan tâm.

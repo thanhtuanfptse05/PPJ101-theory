@@ -15,19 +15,54 @@ next: [v1-10-2]
 
 # 10.1 Phân loại lỗi, ngoại lệ và stack trace (Errors Exceptions and Debugging)
 
-:::summary Tóm tắt 1 phút
-Lỗi biên dịch ngăn tạo chương trình hợp lệ; lỗi khi chạy làm gián đoạn thực thi; lỗi logic vẫn chạy nhưng trái đặc tả. Ngoại lệ mang loại lỗi và stack trace để tìm đường gọi. Bài này giúp đọc thông báo từ nguyên nhân đầu tiên và xử lý dữ liệu sai có chủ đích.
+## Thử ngay · Chữ nào đổi được thành tuổi?
+
+Chương trình đang đọc một tuổi được viết bằng chuỗi. Chưa cần bàn phím: bạn có thể thử ngay một chuỗi đúng rồi một chuỗi không phải số.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        String input = "18";
+        try {
+            int age = Integer.parseInt(input);
+            System.out.println("Tuổi: " + age);
+        } catch (NumberFormatException e) {
+            System.out.println("Chưa phải số");
+        }
+    }
+}
+```
+
+```text
+Tuổi: 18
+```
+
+parseInt đổi chuỗi "18" thành số nguyên 18. Việc đổi thành công nên máy in Tuổi: 18 và bỏ qua catch.
+
+try bao quanh phần có thể gặp dữ liệu không đổi được. catch chọn đúng loại lỗi NumberFormatException và chỉ chạy nếu lỗi ấy xuất hiện.
+
+**Thử sửa.** Đổi `String input = "18";` thành `String input = "mười tám";`. Vì sao máy đi vào catch thay vì in một tuổi?
+
+```text
+Chưa phải số
+```
+
+Chuỗi mười tám không có dạng số nguyên mà parseInt chấp nhận. Lỗi ngắt phần còn lại trong try và chuyển sang catch. Nó không tự sửa dữ liệu hoặc tự thử lại; bạn cần viết rõ hành vi đó nếu muốn.
+
+:::summary Bài này giúp bạn làm gì?
+Bạn sẽ phân biệt không biên dịch được, lỗi khi chạy và chạy xong nhưng kết quả sai. Bạn cũng sẽ đọc đường gọi trong stack trace và dùng try/catch để xử lý lỗi có chủ đích. Bắt lỗi không có nghĩa nguyên nhân đã tự được sửa.
 :::
-:::goals Học xong làm được
-- Phân loại lỗi từ vựng/cú pháp/ngữ nghĩa tĩnh, runtime và logic.
-- Đọc stack trace theo các frame và vị trí nguồn.
-- Dùng kiểm đầu vào, try/catch, throw và finally cơ bản đúng mục đích.
+:::goals Học xong, bạn tự làm được
+- Nhìn thông báo và chọn đúng loại lỗi cần kiểm.
+- Đọc các lời gọi dẫn tới lỗi.
+- Kiểm dữ liệu và viết cách phục hồi rõ bằng try/catch.
 :::
 :::recall Dùng lại kiến thức
 Ôn từ vựng/cú pháp/ngữ nghĩa ở [[v1-1-4]], frame ở [[v1-3-5]], hợp đồng [[v1-6-3]].
 :::
-:::intuition Bức tranh lớn
-Một câu lệnh có thể viết sai chữ, viết đúng chữ nhưng sai cấu trúc, hoặc cấu trúc đúng nhưng dùng kiểu không phù hợp. Dù vượt qua cả ba bước, chương trình vẫn có thể lấy nhầm công thức. Trình biên dịch không biết ý định nghiệp vụ nếu bạn không đặc tả và kiểm.
+:::intuition Hình dung trước khi đọc tên gọi
+Một câu có thể sai chữ, sai cấu trúc, hoặc dùng đúng chữ mà nói không đúng điều bạn muốn. Mã Java cũng có những mức sai khác nhau. Biên dịch thành công chỉ qua được một phần kiểm, chưa nói chương trình đáp ứng đề bài.
 :::
 :::figure v1-10-1-h1
 Ba câu hỏi khác nhau; biên dịch được không loại trừ lỗi logic.
@@ -36,7 +71,7 @@ Ba câu hỏi khác nhau; biên dịch được không loại trừ lỗi logic.
 ## 1. Các lớp lỗi
 
 :::definition Các lớp lỗi
-Lỗi từ vựng (lexical) như literal chuỗi chưa đóng làm không nhận đúng token. Lỗi cú pháp (syntax) như thiếu biểu thức sau dấu= làm không khớp ngữ pháp. Lỗi ngữ nghĩa tĩnh như gán String vào int vi phạm quy tắc kiểu/danh khai báo. Đây đều có thể bị javac phát hiện trước chạy; vị trí báo là nơi phát hiện, nguyên nhân có thể nằm dòng trước. Thuật ngữ “semantic error” trong một số sách còn dùng cho sai ý nghĩa khi chạy; bài này tách rõ tĩnh và logic.
+String s = "abc mà thiếu nháy đóng khiến Java không nhận đúng đoạn chữ: đó là lỗi từ vựng (lexical). int x = ; có các ký hiệu nhận được nhưng thiếu biểu thức: lỗi cú pháp (syntax). int x = "12"; có cấu trúc nhưng gán sai kiểu: lỗi ngữ nghĩa tĩnh (static semantic). javac có thể phát hiện các lỗi này trước khi chạy. Hãy đọc lỗi đầu và cả dòng trước, vì nơi bị báo chưa chắc là nơi bạn đã gõ sai. Một số sách còn dùng semantic cho lỗi ý nghĩa rộng hơn; bài này tách rõ phần tĩnh với logic.
 :::
 :::figure v1-10-1-h2
 Đọc từ nơi lỗi phát sinh rồi lần ra các nơi gọi, không đọc trace như thứ tự thực thi xuôi.
@@ -45,51 +80,51 @@ Lỗi từ vựng (lexical) như literal chuỗi chưa đóng làm không nhận
 ## 2. Runtime và lỗi logic
 
 :::definition Runtime và lỗi logic
-Lỗi runtime xuất hiện với đường thực thi/dữ liệu cụ thể, ví dụ chia nguyên cho0, chỉ số mảng sai, dereference null. Lỗi logic cho kết quả trái yêu cầu mà có thể không ném ngoại lệ, ví dụ trung bình dùng chia nguyên hoặc điều kiện > thay >=. Một chương trình biên dịch được chưa chứng minh tính đúng theo đặc tả.
+Chia số nguyên cho 0, đọc ra ngoài mảng hoặc gọi qua null là các lỗi khi chạy (runtime error). Chúng chỉ lộ trên đường chạy và dữ liệu tương ứng. Còn lấy trung bình bằng chia nguyên có thể không ném ngoại lệ, nhưng sai yêu cầu giữ phần lẻ: đó là lỗi logic (logic error). Vì vậy chạy được cũng chưa đủ; còn phải so với điều đề yêu cầu.
 :::
 
 ## 3. Throw, stack trace và lan truyền
 
 :::definition Throw, stack trace và lan truyền
-Ngoại lệ là đối tượng Throwable biểu diễn sự kiện làm ngắt luồng bình thường. throw tìm handler phù hợp theo đường lời gọi; các frame chưa xử lý bị tháo (unwind) khi lan ra. Stack trace thường ghi loại/thông báo và các dòng `at Class.method(File.java:line)`: frame đầu là nơi tạo/ghi nhận ngoại lệ, các frame sau là nơi gọi. Đọc cả nguyên nhân `Caused by` nếu có, không chỉ dòng cuối. printStackTrace() mặc định in ra stderr.
+Khi một thao tác báo ngoại lệ (exception), luồng bình thường bị ngắt. Java tìm chỗ catch phù hợp qua các lời gọi; những khung chưa xử lý sẽ bị tháo khi lỗi đi ra ngoài. Stack trace ghi loại lỗi, thông báo và các dòng at Class.method(File.java: line). Frame đầu thường là nơi tạo/ghi nhận ngoại lệ, sau đó là nơi gọi. Tìm frame thuộc mã của bạn và đọc Caused by nếu có, đừng chỉ nhìn dòng cuối. printStackTrace() mặc định ghi stderr, không phải stdout.
 :::
 
 ## 4. Try/catch và phản ứng có ý nghĩa
 
 :::definition Try/catch và phản ứng có ý nghĩa
-Mã có thể phát sinh ngoại lệ nằm trong try; catch chọn loại phù hợp và chỉ chạy nếu bắt được. Các lệnh còn lại trong try sau chỗ throw bị bỏ qua, không tự chạy lại từ đầu. Có thể throw IllegalArgumentException khi đối số ngoài miền. Không catch Exception rồi tiếp tục như thể dữ liệu hợp lệ nếu không có cách phục hồi. Đặt catch cụ thể trước loại tổng quát; không cần học kế thừa sâu để dùng các loại chuẩn này.
+Đặt thao tác có thể lỗi trong try. Nếu có ngoại lệ phù hợp, Java bỏ các lệnh còn lại trong try và chạy catch; nó không tự quay lại lệnh vừa lỗi. Bạn có thể throw IllegalArgumentException để từ chối đối số ngoài miền. Chỉ catch khi bạn biết phải làm gì tiếp theo, không bắt mọi thứ rồi coi như dữ liệu đúng. Nếu có nhiều catch, đặt loại cụ thể trước loại tổng quát.
 :::
 
 ## 5. Kiểm đầu vào và finally
 
 :::definition Kiểm đầu vào và finally
-Đối với dữ liệu dự kiến sai, có thể kiểm miền trước xử lý hoặc bắt lỗi chuyển kiểu rồi yêu cầu nhập lại. Với Scanner, token sai cần được tiêu thụ nếu muốn tiếp tục, tránh vòng vô hạn. finally dùng dọn dẹp và thường chạy khi rời try dù có lỗi; không hứa chạy nếu JVM bị chấm dứt cưỡng bức. Tránh return trong finally vì che kết quả/ngoại lệ. Checked exception cơ bản phải được catch hoặc khai báo throws; RuntimeException không bị bắt buộc quy tắc đó.
+Dữ liệu nhập sai có thể được kiểm trước hoặc bắt lỗi đổi kiểu rồi yêu cầu nhập lại. Với Scanner, nếu tiếp tục thì phải bỏ qua token sai, nếu không sẽ gặp lại nó mãi. finally thường chạy khi rời try để dọn dẹp; không bảo đảm khi JVM bị dừng cưỡng bức. Tránh return trong finally vì có thể che kết quả hoặc ngoại lệ. Với checked exception, Java yêu cầu catch hoặc khai báo throws; RuntimeException không bị bắt buộc theo quy tắc đó.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Handler chuyển luồng, không sửa nguyên nhân tự động
-**Điều kiện.** Trong try phát sinh ngoại lệ, có catch phù hợp và không có ngoại lệ khác phá luồng xử lý của ví dụ.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Một ngoại lệ xuất hiện trong try và có catch phù hợp; phần xử lý không bị lỗi khác phá luồng của ví dụ.
 
-**Kết luận.** Những lệnh sau throw trong try bị bỏ qua; catch tương ứng xử lý rồi chương trình tiếp tục sau cấu trúc try/catch.
+**Điều bạn có thể tin vào.** Những lệnh sau điểm lỗi trong try bị bỏ qua. Sau catch, chương trình tiếp tục theo phần bạn đã viết.
 
-**Nếu bỏ điều kiện.** Bắt NumberFormatException nhưng vẫn dùng biến chưa có giá trị hợp lệ hoặc lặp lại cùng token sai thì lỗi thiết kế còn nguyên.
+**Nếu làm sai điều kiện.** Bắt lỗi đổi số mà vẫn dùng dữ liệu chưa hợp lệ, hoặc lặp lại token sai không tiêu thụ, vẫn để nguyên vấn đề.
 :::
-:::proof Giải thích quy tắc
-Throw kết thúc đột ngột phần đang chạy. Runtime tìm catch phù hợp; không có bước tự động quay lại câu lệnh gây lỗi, nên phục hồi cần được viết rõ.
+:::proof Giải thích bằng những bước bạn vừa làm
+Throw làm phần đang chạy kết thúc đột ngột. Java chuyển tới handler, không chèn một lần thử lại. Muốn đọc lại hoặc chọn giá trị khác, bạn phải viết những bước phục hồi ấy trong chương trình.
 :::
 :::figure v1-10-1-h3
 Lệnh còn lại trong try sau parse không được thực hiện.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Tái hiện bằng một input cụ thể và ghi expected/actual.
-2. Nếu không biên dịch, đọc lỗi đầu tiên, xem cả dòng trước.
-3. Nếu runtime, đọc loại lỗi và frame đầu thuộc mã mình rồi theo người gọi.
-4. Nếu logic, dùng bảng vết và đặc tả để tìm trạng thái lệch đầu tiên.
-5. Sửa tối thiểu; thêm test lỗi vừa thấy và chạy lại test cũ.
+:::strategy Làm lần lượt, đừng đoán
+1. Giữ một đầu vào gây sai và ghi kết quả mong/nhận.
+2. Nếu không compile, đọc chẩn đoán đầu tiên và dòng trước.
+3. Nếu runtime, đọc loại lỗi và frame liên quan tới mã mình.
+4. Nếu kết quả sai, theo biến từ đầu để tìm bước đầu khác với dự đoán.
+5. Sửa một nguyên nhân, giữ ca lỗi làm test rồi thử lại các ca cũ.
 :::
 :::figure v1-10-1-h4
 Chọn bằng chứng phù hợp trước khi sửa mã.
@@ -98,78 +133,49 @@ Chọn bằng chứng phù hợp trước khi sửa mã.
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Chuỗi chưa đóng {level=2 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống chuỗi chưa đóng.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 String s = "abc;
 ```
 
-:::solution 
-**Nhận dạng.** Từ vựng
+:::solution
+Dấu nháy đã mở chuỗi nhưng chưa có dấu đóng. Vì vậy javac không tạo được literal String hợp lệ và từ chối trước khi có chương trình để chạy. Sửa chuỗi rồi mới xét các bước sau.
 
-**Giải.**
-
-1. Dấu nháy mở không có dấu nháy đóng; không tạo được literal String hợp lệ.
-2. javac phải từ chối; sửa nguyên nhân rồi biên dịch lại.
-
-**Kiểm tra.** Bộ kiểm gọi javac và yêu cầu biên dịch thất bại với chẩn đoán tương ứng.
-
-**Đáp số.** Lỗi biên dịch ở mức từ vựng.
+**Kết quả để đối chiếu.** Lỗi biên dịch ở mức từ vựng.
 :::
 
 :::
 :::example Ví dụ 2 — Thiếu biểu thức {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống thiếu biểu thức.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int x =;
 ```
 
-:::solution 
-**Nhận dạng.** Cú pháp
+:::solution
+Sau dấu = cần một biểu thức cho biết giá trị khởi đầu. Dấu ; xuất hiện ngay nên cấu trúc khai báo chưa hoàn chỉnh. Đây là lỗi cú pháp chứ chưa phải một phép tính chạy sai.
 
-**Giải.**
-
-1. Sau dấu= cần biểu thức nhưng gặp ngay dấu; không khớp câu khai báo.
-2. javac phải từ chối; sửa nguyên nhân rồi biên dịch lại.
-
-**Kiểm tra.** Bộ kiểm gọi javac và yêu cầu biên dịch thất bại với chẩn đoán tương ứng.
-
-**Đáp số.** Lỗi biên dịch ở mức cú pháp.
+**Kết quả để đối chiếu.** Lỗi biên dịch ở mức cú pháp.
 :::
 
 :::
 :::example Ví dụ 3 — Sai kiểu tĩnh {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống sai kiểu tĩnh.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int x = "12";
 ```
 
-:::solution 
-**Nhận dạng.** Ngữ nghĩa tĩnh
+:::solution
+"12" là chuỗi, không phải int. Java không tự coi gán chuỗi cho int là một phép đổi số. Hãy dùng parse phù hợp nếu mục đích thật sự là lấy số từ chữ; việc đổi đó còn có thể thất bại khi dữ liệu sai.
 
-**Giải.**
-
-1. Chuỗi "12" không tự gán vào int; phải chuyển kiểu bằng parse phù hợp.
-2. javac phải từ chối; sửa nguyên nhân rồi biên dịch lại.
-
-**Kiểm tra.** Bộ kiểm gọi javac và yêu cầu biên dịch thất bại với chẩn đoán tương ứng.
-
-**Đáp số.** Lỗi biên dịch ở mức ngữ nghĩa tĩnh.
+**Kết quả để đối chiếu.** Lỗi biên dịch ở mức ngữ nghĩa tĩnh.
 :::
 
 :::
-:::example Ví dụ 4 — Chia nguyên cho0 {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống chia nguyên cho0.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 4 — Chia nguyên cho 0 {level=2 dang=D4}
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int d = 0;
@@ -177,24 +183,15 @@ int d = 0;
 System.out.print(8 / d);
 ```
 
-:::solution 
-**Nhận dạng.** Đầu vào làm phép chia nguyên không xác định.
+:::solution
+d bằng 0, nên phép chia nguyên 8 / d báo ArithmeticException. println chưa nhận được một kết quả số. Đừng mong Java tự trả 0 thay cho phép chia không hợp lệ này.
 
-**Giải.**
-
-1. d=0; biểu thức8/d phát sinh lỗi.
-2. Chưa có kết quả để println in.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Phát sinh `ArithmeticException` trước khi hoàn tất thao tác.
+**Kết quả để đối chiếu.** Phát sinh `ArithmeticException` trước khi hoàn tất thao tác.
 :::
 
 :::
 :::example Ví dụ 5 — Đọc hai frame của trace {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống đọc hai frame của trace.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static int divide(int d) {
@@ -206,7 +203,7 @@ static void caller() {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 try {
@@ -219,24 +216,15 @@ catch(ArithmeticException e) {
 }
 ```
 
-:::solution 
-**Nhận dạng.** Trace giữ đường gọi đang hoạt động.
+:::solution
+caller gọi divide và divide thực hiện phép chia có mẫu 0. Vì vậy trace ghi divide trước, caller sau. Ví dụ chỉ in tên phương thức để bạn dễ so; tên lớp và số dòng đầy đủ có thể thay theo file bạn đặt.
 
-**Giải.**
-
-1. caller gọi divide với0.
-2. Ngoại lệ ghi frame divide trước, caller tiếp theo; tên class/line có thể khác tùy file.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `divide` rồi `caller`.
+**Kết quả để đối chiếu.** Chương trình in: `divide` rồi `caller`.
 :::
 
 :::
 :::example Ví dụ 6 — Bắt lỗi parse và finally {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống bắt lỗi parse và finally.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 try {
@@ -253,24 +241,15 @@ finally {
 }
 ```
 
-:::solution 
-**Nhận dạng.** Parse sai ngắt try trước lệnh sau.
+:::solution
+parseInt("x") báo lỗi trước khi trả số, nên dòng after parse bị bỏ qua. catch in INVALID. Khi rời try/catch, finally in |DONE. Nó không quay lại thực hiện dòng bị bỏ.
 
-**Giải.**
-
-1. parseInt phát sinh NumberFormatException.
-2. catch inINVALID, finally in|DONE; không inafter parse.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `INVALID|DONE`.
+**Kết quả để đối chiếu.** Chương trình in: `INVALID|DONE`.
 :::
 
 :::
 :::example Ví dụ 7 — Tiêu thụ token sai để tiếp tục {level=2 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống tiêu thụ token sai để tiếp tục.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Scanner sc = new Scanner("x 7");
@@ -284,27 +263,20 @@ while (sc.hasNext()) {
 }
 ```
 
-:::solution 
-**Nhận dạng.** Không để Scanner đứng mãi tại token sai.
+:::solution
+hasNextInt kiểm token x nhưng không tiêu thụ nó. Nhánh else dùng next để bỏ x, nên lượt sau mới đi tới 7. Không có next ở nhánh sai thì Scanner vẫn đứng trước x và có thể lặp mãi.
 
-**Giải.**
-
-1. hasNextInt vớix trảfalse; next tiêu thụx.
-2. Lượt sau đọc7 và thoát.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `skip x|7`.
+**Kết quả để đối chiếu.** Chương trình in: `skip x|7`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Sửa dòng cuối stack trace trước. **Đúng:** Tìm frame đầu liên quan và đường gọi gây dữ liệu sai.
-- **Sai:** Catch là tự chạy lại lệnh lỗi. **Đúng:** Viết rõ phục hồi/nhập lại và state hợp lệ.
-- **Sai:** Biên dịch được là chương trình đúng. **Đúng:** Còn cần test theo đặc tả, vì lỗi logic không bắt buộc gây exception.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Sửa nơi gọi cuối trong trace ngay. **Hãy sửa thế này:** Tìm điểm lỗi được ghi nhận và frame đầu liên quan tới mã mình trước.
+- **Dễ viết nhầm:** Nghĩ catch tự thử lại thao tác. **Hãy sửa thế này:** Viết rõ đọc lại, bỏ dữ liệu hay dừng theo hợp đồng.
+- **Dễ viết nhầm:** Thấy compile được là kết luận đúng. **Hãy sửa thế này:** Còn test theo đề để bắt lỗi logic.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -317,16 +289,16 @@ while (sc.hasNext()) {
 Dùng kiến thức này ở [[v1-10-2]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Dấu hiệu | Hướng kiểm |
+:::formulas Mở lại khi bạn quên cú pháp
+| Dấu hiệu | Bắt đầu kiểm ở đâu? |
 |---|---|
-| javac từ chối | Lỗi đầu, dòng trước, token/cấu trúc/kiểu |
-| Exception | Loại, thông báo, stack trace, input |
-| Output sai | Đặc tả, trạng thái đầu tiên lệch |
-| Scanner token sai | Tiêu thụ hoặc dừng theo hợp đồng |
-| Checked exception | catch hoặc throws |
+| javac từ chối | Lỗi đầu tiên, token, cấu trúc, kiểu, dòng trước |
+| Ngoại lệ | Loại, thông báo, trace và input gây lỗi |
+| Kết quả sai | Đề bài và bước đầu biến đi lệch |
+| Token Scanner sai | Tiêu thụ hoặc dừng theo cách đã chọn |
+| Checked exception | catch hoặc khai báo throws |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -344,52 +316,46 @@ Dùng kiến thức này ở [[v1-10-2]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-int n="2" là loại lỗi gì?
+int n = "2"; sai ở đâu?
 
 :::answer Ngữ nghĩa tĩnh về kiểu
-Token và cấu trúc có nghĩa cú pháp, nhưng String không gán trực tiếp vào int.
+Chuỗi không gán trực tiếp vào int. Đây là quy tắc kiểu tĩnh, không phải máy đã chạy phép tính sai.
 :::
-
 :::
 :::quiz Câu 2
-Chia7/2 ra3 khi đề cần3,5 là lỗi gì?
+Đề cần 3,5 nhưng 7 / 2 cho 3. Đây là lỗi gì?
 
 :::answer Logic
-Java thực hiện chia nguyên đúng quy tắc nhưng người viết chọn sai cách tính.
+Là logic: Java chia nguyên đúng quy tắc, nhưng bạn chọn cách tính không đáp ứng yêu cầu.
 :::
-
 :::
 :::quiz Câu 3
-catch có tự thử lại parse không?
+Catch có tự chạy lại parse vừa thất bại không?
 
 :::answer Không
-Throw bỏ phần còn lại trong try, handler cần viết hành vi tiếp theo.
+Không. Nó chỉ chạy phần xử lý bạn viết; muốn thử lại cần có mã đọc lại.
 :::
-
 :::
 :::quiz Câu 4
-Frame đầu trong trace thường là nơi nào?
+Frame đầu trong trace thường giúp tìm điều gì?
 
 :::answer Nơi ngoại lệ được ghi nhận/tạo
-Các frame sau là nơi gọi; cần chọn frame thuộc mã mình.
+Nơi ngoại lệ được tạo hoặc ghi nhận. Các frame sau cho biết ai đã gọi tới đó.
 :::
-
 :::
 :::quiz Câu 5
-printStackTrace mặc định ghi stdout?
+printStackTrace mặc định ghi ra stdout phải không?
 
 :::answer Không, stderr
-stdout dùng cho kết quả chương trình; stderr thường dành chẩn đoán.
+Không, nó dùng stderr. stdout thường dành cho kết quả chính của chương trình.
 :::
-
 :::
 :::quiz Câu 6
-finally chắc chắn chạy kể cả kill JVM?
+finally có chắc chạy nếu JVM bị kill không?
 
 :::answer Không
-Không bảo đảm khi chấm dứt cưỡng bức; dùng phát biểu có điều kiện.
+Không. Phát biểu thường chạy khi rời try không bao gồm việc chấm dứt cưỡng bức runtime.
 :::
-
 :::
 
 ## Nguồn đối chiếu
@@ -398,4 +364,4 @@ Không bảo đảm khi chấm dứt cưỡng bức; dùng phát biểu có đi�
 
 - [Oracle: Exceptions](https://docs.oracle.com/javase/tutorial/essential/exceptions/definition.html) — Đã mở: ngoại lệ và truyền điều khiển khi throw.
 - [Oracle: Handling Exceptions](https://docs.oracle.com/javase/tutorial/essential/exceptions/handling.html) — Đã mở: try, catch và finally.
-- [Javanotes9 §8.3](https://math.hws.edu/javanotes/c8/s3.html) — Đã mở: ngoại lệ, stack và xử lý; đối chiếu Java21 khi mô tả output.
+- [Javanotes9 §8.3](https://math.hws.edu/javanotes/c8/s3.html) — Đã mở: ngoại lệ, stack và xử lý; đối chiếu Java 21 khi mô tả output.

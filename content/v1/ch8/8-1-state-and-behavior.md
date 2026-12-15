@@ -15,19 +15,62 @@ next: [v1-8-2]
 
 # 8.1 Trạng thái, hành vi và mô hình miền (State and Behavior)
 
-:::summary Tóm tắt 1 phút
-Lớp (class) mô tả dữ liệu và thao tác chung; đối tượng (object) là một thể hiện cụ thể có trạng thái riêng. Ta chọn lớp từ miền bài toán thay vì biến mọi danh từ thành lớp. Bài học nối đặc tả thực tế với fields, methods và sơ đồ đối tượng có thể kiểm thử.
+## Thử ngay · Hai chai nước có lượng nước riêng
+
+Có hai chai mới đều chưa có nước. Bạn đổ 200 ml vào chai đầu. Hãy đoán chai thứ hai có tự đầy theo không.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        class Bottle {
+
+            int amount;
+
+            void fill(int ml) {
+                amount += ml;
+            }
+        }
+        Bottle first = new Bottle();
+        Bottle second = new Bottle();
+        first.fill(200);
+        System.out.println("Chai 1: " + first.amount);
+        System.out.println("Chai 2: " + second.amount);
+    }
+}
+```
+
+```text
+Chai 1: 200
+Chai 2: 0
+```
+
+Bottle mô tả mỗi chai có amount và thao tác fill. Hai lần new tạo hai chai riêng; amount của mỗi chai int mới bắt đầu bằng 0.
+
+first.fill(200) chỉ cộng 200 vào chai first. second chưa nhận lời gọi nào nên vẫn là 0. Hai chai dùng chung cách hoạt động, không dùng chung lượng nước.
+
+**Thử sửa.** Đổi `first.fill(200);` thành `second.fill(200);`. Đổi đối tượng được gọi thì chai nào có nước?
+
+```text
+Chai 1: 0
+Chai 2: 200
+```
+
+Lời gọi giờ gửi tới second nên amount của second tăng. Từ đây bạn có thể phân biệt lớp mô tả chung với từng đối tượng có dữ liệu riêng.
+
+:::summary Bài này giúp bạn làm gì?
+Một lớp mô tả dữ liệu và các thao tác đi cùng dữ liệu. Một đối tượng là một thứ cụ thể được tạo theo lớp đó. Bài này giúp bạn đọc được lời gọi gửi cho đối tượng nào và dữ liệu của ai thay đổi.
 :::
-:::goals Học xong làm được
-- Phân biệt lớp, đối tượng, trạng thái và hành vi.
-- Chọn lớp và trách nhiệm cho miền nhỏ.
-- Tạo hai đối tượng và giải thích trạng thái độc lập hoặc chia sẻ qua alias.
+:::goals Học xong, bạn tự làm được
+- Phân biệt lớp với đối tượng bằng ví dụ tự chạy.
+- Tìm dữ liệu và thao tác cần giữ cùng nhau.
+- Vẽ hai đối tượng riêng và nhận ra hai biến cùng trỏ một đối tượng.
 :::
 :::recall Dùng lại kiến thức
 Tham chiếu, stack/heap ở [[v1-3-5]] và [[v1-7-4]]; phương thức ở [[v1-6-1]].
 :::
-:::intuition Bức tranh lớn
-Bản thiết kế đồng hồ giống lớp, mỗi chiếc đồng hồ giống đối tượng. Hai chiếc cùng có thao tác tick nhưng số phút có thể khác nhau. Ghi hai nhãn cho cùng chiếc không tạo thêm chiếc mới.
+:::intuition Hình dung trước khi đọc tên gọi
+Bản thiết kế chai nước dùng được để làm nhiều chai. Mỗi chai có lượng nước riêng, dù đều có thao tác đổ thêm. Trong Java, lớp giống bản thiết kế; đối tượng giống từng chai thật.
 :::
 :::figure v1-8-1-h1
 Lớp dùng chung mô tả; giá trị count thuộc từng thể hiện.
@@ -36,7 +79,7 @@ Lớp dùng chung mô tả; giá trị count thuộc từng thể hiện.
 ## 1. Lớp và thể hiện
 
 :::definition Lớp và thể hiện
-Lớp định nghĩa kiểu đối tượng cùng các fields và methods của nó. `new Counter()` tạo một thể hiện (instance), trả giá trị tham chiếu. Khai báo `Counter c;` chưa tạo đối tượng. Hai lần new thông thường tạo hai đối tượng riêng, dù ban đầu fields cùng giá trị. Dùng CamelCase cho tên lớp, lowerCamelCase cho biến/phương thức.
+Ở ví dụ mở đầu, Bottle là lớp (class); first và second là các biến trỏ tới hai đối tượng (object). Mỗi đối tượng là một thể hiện (instance) của lớp. new Counter() hay new Bottle() tạo một đối tượng, còn chỉ khai báo Counter c; chưa tạo gì. Hai lần new thường cho hai đối tượng riêng dù dữ liệu ban đầu bằng nhau. Tên lớp thường viết CamelCase, tên biến và phương thức viết lowerCamelCase.
 :::
 :::figure v1-8-1-h2
 Hành vi được mô tả bằng thay đổi trạng thái cụ thể, không chỉ tên method.
@@ -45,51 +88,51 @@ Hành vi được mô tả bằng thay đổi trạng thái cụ thể, không c
 ## 2. Trạng thái và hành vi
 
 :::definition Trạng thái và hành vi
-Trạng thái (state) là tập giá trị fields tại một thời điểm. Hành vi (behavior) được biểu diễn bằng phương thức: truy vấn trả thông tin, lệnh thay đổi trạng thái. Ví dụ Counter có count, increment và getCount. Hành vi cần nêu tiền điều kiện, hậu điều kiện và các fields bị thay đổi; không chỉ liệt kê tên.
+amount đang bằng bao nhiêu là trạng thái (state) của chai. fill làm gì là hành vi (behavior). Trong mã, dữ liệu thường nằm ở trường (field), hành vi nằm ở phương thức (method). Một phương thức có thể chỉ hỏi thông tin, hoặc làm thay đổi dữ liệu. Hãy nói rõ nó nhận gì, trả gì và sửa dữ liệu nào, chứ đừng chỉ học tên gọi.
 :::
 
 ## 3. Thành viên thể hiện và cách gọi
 
 :::definition Thành viên thể hiện và cách gọi
-Mỗi đối tượng có fields thể hiện riêng. Gọi `c.increment()` chọn đối tượng nhận (receiver) c; bên trong phương thức, this là tham chiếu tới đối tượng đó. Gọi phương thức thể hiện qua null ném NullPointerException. Tạm dùng fields public trong ví dụ quan sát trạng thái; thiết kế hoàn chỉnh sẽ dùng private ở [[v1-8-3]].
+Khi viết c.increment(), c là đối tượng nhận lời gọi (receiver). Phương thức chạy trên đối tượng c đang trỏ tới; this bên trong phương thức chỉ đối tượng ấy. Mỗi đối tượng có các trường riêng. Nếu c là null thì không có đối tượng để gọi và sẽ có NullPointerException. Các trường chưa private trong ví dụ quan sát là bước học ban đầu; thiết kế bảo vệ dữ liệu nằm ở [[v1-8-3]].
 :::
 
 ## 4. Mô hình miền và trách nhiệm
 
 :::definition Mô hình miền và trách nhiệm
-Mô hình miền (domain model) chọn khái niệm liên quan đến yêu cầu và quan hệ của chúng. Quản lý mượn sách có Book, Member, Loan; Loan biết sách, người mượn và ngày trả. ConsoleUI chỉ đọc/in; không nên chứa toàn bộ quy tắc mượn. Chỉ tạo lớp khi cần trạng thái/hành vi hoặc trách nhiệm rõ; một ngày tháng có thể dùng kiểu sẵn có thay vì tự dựng lớp không cần thiết.
+Muốn làm ứng dụng mượn sách, hãy bắt đầu từ câu hỏi dữ liệu nào đi với việc gì. Book giữ thông tin sách, Member giữ thông tin người mượn, Loan nối sách với người mượn và hạn trả. Cách chọn các khái niệm ấy gọi là mô hình miền (domain model). Không phải mọi danh từ đều cần một lớp mới; chỉ tạo khi nó có dữ liệu, thao tác hoặc trách nhiệm cần tách rõ. ConsoleUI nên lo nhập và in, không ôm mọi quy tắc mượn.
 :::
 
 ## 5. Sơ đồ lớp và sơ đồ đối tượng
 
 :::definition Sơ đồ lớp và sơ đồ đối tượng
-Sơ đồ lớp ghi tên, kiểu fields, chữ ký phương thức và quan hệ. Sơ đồ đối tượng là ảnh chụp tại thời điểm chạy: tên đối tượng, giá trị fields, các tham chiếu. Một sơ đồ lớp Counter có thể ứng với nhiều đối tượng c1,c2. Không nhầm quan hệ has-a (chứa/tham chiếu thành phần) với cùng định danh đối tượng.
+Sơ đồ lớp cho biết lớp có trường kiểu gì, phương thức nào và quan hệ gì. Sơ đồ đối tượng giống ảnh chụp khi chương trình chạy: đối tượng nào có count bằng 2, biến nào trỏ tới nó. Một lớp Counter có thể tạo nhiều đối tượng với số đếm khác nhau. Có một thành phần (has-a) cũng khác với hai tên cùng trỏ một đối tượng; đừng gom hai quan hệ này làm một.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Trạng thái thể hiện độc lập
-**Điều kiện.** a và b trỏ hai đối tượng riêng; field count là field thể hiện; thao tác chỉ thay this.count, không ghi thành viên dùng chung.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** a và b trỏ hai đối tượng riêng; count là trường thể hiện; thao tác chỉ sửa count của đối tượng nhận, không sửa dữ liệu dùng chung.
 
-**Kết luận.** Gọi a.increment() thay count của a mà không đổi count của b.
+**Điều bạn có thể tin vào.** Gọi a.increment() làm a đổi mà b không đổi.
 
-**Nếu bỏ điều kiện.** Nếu b=a thì hai biến cùng đối tượng; nếu count là static thì nó thuộc lớp và được dùng chung.
+**Nếu làm sai điều kiện.** Nếu b = a thì chỉ có một đối tượng. Nếu count là static thì dữ liệu lại thuộc lớp và được dùng chung.
 :::
-:::proof Giải thích quy tắc
-Field thể hiện được gắn với từng đối tượng. Receiver của lời gọi xác định đối tượng có field được đọc/ghi; không có đường ghi tới đối tượng khác nếu thân phương thức không làm việc đó.
+:::proof Giải thích bằng những bước bạn vừa làm
+Mỗi đối tượng có ô count của mình. Lời gọi a.increment() chọn a làm người nhận, nên lệnh trong phương thức chỉ đến ô của a. Không có lệnh nào đi tới b thì b không tự đổi.
 :::
 :::figure v1-8-1-h3
 Loan liên kết hai đối tượng theo trách nhiệm nghiệp vụ; tên lớp không thay cho giải thích quan hệ.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Đọc yêu cầu, liệt kê dữ liệu và quy tắc của miền.
-2. Nhóm dữ liệu với hành vi chịu trách nhiệm bảo vệ chúng.
-3. Viết skeleton lớp gồm fields có kiểu và method có hợp đồng.
-4. Tạo đối tượng với dữ liệu mẫu, vẽ sơ đồ trạng thái trước/sau.
-5. Test hai đối tượng riêng, alias và receiver null.
+:::strategy Làm lần lượt, đừng đoán
+1. Đọc đề rồi liệt kê dữ liệu và các việc cần làm.
+2. Nhóm dữ liệu với thao tác trực tiếp sử dụng hoặc bảo vệ chúng.
+3. Viết lớp nhỏ với trường có kiểu và phương thức có nhiệm vụ rõ.
+4. Tạo hai đối tượng mẫu, ghi dữ liệu trước và sau lời gọi.
+5. Thử hai đối tượng riêng, hai biến cùng tham chiếu và biến null.
 :::
 :::figure v1-8-1-h4
 Mỗi thao tác phải có kết quả có thể quan sát và kiểm.
@@ -98,9 +141,7 @@ Mỗi thao tác phải có kết quả có thể quan sát và kiểm.
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Tạo một đối tượng {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống tạo một đối tượng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Counter {
@@ -113,7 +154,7 @@ static class Counter {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Counter c = new Counter();
@@ -123,24 +164,15 @@ c.inc();
 System.out.print(c.value);
 ```
 
-:::solution 
-**Nhận dạng.** new tạo thể hiện có field int mặc định0.
+:::solution
+new Counter() tạo một đối tượng có value int ban đầu là 0. inc tăng value của đối tượng ấy một lần, thành 1. Biến c giúp bạn gọi đúng đối tượng đó.
 
-**Giải.**
-
-1. Counter mới có value0.
-2. inc tăng field receiver lên1.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `1`.
+**Kết quả để đối chiếu.** Chương trình in: `1`.
 :::
 
 :::
 :::example Ví dụ 2 — Hai đối tượng riêng {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống hai đối tượng riêng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Counter {
@@ -153,7 +185,7 @@ static class Counter {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Counter a = new Counter(),
@@ -168,24 +200,15 @@ System.out.println(a.value);
 System.out.print(b.value);
 ```
 
-:::solution 
-**Nhận dạng.** Mỗi đối tượng có field thể hiện.
+:::solution
+a và b được tạo bởi hai lần new nên có hai value riêng. Hai lần gọi a.inc() làm a.value thành 2. Chưa có lời gọi nào tới b nên b.value vẫn là 0.
 
-**Giải.**
-
-1. a tăng hai lần thành2.
-2. b chưa được gọi nên vẫn0.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `2` rồi `0`.
+**Kết quả để đối chiếu.** Chương trình in: `2` rồi `0`.
 :::
 
 :::
 :::example Ví dụ 3 — Alias không tạo bản sao {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống alias không tạo bản sao.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Counter {
@@ -198,7 +221,7 @@ static class Counter {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Counter a = new Counter();
@@ -210,24 +233,15 @@ b.inc();
 System.out.print(a.value);
 ```
 
-:::solution 
-**Nhận dạng.** Hai tên cùng receiver.
+:::solution
+b = a chỉ chép tham chiếu. Khi b.inc() chạy, nó sửa đúng Counter mà a cũng trỏ tới. Vì vậy a.value đọc 1, không phải một số riêng của a.
 
-**Giải.**
-
-1. b=a sao tham chiếu.
-2. b.inc thay đối tượng mà a cũng trỏ đến.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `1`.
+**Kết quả để đối chiếu.** Chương trình in: `1`.
 :::
 
 :::
 :::example Ví dụ 4 — Lệnh và truy vấn {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống lệnh và truy vấn.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Meter {
@@ -244,7 +258,7 @@ static class Meter {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Meter m = new Meter();
@@ -256,24 +270,15 @@ m.add(3);
 System.out.print(m.read());
 ```
 
-:::solution 
-**Nhận dạng.** add thay state, read chỉ trả state.
+:::solution
+m.add(4) làm total từ 0 thành 4; add(3) làm nó thành 7. read chỉ trả số hiện có, không cộng thêm. Đây là cách phân biệt thao tác đổi dữ liệu với thao tác hỏi dữ liệu.
 
-**Giải.**
-
-1. State bắt đầu0.
-2. Hai lệnh cộng4 rồi3; truy vấn trả7 không tăng thêm.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `7`.
+**Kết quả để đối chiếu.** Chương trình in: `7`.
 :::
 
 :::
 :::example Ví dụ 5 — Chọn đối tượng nhận {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống chọn đối tượng nhận.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Lamp {
@@ -286,7 +291,7 @@ static class Lamp {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Lamp a = new Lamp(),
@@ -299,24 +304,15 @@ System.out.println(a.lit);
 System.out.print(b.lit);
 ```
 
-:::solution 
-**Nhận dạng.** Receiver b quyết định field bị ghi.
+:::solution
+Hai Lamp đều bắt đầu lit bằng false. b.on() chọn b làm người nhận và chỉ đặt b.lit thành true. a chưa được bật nên vẫn false.
 
-**Giải.**
-
-1. Hai field lit mặc địnhfalse.
-2. b.on chỉ đặt b.lit=true.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `false` rồi `true`.
+**Kết quả để đối chiếu.** Chương trình in: `false` rồi `true`.
 :::
 
 :::
 :::example Ví dụ 6 — Receiver null {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống receiver null.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Counter {
@@ -329,7 +325,7 @@ static class Counter {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Counter c = null;
@@ -337,24 +333,15 @@ Counter c = null;
 c.inc();
 ```
 
-:::solution 
-**Nhận dạng.** Không có đối tượng nhận lời gọi.
+:::solution
+Counter c = null chưa tạo Counter. Gọi c.inc() không có đối tượng nhận nên Java báo lỗi. Nó không tự tạo một Counter thay cho bạn.
 
-**Giải.**
-
-1. Khai báo c với null không tạo Counter.
-2. Gọi method thể hiện không thể xác định field nên lỗi.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Phát sinh `NullPointerException` trước khi hoàn tất thao tác.
+**Kết quả để đối chiếu.** Phát sinh `NullPointerException` trước khi hoàn tất thao tác.
 :::
 
 :::
 :::example Ví dụ 7 — Mô hình hàng hóa {level=3 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống mô hình hàng hóa.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static class Item {
@@ -367,7 +354,7 @@ static class Item {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Item i = new Item();
@@ -379,27 +366,20 @@ i.quantity = 3;
 System.out.print(i.total());
 ```
 
-:::solution 
-**Nhận dạng.** Item giữ dữ liệu và quy tắc tổng giá.
+:::solution
+i giữ unitPrice bằng 12 và quantity bằng 3. i.total() dùng chính hai dữ liệu của i để tính 12 * 3 = 36. Người dùng lớp chỉ cần hỏi tổng, không phải tự nhân lại công thức ở nhiều nơi.
 
-**Giải.**
-
-1. Giá mỗi đơn vị12, số lượng3.
-2. total tính12*3=36; UI không cần tự nhân lại.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `36`.
+**Kết quả để đối chiếu.** Chương trình in: `36`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Coi lớp là một đối tượng đang chạy. **Đúng:** Lớp là mô tả kiểu; new tạo thể hiện.
-- **Sai:** Cứ có danh từ là tạo lớp. **Đúng:** Chọn theo trách nhiệm, dữ liệu và hành vi cần quản lý.
-- **Sai:** b=a tạo đối tượng thứ hai. **Đúng:** Chỉ new hoặc thao tác tạo tương ứng mới tạo đối tượng mới.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Coi lớp là một đối tượng đã có dữ liệu. **Hãy sửa thế này:** Lớp là mô tả; hãy tìm new để biết lúc tạo đối tượng.
+- **Dễ viết nhầm:** Gặp danh từ nào cũng lập lớp. **Hãy sửa thế này:** Hỏi dữ liệu và trách nhiệm của nó có đáng tách riêng không.
+- **Dễ viết nhầm:** Nghĩ b = a tạo thêm một bản sao. **Hãy sửa thế này:** Nó chỉ chép tham chiếu; muốn đối tượng mới cần thao tác tạo phù hợp.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -412,16 +392,17 @@ System.out.print(i.total());
 Dùng kiến thức này ở [[v1-8-2]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Khái niệm | Mẫu |
+:::formulas Mở lại khi bạn quên cú pháp
+| Muốn nhận biết | Hãy nhìn |
 |---|---|
-| Tạo | Type x=new Type(...) |
-| Field thể hiện | x.field thuộc đối tượng x trỏ tới |
-| Gọi | receiver.method(args) |
-| Truy vấn | Trả giá trị, tránh thay state nếu hợp đồng nói vậy |
-| Mô hình miền | Dữ liệu + hành vi + trách nhiệm + quan hệ |
+| Lớp | Mô tả trường và phương thức |
+| Tạo đối tượng | new Type(...) |
+| Đọc trường | x.field thuộc đối tượng x đang trỏ |
+| Gọi thao tác | x.method(...) |
+| Trạng thái | Các giá trị trường tại thời điểm đó |
+| Mô hình miền | Dữ liệu, thao tác, trách nhiệm và quan hệ |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -439,52 +420,46 @@ Dùng kiến thức này ở [[v1-8-2]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Hai lần new Counter() có nhất thiết cùng đối tượng?
+Hai lần new Counter() có chắc là cùng một Counter không?
 
 :::answer Không
-Mỗi lần tạo thể hiện riêng trong ví dụ thường này.
+Không. Mỗi lần tạo một đối tượng riêng trong ví dụ này.
 :::
-
 :::
 :::quiz Câu 2
-int field chưa gán trong đối tượng nhận gì?
+Một trường int chưa gán trong đối tượng mới có gì?
 
 :::answer 0
-Field có giá trị mặc định, khác biến cục bộ chưa gán.
+Có giá trị mặc định 0. Đừng áp dụng điều này cho biến cục bộ chưa được gán.
 :::
-
 :::
 :::quiz Câu 3
-a và b cùng tham chiếu; b đổi state thì a thấy?
+a và b trỏ cùng đối tượng, b sửa dữ liệu thì a có thấy không?
 
 :::answer Có
-Cả hai đi tới cùng đối tượng, không có hai state độc lập.
+Có. Hai biến dẫn tới cùng dữ liệu, không phải hai bộ dữ liệu riêng.
 :::
-
 :::
 :::quiz Câu 4
-Phương thức chỉ đọc thông tin gọi là gì?
+Phương thức chỉ đọc thông tin mà không đổi dữ liệu thường được gọi là gì?
 
 :::answer Truy vấn (query)
-Phân biệt với lệnh làm thay đổi state.
+Là truy vấn (query). Hãy phân biệt nó với thao tác làm trạng thái đổi.
 :::
-
 :::
 :::quiz Câu 5
-Giá9, số lượng4 thì Item.total()?
+Một món giá 9, số lượng 4 thì total bằng gì?
 
 :::answer 36
-Nhân hai giá trị miền hợp lệ.
+Bằng 9 * 4 = 36, với dữ liệu nằm trong miền phép tính.
 :::
-
 :::
 :::quiz Câu 6
-Sơ đồ lớp có chứa giá trị count=7 của riêng c1 không?
+Số count = 7 của một Counter cụ thể nên ghi ở sơ đồ nào?
 
 :::answer Thông thường không
-Đó thuộc sơ đồ đối tượng ở một thời điểm; sơ đồ lớp ghi kiểu và chữ ký.
+Sơ đồ đối tượng tại một thời điểm. Sơ đồ lớp chỉ mô tả trường và kiểu của nó.
 :::
-
 :::
 
 ## Nguồn đối chiếu

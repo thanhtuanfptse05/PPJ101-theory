@@ -33,8 +33,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: npm run verify
       - run: npm run build
+      - run: npm run verify
       - run: npm run check:code
       - run: npm run audit
       - uses: actions/configure-pages@v5

@@ -1,7 +1,47 @@
 {
-  "passed": 19,
+  "passed": 27,
   "failed": 0,
   "checks": [
+    {
+      "page": "lesson",
+      "name": "Hai kết quả ẩn trước khi tự đoán",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Mở riêng lời giải bản đầu",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Mở bản sửa và xem đúng dòng đã đổi",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Cả hai bản có nút tải tệp và sao chép",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Không còn dấu giữ chỗ trong bài",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Đoán sai thì có gợi ý dòng cần xem",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Nhận ra dự đoán thừa dòng",
+      "ok": true
+    },
+    {
+      "page": "lesson",
+      "name": "Nhận dự đoán đúng cả hai bản",
+      "ok": true
+    },
     {
       "page": "lesson",
       "name": "Đánh dấu đã học thay đổi trạng thái",

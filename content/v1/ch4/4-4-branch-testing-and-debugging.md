@@ -15,109 +15,150 @@ next: [v1-5-1]
 
 # 4.4 Kiểm thử biên và sửa lỗi rẽ nhánh (Branch Testing and Debugging)
 
+## Thử ngay · Vì sao đủ 18 tuổi mà vẫn bị từ chối?
+
+Quy định cho vào cửa từ 18 tuổi. Một bạn viết dấu> thay vì>=. Đoạn kiểm nhỏ dưới đây có bắt được lỗi đó không?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int age = 18;
+        boolean expected = age >= 18;
+        boolean actual = age > 18;
+        System.out.println("Mong doi: " + expected);
+        System.out.println("Thuc te: " + actual);
+        System.out.println("Khop: " + (expected == actual));
+    }
+}
+```
+
+```text
+Mong doi: true
+Thuc te: false
+Khop: false
+```
+
+1. `expected` là câu trả lời đúng theo quy định: 18>=18 cho true.
+2. `actual` dùng dòng đang viết sai: 18>18 cho false.
+3. So hai kết quả cho false, nên ta thấy có lỗi.
+4. Lỗi này chỉ nằm ở mốc 18; không phải chương trình luôn sai với mọi tuổi.
+
+**Thử sửa.** Đổi `int age = 18;` thành `int age = 19;`. Ở tuổi 19, lỗi có còn hiện ra không?
+
+```text
+Mong doi: true
+Thuc te: true
+Khop: true
+```
+
+Ở tuổi 19, cả>18 lẫn>=18 đều đúng nên test không còn chỉ ra lỗi. Đây là lý do chỉ thử một số “bình thường” chưa đủ; cần thử ngay mốc đổi hành vi.
+
 :::summary Tóm tắt 1 phút
-Kiểm thử nhánh bắt đầu từ đặc tả, không phải từ việc bấm vài giá trị bất kỳ. Ta chia miền hợp lệ/không hợp lệ, chọn mốc biên, viết oracle độc lập và dùng test thất bại để hình thành giả thuyết sửa lỗi. Đạt branch coverage không chứng minh toàn bộ chương trình đúng.
+Kiểm thử bắt đầu bằng câu hỏi: “Với dữ liệu này, đúng ra phải được gì?”. Sau đó mới chạy chương trình và so với kết quả thật. Bài này giúp bạn chọn dữ liệu thường, dữ liệu sai và dữ liệu ngay sát mốc; từ một test trượt, bạn tìm nguyên nhân rồi kiểm lại sau sửa.
 :::
+
 :::goals Học xong làm được
-- Lập test hợp lệ, không hợp lệ và biên.
-- Phân biệt test coverage với tính đúng.
-- Ghi nhật ký lỗi có đầu vào, expected, actual, giả thuyết, fix và regression.
+- Viết được một ca kiểm có input, kết quả đúng và kết quả thật.
+- Chọn được các số nằm dưới, đúng tại và trên mốc.
+- Ghi lại lỗi, cách sửa và kết quả chạy lại để người khác kiểm được.
 :::
+
 :::recall Dùng lại kiến thức
-Miền Boolean [[v1-4-1]], nhánh [[v1-4-2]], switch [[v1-4-3]].
+Bạn đã biết if ở [[v1-4-2]] và switch ở [[v1-4-3]]. Bây giờ ta kiểm xem các nhánh ấy làm đúng yêu cầu hay chưa.
 :::
+
 :::intuition Bức tranh lớn
-Một cánh cửa mở từ tuổi 18: chỉ thử tuổi 25 không kiểm tra được bản lề tại 18. Test 17,18,19 cho biết dấu so sánh có đúng. Expected phải xuất phát từ quy định mở cửa, không chép lại kết quả chương trình đang sai.
+Nếu cửa mở từ 18 tuổi, thử 25 tuổi thấy vào được chưa nói nhiều về dấu>=. Tuổi 17,18,19 mới dễ phân biệt “lớn hơn 18” với “từ 18 trở lên”. Hãy viết câu trả lời đúng từ quy định trước, đừng lấy output của mã đang nghi sai làm đáp án.
 :::
+
 :::figure v1-4-4-h1
-Expected bắt nguồn từ quy định, không phải output hiện tại.
+Quy định là nguồn của expected; chương trình chỉ cung cấp actual.
 :::
 
 ## 1. Ca kiểm thử và oracle
 
 :::definition Ca kiểm thử và oracle
-Test case gồm mã định danh, đầu vào, điều kiện trước, kết quả mong đợi (expected), thực tế (actual) và đạt/trượt. Oracle là căn cứ xác định expected: đặc tả, phép tính tay hoặc chương trình đối chứng độc lập. Khi expected được sao chép từ actual, test không phát hiện được lỗi.
+Một ca kiểm thử (test case) ghi rõ dữ liệu vào, điều kiện sử dụng, kết quả mong đợi, kết quả thực tế và đạt/trượt. Ví dụ: tuổi 18, mong được vào, thực tế bị từ chối, nên trượt. Căn cứ chọn đáp án đúng gọi là test oracle: có thể là quy định, phép tính tay hoặc cách tính đối chiếu độc lập. Chép actual sang expected sẽ làm test mất tác dụng.
 :::
+
 :::figure v1-4-4-h2
-Phân biệt lỗi dữ liệu với kết quả âm tính hợp lệ.
+Ba nhóm khác nhau: dữ liệu sai, chưa đủ tuổi, đủ tuổi.
 :::
 
 ## 2. Phân hoạch tương đương và biên
 
 :::definition Phân hoạch tương đương và biên
-Phân hoạch chia đầu vào thành nhóm dự kiến có cùng hành vi. Ví dụ tuổi nguyên 0..120 và đủ tuổi khi>=18: âm,0..17,18..120, >120. Chọn đại diện cho từng nhóm, rồi chọn sát ranh giới như−1,0,1,17,18,19,119,120,121. Dữ liệu không phải số cần test ở lớp nhập liệu, không chỉ hàm nhận int.
+Hãy nhóm tuổi thành các vùng cần xử lý: âm; 0..17; 18..120; trên 120. Chọn một số đại diện mỗi vùng rồi thử sát các mốc. Cách nhóm các dữ liệu dự kiến xử lý giống nhau gọi là phân hoạch tương đương (equivalence partitioning). Với mốc 18 nguyên, thử 17,18,19. Nếu nhập chữ thay số, còn phải kiểm ở bước đọc input; hàm nhận int không tự thấy lỗi chữ ấy.
 :::
 
 ## 3. Phủ nhánh và điều kiện
 
 :::definition Phủ nhánh và điều kiện
-Branch coverage yêu cầu mỗi kết quả nhánh quyết định được đi qua ít nhất một lần. Với `a&&b`, đi qua true/false của if chưa chắc đã kiểm từng tổ hợp a, b hoặc mỗi điều kiện. Coverage đo phần đã chạy, không xác nhận kết quả đúng và không thay test biên. Không cần kiểm mọi tổ hợp dữ liệu vô hạn.
+Bạn có thể thử 17 và 19 để đi qua cả nhánh từ chối lẫn cho vào. Như vậy đã phủ hai nhánh, nhưng vẫn bỏ sót lỗi tại 18. Độ phủ nhánh (branch coverage) cho biết đường nào đã chạy, không cho biết đáp án có đúng không. Với a&&b, đi qua true/false của if cũng chưa chắc đã thử từng phần a, b và đủ cách ghép chúng.
 :::
 
 ## 4. Debug bằng giả thuyết và hồi quy
 
 :::definition Debug bằng giả thuyết và hồi quy
-Tái hiện test nhỏ nhất, đọc đường đi và biến, nêu giả thuyết có thể bác bỏ, sửa một nguyên nhân, chạy lại test lỗi rồi toàn bộ test cũ. Debugging log nên ghi phiên bản, input, expected/actual, vị trí lỗi, giả thuyết, bằng chứng và kết quả sau sửa. Hồi quy (regression) kiểm rằng sửa lỗi không làm hỏng hành vi đã đúng.
+Khi test trượt, hãy giữ lại dữ liệu gây lỗi. Chạy lại để chắc chắn tái hiện được, xem biến và đường đi, rồi đoán một nguyên nhân cụ thể như “dùng> thay>=”. Sửa đúng chỗ đó, chạy lại test lỗi rồi các test cũ. Việc chạy lại các hành vi đã đúng gọi là kiểm thử hồi quy (regression testing). Nhật ký nên có phiên bản mã, input, expected, actual, giả thuyết, sửa gì và kết quả sau sửa.
 :::
 
-## Quy tắc và vì sao đúng
+## Điều cần nhớ khi viết mã
 
-:::theorem Phản ví dụ bác bỏ lời khẳng định đúng
-**Điều kiện.** Expected được xác định đúng từ đặc tả; test nằm trong miền mà chương trình cam kết xử lý.
+:::theorem Một test sai đã đủ chỉ ra điều cần sửa
+**Cần thỏa những gì?** Đáp án mong đợi được lấy đúng từ yêu cầu; dữ liệu test thuộc phần mà chương trình cam kết xử lý.
 
-**Kết luận.** Chỉ một test có actual khác expected đã đủ chứng minh bản cài đặt chưa đáp ứng đặc tả. Nhiều test đạt chỉ tăng bằng chứng, không chứng minh đúng trên mọi đầu vào.
+**Khi đó điều gì xảy ra?** Nếu actual khác expected, bản mã hiện tại chưa làm đúng yêu cầu đó. Nhiều test đạt là bằng chứng hữu ích, nhưng chưa chứng minh mọi dữ liệu đều đúng.
 
-**Nếu bỏ điều kiện.** Một expected sai hoặc test ngoài tiền điều kiện không thể dùng để kết luận lỗi hợp đồng mà chưa xem lại đặc tả.
+**Nếu viết khác đi.** Nếu bạn tự viết expected sai hoặc đưa dữ liệu ngoài hợp đồng mà không nói rõ, chưa thể kết luận mã sai chỉ từ sự khác nhau ấy.
 :::
+
 :::proof Giải thích quy tắc
-Khẳng định “mọi đầu vào hợp lệ đều đúng” bị bác bỏ bởi một phần tử hợp lệ không đúng. Một tập test hữu hạn thường không bao phủ toàn bộ miền.
-:::
-:::figure v1-4-4-h3
-Bằng chứng kết nối lỗi biên với thay đổi một toán tử.
+Lời hứa của chương trình là “dữ liệu hợp lệ nào cũng được xử lý đúng”. Một dữ liệu hợp lệ bị xử lý sai đã bác bỏ lời hứa ấy. Ngược lại, vài dữ liệu đúng không thay cho mọi dữ liệu chưa thử.
 :::
 
-## Quy trình áp dụng
+:::figure v1-4-4-h3
+Test tuổi 18 nối trực tiếp tới lỗi dấu>; bản sửa phải giữ tuổi 17 vẫn bị từ chối.
+:::
+
+## Bắt tay vào bài mới
 
 :::strategy Các bước
-1. Viết đặc tả và expected trước chạy.
-2. Chia nhóm valid/invalid và các mốc biên.
-3. Chạy lặp lại được, ghi actual và pass/fail.
-4. Với test trượt, vết điều kiện, đặt giả thuyết cụ thể.
-5. Sửa tối thiểu, chạy test lỗi và regression; ghi bằng chứng.
-:::
-:::figure v1-4-4-h4
-Đừng đồng nhất “đã chạy” với “đã đúng”.
+1. Viết yêu cầu ngắn gọn và tự tính expected trước khi chạy.
+2. Chia dữ liệu thành các nhóm và ghi những mốc cần thử.
+3. Chạy từng ca, lưu actual cùng expected.
+4. Với ca trượt, theo dõi biến và nêu một nguyên nhân có thể kiểm tra.
+5. Sửa rồi chạy lại ca trượt và toàn bộ các ca cũ; lưu cả kết quả trước/sau.
 :::
 
-## Ví dụ giải mẫu theo dạng
+:::figure v1-4-4-h4
+Đã đi qua mọi nhánh vẫn cần xem kết quả và các mốc bị bỏ sót.
+:::
+
+## Cùng đọc và chạy thêm ví dụ
 
 :::example Ví dụ 1 — Test biên đủ tuổi {level=1 dang=D1}
-Hàm đúng theo đặc tả tuổi>=18.
+Thử ngay dưới, tại và trên tuổi 18.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các đoạn lệnh rời trong bài đặt bên trong `main`. Nếu cần `Scanner` hoặc `Objects`, thêm `import java.util.*;` trước dòng khai báo lớp.
 
 ```java
 for (int age : new int[] { 17, 18, 19 }) System.out.println(age + ":" + (age >= 18));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Chọn dưới/tại/trên ngưỡng nguyên.
+1. 17>=18 sai nên false.
+2. 18>=18 đúng nhờ dấu bằng; 19 cũng đúng. Ba dòng cho thấy hành vi quanh mốc.
 
-**Giải.**
-
-1. 17 chưa đủ;18 đủ theo dấu>=.
-2. 19 là đại diện phía trên.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: 17:false,18:true,19:true.
-
-**Đáp số.** 17:false,18:true,19:true.
+**Đáp số.** 17: false,18: true,19: true.
 :::
 
 :::
+
 :::example Ví dụ 2 — Tái hiện lỗi > thay >= {level=2 dang=D2}
-Đối chiếu bản sai và expected tại 18.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Giữ tuổi 18 để bắt lỗi dùng dấu> trong mã.
 
 ```java
 int age = 18;
@@ -127,25 +168,19 @@ boolean actual = age > 18,
 
 System.out.print(actual == expected ? "PASS" : "FAIL");
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Một phản ví dụ hợp lệ tại biên.
-
-**Giải.**
-
-1. 18>18 là false.
-2. Expected true từ quy định nên không bằng nhau.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: FAIL.
+1. expected=true theo quy định “từ 18”. actual là 18>18, nên false.
+2. Hai phía khác nhau nên test phải báo FAIL. Không sửa expected thành false để che lỗi.
 
 **Đáp số.** FAIL.
 :::
 
 :::
-:::example Ví dụ 3 — Sửa và hồi quy {level=2 dang=D3}
-Kiểm toàn bộ 17,18,19 với expected độc lập.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 3 — Sửa và hồi quy {level=2 dang=D3}
+Sau sửa, chạy lại cả ba tuổi 17,18,19.
 
 ```java
 int[] input = { 17, 18, 19 };
@@ -161,49 +196,37 @@ for (int i = 0; i < input.length; i++) {
 
 System.out.print(passed);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Regression có oracle riêng.
-
-**Giải.**
-
-1. Chạy ba giá trị, không chỉ test từng trượt.
-2. Cả ba khớp expected nên passed=3.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: 3/3 đạt.
+1. Danh sách expected được viết sẵn là false, true, true.
+2. Bản>=18 khớp lần lượt cả ba, nên số ca đạt là 3. Đây là lần kiểm lại chứ không chỉ nhìn mỗi tuổi 18.
 
 **Đáp số.** 3/3 đạt.
 :::
 
 :::
-:::example Ví dụ 4 — Dữ liệu ngoài miền {level=2 dang=D4}
-Tuổi âm và quá 120 phải báo invalid.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 4 — Dữ liệu ngoài miền {level=2 dang=D4}
+Tuổi hợp lệ từ 0 đến 120. Phân biệt lỗi dữ liệu với chưa đủ tuổi.
 
 ```java
 for (int age : new int[] { -1, 0, 120, 121 })
     System.out.println(age + ":" + (age < 0 || age > 120 ? "invalid" : "valid"));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Kiểm biên miền đầu vào khác biên nghiệp vụ 18.
+1. −1 và 121 ở ngoài phạm vi nên invalid.
+2. 0 và 120 vẫn nằm trong phạm vi nên valid; việc đủ 18 hay chưa là câu hỏi khác.
 
-**Giải.**
-
-1. −1 và 121 ở ngoài 0..120.
-2. 0 và 120 vẫn hợp lệ.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: Hai invalid ngoài miền;0,120 valid.
-
-**Đáp số.** Hai invalid ngoài miền;0,120 valid.
+**Đáp số.** Hai invalid ngoài miền; 0,120 valid.
 :::
 
 :::
+
 :::example Ví dụ 5 — Phủ nhánh vẫn bỏ sót biên {level=2 dang=D5}
-Bản sai >18 chạy cả hai nhánh với 17 và 19 nhưng sai ở 18.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Thử 17 và 19 có đủ bắt lỗi>18 không?
 
 ```java
 int[] input = { 17, 19 };
@@ -212,25 +235,19 @@ for (int age : input) System.out.println(age > 18 ? "adult" : "minor");
 
 System.out.print(18 > 18);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Coverage có thể cao nhưng oracle chưa kiểm ngưỡng.
-
-**Giải.**
-
-1. 17 đi else,19 đi if nên cả hai nhánh chạy.
-2. 18 vẫn bị bản sai phân thành minor.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: Cả hai nhánh được chạy nhưng tại 18 trả false.
+1. 17 đi nhánh minor,19 đi nhánh adult nên ta đã nhìn thấy cả hai đường.
+2. Nhưng với 18, bản>18 vẫn trả false. Vì vậy cần thêm test tại mốc, không chỉ đếm số nhánh đã chạy.
 
 **Đáp số.** Cả hai nhánh được chạy nhưng tại 18 trả false.
 :::
 
 :::
-:::example Ví dụ 6 — Kiểm lỗi chuỗi ở nhánh {level=2 dang=D6}
-Chuỗi cùng chữ tạo bằng new phải được nhận.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 6 — Kiểm lỗi chuỗi ở nhánh {level=2 dang=D6}
+Tạo một chuỗi save riêng để kiểm cách so lệnh.
 
 ```java
 String action = new String("save");
@@ -239,25 +256,19 @@ System.out.println(action == "save");
 
 System.out.print(action.equals("save"));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Test phá giả định intern.
-
-**Giải.**
-
-1. Tham chiếu new không bằng literal.
-2. Nội dung save khớp, equals trả true.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: Bản==false; bản equals true.
+1. Chuỗi mới có cùng chữ nhưng không cùng đối tượng với literal save;== trả false.
+2. equals trả true vì nội dung khớp. Đây là test giúp bắt lỗi vốn dễ bị che khi dùng literal.
 
 **Đáp số.** Bản==false; bản equals true.
 :::
 
 :::
-:::example Ví dụ 7 — Tách lỗi nhập liệu {level=3 dang=D7}
-Input không phải số phải được báo thay vì gây lỗi ngoài ý muốn.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 7 — Tách lỗi nhập liệu {level=3 dang=D7}
+Thay số nhập bằng chữabc. Chương trình nên từ chối rõ ràng.
 
 ```java
 Scanner sc = new Scanner("abc");
@@ -268,28 +279,23 @@ if (sc.hasNextInt()) {
     System.out.print("invalid-number");
 }
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Invalid lexeme nằm ở lớp nhập.
-
-**Giải.**
-
-1. hasNextInt xác nhận token không đọc thành int được.
-2. Nhánh lỗi in thông báo, không gọi nextInt.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: invalid-number.
+1. hasNextInt cho biết tokenabc không đọc thành int được.
+2. Máy chạy nhánh invalid-number và không gọi nextInt gây lỗi.
 
 **Đáp số.** invalid-number.
 :::
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Những chỗ dễ viết sai
 
 :::warning Cách sai và cách đúng
-- **Sai:** Chọn test ngẫu nhiên rồi gọi đủ. **Đúng:** Liệt kê phân hoạch và biên có lý do.
-- **Sai:** Sửa expected theo actual để test xanh. **Đúng:** Giữ oracle theo đặc tả, sửa cài đặt khi sai.
-- **Sai:** Chạy lại duy nhất test lỗi. **Đúng:** Chạy cả regression để phát hiện hỏng hành vi cũ.
+- **Dễ viết nhầm:** Chỉ thử vài số ngẫu nhiên rồi gọi là đủ. **Nên viết:** Chọn nhóm và mốc có lý do; ghi chúng vào test plan.
+- **Dễ viết nhầm:** Đổi expected theo actual cho test xanh. **Nên viết:** Giữ expected theo yêu cầu và tìm xem mã đang sai ở đâu.
+- **Dễ viết nhầm:** Sau sửa chỉ thử lại đúng một ca. **Nên viết:** Chạy cả các ca từng đúng để chắc sửa mới không làm hỏng chúng.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -299,10 +305,10 @@ if (sc.hasNextInt()) {
 | Coverage / correctness | Phần đã thực thi / đáp ứng đặc tả. |
 
 :::note Nhìn trước
-Dùng kiến thức này ở [[v1-5-1]].
+Ở chương sau, chương trình sẽ lặp một việc nhiều lần. Cách chọn test 0 lần,1 lần và nhiều lần ở [[v1-5-1]] sẽ giúp bạn bắt lỗi tương tự.
 :::
 
-## Bảng quy tắc và công thức
+## Bảng nhớ nhanh
 
 :::formulas Tra nhanh
 | Trường test | Nội dung |
@@ -310,7 +316,7 @@ Dùng kiến thức này ở [[v1-5-1]].
 | ID, input | Mã và dữ liệu tái hiện |
 | Expected | Tính từ đặc tả trước chạy |
 | Actual, status | Output thực và PASS/FAIL |
-| Ngưỡng nguyên t | t−1, t, t+1 |
+| Ngưỡng nguyên t | t −1, t, t+1 |
 | Debug log | Giả thuyết→bằng chứng→fix→regression |
 :::
 
@@ -328,50 +334,49 @@ Dùng kiến thức này ở [[v1-5-1]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Ngưỡng nguyên 10: ba giá trị sát biên?
-
+Mốc nguyên 10: chọn ba số nào để thử sát mốc?
 :::answer 9,10,11
-Chọn dưới/tại/trên ngưỡng để phân biệt > với>=.
+9,10,11 là dưới, tại và trên mốc. Ba số này giúp phân biệt dấu> và>=.
 :::
 
 :::
+
 :::quiz Câu 2
-Tại n=5, điều kiện n>5 cho gì?
-
+Với n=5, câu n>5 có đúng không?
 :::answer false
-Nếu đặc tả gồm 5 thì đây là lỗi biên; kết quả Java vẫn false.
+Sai. Nếu yêu cầu cần nhận cả 5 thì mã này đang thiếu dấu bằng; Java vẫn tính false đúng theo điều đã viết.
 :::
 
 :::
+
 :::quiz Câu 3
-Chạy hai nhánh có bảo đảm đúng mọi giá trị?
-
+Mã đã chạy qua cả hai nhánh có chắc đúng mọi số không?
 :::answer Không
-Coverage không kiểm đủ biên hoặc mọi kết quả; ví dụ >18 vẫn sai tại 18.
+Không. Thử 17 và 19 đã qua cả hai nhánh nhưng vẫn bỏ lỗi tuổi 18. Phải kiểm kết quả và mốc.
 :::
 
 :::
+
 :::quiz Câu 4
-0 thuộc miền 0..100 không?
-
+Miền 0..100 có nhận 0 không?
 :::answer Có
-Dấu≤ bao gồm 0; không gộp 0 với số âm invalid.
+Có. Hai đầu được tính vào miền này; dữ liệu 0 không cùng nhóm lỗi với −1.
 :::
 
 :::
+
 :::quiz Câu 5
-Expected 25 actual 24: test đạt không?
-
+Expected 25 nhưng actual 24 thì ghi PASS hay FAIL?
 :::answer FAIL
-Không đổi expected chỉ vì cài đặt cho 24.
+FAIL. Hai kết quả khác nhau; hãy xem yêu cầu và phép tính để tìm nguyên nhân.
 :::
 
 :::
+
 :::quiz Câu 6
-Token"12 x" có phải int hợp lệ của Scanner không?
-
+Scanner nhìn token 12x có coi là int hợp lệ không?
 :::answer Không
-Token không phải số nguyên thuần; phải xử lý nhánh lỗi nhập.
+Không. Token còn chữx nên không phải số nguyên đúng dạng. Cần đi nhánh xử lý nhập sai.
 :::
 
 :::

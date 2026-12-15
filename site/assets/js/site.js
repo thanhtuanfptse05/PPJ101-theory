@@ -1,7 +1,71 @@
 /* Tương tác của website (JavaScript thuần, không thư viện) */
 (function () {
   'use strict';
+  document.querySelectorAll('.code-block').forEach(function (block) {
+    const source = block.querySelector('code');
+    if (!source || source.classList.contains('language-plaintext')) return;
+    const bar = block.querySelector('.code-language');
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Sao chép';
+    copy.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+        copy.textContent = 'Đã chép ✓';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent = 'Đã chọn mã · Ctrl+C';
+      }
+      setTimeout(function () { copy.textContent = 'Sao chép'; }, 2500);
+    });
+    bar.appendChild(copy);
+    if (block.closest('.practice') && source.classList.contains('language-java')) {
+      const link = document.createElement('a');
+      link.download = 'Main.java';
+      link.textContent = 'Tải tệp';
+      link.href = URL.createObjectURL(new Blob([source.textContent + '\n'], {type:'text/plain;charset=utf-8'}));
+      bar.appendChild(link);
+    }
+  });
   var root = document.body.getAttribute('data-root') || '';
+  // Optional prediction exercise. Compare with the tested stdout, never evaluate input.
+  document.querySelectorAll('.practice-result').forEach(function (answer, index) {
+    const expected = answer.querySelector('.language-plaintext').textContent;
+    const prompt = document.createElement('details');
+    prompt.className = 'predict';
+    prompt.innerHTML = '<summary>' + (index ? 'Đoán kết quả sau khi sửa' : 'Tự đoán kết quả') +
+      '</summary><form><label>Máy sẽ in gì?<textarea rows="2" spellcheck="false" ' +
+      'autocapitalize="off" placeholder="Viết mỗi dòng như trên màn hình"></textarea></label>' +
+      '<button type="submit" class="btn">Kiểm tra</button><output aria-live="polite"></output></form>';
+    const form = prompt.querySelector('form');
+    const guess = form.querySelector('textarea');
+    const result = form.querySelector('output');
+    const lines = value => value.trim().split(/\r?\n/).map(line => line.trim());
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const actual = lines(guess.value);
+      const goal = lines(expected);
+      const diff = goal.findIndex((line, i) => line !== actual[i]);
+      if (!guess.value.trim()) {
+        result.textContent = 'Bạn thử gõ dòng đầu tiên nhé.';
+        guess.focus();
+      } else if (diff < 0 && goal.length === actual.length) {
+        result.textContent = 'Đúng rồi! Mở lời giải để đối chiếu cách tính.';
+      } else if (actual.length !== goal.length) {
+        result.textContent = 'Bạn viết ' + actual.length + ' dòng. Máy in ' + goal.length +
+          ' dòng. Hãy xem lại vị trí xuống dòng.';
+      } else {
+        result.textContent = 'Thử xem lại dòng ' + (diff + 1) +
+          '. Kiểm tra cả chữ hoa, dấu cách và giá trị lúc in.';
+      }
+    });
+    guess.addEventListener('input', function () { result.textContent = ''; });
+    answer.before(prompt);
+  });
   var lessonId = document.body.getAttribute('data-lesson');
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -64,7 +128,7 @@
   /* ---------- Mở / đóng tất cả lời giải ---------- */
   document.querySelectorAll('.btn-toggle-all').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var all = Array.prototype.slice.call(document.querySelectorAll('details.solution, details.answer'));
+      var all = Array.prototype.slice.call(document.querySelectorAll('details.solution, details.answer, details.practice-result'));
       var open = !all.every(function (d) { return d.open; });
       all.forEach(function (d) { d.open = open; });
       btn.textContent = open ? 'Đóng tất cả lời giải' : 'Mở tất cả lời giải';

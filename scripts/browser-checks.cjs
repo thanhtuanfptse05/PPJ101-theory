@@ -5,6 +5,24 @@ const browser=process.env.PPJ_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Ap
 const base='http://127.0.0.1:8765';
 const cases=[
  {name:'lesson',url:base+'/bai/v1-3-3.html',file:'bai/v1-3-3.html',test:`
+const practice=document.querySelector('.practice');
+const answers=[...practice.querySelectorAll('.practice-result')];
+check('Hai kết quả ẩn trước khi tự đoán',answers.length===2&&answers.every(d=>!d.open));
+answers[0].querySelector('summary').click();
+check('Mở riêng lời giải bản đầu',answers[0].open&&!answers[1].open&&answers[0].querySelector('.language-plaintext').textContent==='an23');
+answers[1].querySelector('summary').click();
+check('Mở bản sửa và xem đúng dòng đã đổi',answers[1].open&&answers[1].querySelector('mark').textContent.includes('linh@uni.vn')&&answers[1].querySelector('.language-plaintext').textContent==='linh');
+check('Cả hai bản có nút tải tệp và sao chép',practice.querySelectorAll('a[download="Main.java"][href^="blob:"]').length===2&&practice.querySelectorAll('.code-block:has(.language-java) button').length===2);
+check('Không còn dấu giữ chỗ trong bài',!document.querySelector('.lesson').textContent.includes('PRACTICEHERE'));
+const guesses=[...practice.querySelectorAll('.predict')];
+function tryGuess(idx, text) {
+  const box=guesses[idx];box.open=true;box.querySelector('textarea').value=text;
+  box.querySelector('button').click();return box.querySelector('output').textContent;
+}
+check('Đoán sai thì có gợi ý dòng cần xem',tryGuess(0,'an').includes('dòng 1'));
+check('Nhận ra dự đoán thừa dòng',tryGuess(0,'a\\nb').includes('Máy in 1 dòng'));
+check('Nhận dự đoán đúng cả hai bản',tryGuess(0,'an23').includes('Đúng rồi')&&tryGuess(1,'linh').includes('Đúng rồi'));
+answers.forEach(d=>d.open=false);
 const done=document.querySelector('.btn-done'),old=done.classList.contains('is-done');done.click();
 check('Đánh dấu đã học thay đổi trạng thái',done.classList.contains('is-done')!==old);
 check('Tiến độ dùng khóa PPJ101',JSON.parse(localStorage.getItem('ppj101-done')).includes('v1-3-3')!==old);done.click();
@@ -27,7 +45,7 @@ check('Bài có đủ10vídụ và6đápán',document.querySelectorAll('.box-exa
 const all=[];
 for(const c of cases){
  let html=fs.readFileSync(path.join(root,'dist',c.file),'utf8');
- // base dùng đúng URL bản deploy để giữ cách resolve tài nguyên tương đối trong trang.
+ // Dùng URL của trang để giữ cách phân giải các đường dẫn tương đối.
  html=html.replace('<head>','<head><base href="'+c.url+'">');
  const test=`<script>addEventListener('load',()=>{const results=[];function check(name,ok){results.push({name,ok:!!ok});}try{${c.test}}catch(e){results.push({name:'JavaScript exception',ok:false,error:String(e)});}const out=document.createElement('pre');out.id='PPJ_TEST_RESULT';out.textContent=JSON.stringify(results);document.body.appendChild(out);});</script>`;
  html=html.replace('</body>',test+'</body>');

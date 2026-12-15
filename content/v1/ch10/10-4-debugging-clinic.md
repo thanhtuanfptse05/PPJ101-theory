@@ -15,19 +15,53 @@ next: [v1-11-1]
 
 # 10.4 Giả thuyết, sửa lỗi và hồi quy (Debugging Clinic)
 
-:::summary Tóm tắt 1 phút
-Gỡ lỗi có hệ thống là tìm nguyên nhân từ bằng chứng, không thay mã ngẫu nhiên đến khi một input chạy được. Ta tái hiện lỗi nhỏ nhất, dự đoán trạng thái, đặt giả thuyết và thực hiện kiểm phân biệt. Mỗi sửa đổi đi cùng ca hồi quy và ghi chú vì sao đúng.
+## Thử ngay · Tìm vì sao số lớn nhất lại không có trong dãy
+
+Hai điểm là -5 và -2. Bạn biết số lớn hơn là -2, nhưng thử xem đoạn mã đang chọn gì. Đừng sửa nhiều dòng một lúc; hãy tìm giá trị khởi đầu đáng nghi.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int[] scores = { -5, -2 };
+        int max = 0;
+        for (int value : scores) {
+            if (value > max) max = value;
+        }
+        System.out.println("Lớn nhất: " + max);
+    }
+}
+```
+
+```text
+Lớn nhất: 0
+```
+
+Với max bằng 0, cả -5 và -2 đều không lớn hơn max. Vì vậy không lần nào gán lại và kết quả giữ 0, dù dãy không có số 0.
+
+Đây là một giả thuyết cụ thể: chương trình ngầm nghĩ max có thể bắt đầu từ 0. Dữ liệu toàn âm giúp bạn thử và bác bỏ giả thuyết ấy.
+
+**Thử sửa.** Đổi `int max = 0;` thành `int max = scores[0];`. Vì sao dùng số đầu thật trong dãy lại sửa được ví dụ này?
+
+```text
+Lớn nhất: -2
+```
+
+Bắt đầu từ -5 thì giá trị -2 lớn hơn nó và được chọn. Cách sửa này cần mảng không rỗng vì có đọc scores[0]. Một lần sửa đúng phải nói cả lý do lẫn điều kiện, rồi thử lại các ca cũ.
+
+:::summary Bài này giúp bạn làm gì?
+Gỡ lỗi là tìm nguyên nhân từ dữ liệu và từng bước chạy. Bạn sẽ giữ ca làm sai, đặt giả thuyết có thể kiểm, sửa một nguyên nhân rồi chạy lại. Nhật ký ngắn nhưng cụ thể có ích hơn việc đổi mã ngẫu nhiên cho tới khi một input chạy được.
 :::
-:::goals Học xong làm được
-- Viết debugging log gồm expected/actual, giả thuyết, thí nghiệm và sửa.
-- Dùng print/debugger/bảng vết để tìm trạng thái lệch đầu tiên.
-- Kiểm và sửa gợi ý AI với cùng chuẩn bằng chứng như mã tự viết.
+:::goals Học xong, bạn tự làm được
+- Ghi rõ expected, actual, giả thuyết và kết quả thử.
+- Dùng bảng vết hoặc công cụ để tìm bước đầu đi lệch.
+- Giữ ca hồi quy và giải thích được bản sửa, kể cả mã được AI gợi ý.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-10-3]].
 :::
-:::intuition Bức tranh lớn
-Một thiết bị hỏng có nhiều bộ phận; thay tất cả cùng lúc khiến không biết bộ phận nào là nguyên nhân. Trong mã cũng vậy: sửa một giả thuyết có căn cứ, chạy lại ca lỗi rồi kiểm phần còn lại.
+:::intuition Hình dung trước khi đọc tên gọi
+Một thiết bị có nhiều bộ phận. Nếu đổi hết cùng lúc, bạn khó biết cái gì gây lỗi. Với mã cũng vậy: chọn một nguyên nhân có lý do, thử một ca phân biệt rồi mới sửa.
 :::
 :::figure v1-10-4-h1
 Mỗi bước tạo thông tin giúp quyết định bước sau, không sửa ngẫu nhiên.
@@ -36,7 +70,7 @@ Mỗi bước tạo thông tin giúp quyết định bước sau, không sửa n
 ## 1. Quy trình gỡ lỗi theo giả thuyết
 
 :::definition Quy trình gỡ lỗi theo giả thuyết
-Reproduce: lưu input và lệnh gây sai. Localize: thu nhỏ case và tìm điểm state đầu tiên khác expected. Hypothesize: nêu một nguyên nhân có thể bị bác bỏ. Experiment: quan sát biến hoặc chạy case phân biệt. Repair: sửa nguyên nhân tối thiểu. Verify: chạy test lỗi và hồi quy. Không biến bước “giả thuyết” thành khẳng định khi chưa thử.
+Bắt đầu bằng tái hiện (reproduce): giữ input và lệnh làm sai. Tiếp theo thu nhỏ dữ liệu, tìm bước đầu khác với dự đoán. Viết giả thuyết (hypothesis), rồi chọn quan sát hoặc input có thể xác nhận hay bác nó. Sau đó sửa và kiểm lại. Đừng bỏ bước thử để gọi một phỏng đoán là nguyên nhân chắc chắn.
 :::
 :::figure v1-10-4-h2
 Trạng thái đầu tiên sai là cho phép i=n đi vào thân.
@@ -45,51 +79,51 @@ Trạng thái đầu tiên sai là cho phép i=n đi vào thân.
 ## 2. Chọn công cụ quan sát
 
 :::definition Chọn công cụ quan sát
-Print debugging in tên biến, chỉ số và giai đoạn; log vào stderr khi stdout phải giữ định dạng chấm bài. Debugger cho breakpoint, step into/over và xem biến/stack. Visualizer hữu ích cho alias và recursion. Chọn chỗ trước/sau cập nhật nghi ngờ, không in vô số dòng thiếu nhãn. Xóa/giới hạn log tạm trước bàn giao.
+Bạn có thể in tên biến, chỉ số và thời điểm để theo dõi. Khi stdout phải đúng định dạng bài, dùng stderr cho log tạm. Debugger cho đặt điểm dừng (breakpoint), đi từng bước và nhìn biến/stack; visualizer giúp nhìn tham chiếu hoặc đệ quy. Chọn vài chỗ trước và sau cập nhật nghi ngờ, thay vì in tràn lan thiếu nhãn. Nhớ dọn log tạm trước nộp.
 :::
 
 ## 3. Từ triệu chứng đến nguyên nhân
 
 :::definition Từ triệu chứng đến nguyên nhân
-ArrayIndexOutOfBoundsException là triệu chứng; nguyên nhân có thể i<=n hoặc i+1 khi đã ở ô cuối. Tổng sai có thể do sentinel bị cộng, reset sum trong vòng hoặc tràn kiểu. Dùng bảng vết cho dữ liệu nhỏ để xác định bước đầu sai; đừng chỉ chỉnh dòng println vì output hiển thị sai.
+ArrayIndexOutOfBoundsException cho biết chỗ đọc sai, nhưng nguyên nhân có thể là i <= n hoặc dùng i + 1 lúc đã ở ô cuối. Tổng sai có thể do cộng cả sentinel, đặt lại sum trong vòng hoặc tràn kiểu. Hãy dùng dữ liệu nhỏ để tìm trạng thái đầu tiên sai. Dòng println chỉ bộc lộ kết quả; không phải cứ in sai là sửa nó.
 :::
 
 ## 4. Debugging log và bằng chứng sửa
 
 :::definition Debugging log và bằng chứng sửa
-Log gồm ID/test, expected, actual, giả thuyết, quan sát, thay đổi và kết quả trước/sau. Ví dụ AGE18: expectedADULT, actualMINOR; giả thuyết > thay>=; xem nhánh tại18; sửa>=; ca17/18/19 đều đúng. Giữ test cũ, không đổi expected để hợp thức hóa output sai.
+Nhật ký gỡ lỗi (debugging log) nên có ca thử, expected, actual, giả thuyết, quan sát, thay đổi và kết quả trước/sau. Ví dụ tuổi 18 mong ADULT nhưng nhận MINOR; thấy điều kiện > thay >=; sửa rồi thử 17, 18, 19. Giữ expected theo đề, không sửa nó chỉ để test trông như đạt.
 :::
 
 ## 5. Repair mã AI và phản biện
 
 :::definition Repair mã AI và phản biện
-Xem mã AI như một đề xuất chưa được chứng minh. Đọc theo đặc tả và dependencies; kiểm compiler/API trước, rồi dữ liệu thường/sai/biên. Có thể bác bỏ gợi ý không phù hợp thay vì sửa theo mọi lời AI. Trong hoạt động được phép, bản khai nêu phần gợi ý, test thất bại và sửa do người học giải thích; quy định cấm AI ở Lab/PT/PE/viva vẫn giữ.
+Mã AI cũng cần cách kiểm như mã tự viết: đọc theo yêu cầu, tra API và dependencies, compile rồi thử thường/sai/biên. Có thể bác gợi ý không phù hợp thay vì làm theo mọi lời sửa. Trong hoạt động được phép, khai báo phần gợi ý, ca thất bại và phần bạn sửa được giải thích. Các quy định không AI trong Lab/PT/PE/viva vẫn giữ nguyên.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Sửa có thể kiểm chứng bằng ca phân biệt
-**Điều kiện.** Có test tái hiện trước sửa, expected từ đặc tả, thay đổi nguyên nhân được giải thích và bộ test cũ được giữ.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Có ca tái hiện trước sửa, expected từ đề, thay đổi có lý do và giữ các test cũ.
 
-**Kết luận.** Kết quả trước/sau cho thấy sửa giải quyết ca lỗi đã biết và chưa phá hành vi trên các ca hồi quy đã chạy.
+**Điều bạn có thể tin vào.** Bạn có bằng chứng rằng bản sửa xử lý ca lỗi đã biết và chưa phá các ca hồi quy đã chạy.
 
-**Nếu bỏ điều kiện.** Đổi cả thuật toán và expected cùng lúc rồi chỉ thử một input mới không chứng minh bug cũ đã được xử lý.
+**Nếu làm sai điều kiện.** Đổi thuật toán lẫn expected rồi chỉ thử input mới không cho biết bug cũ đã được sửa hay bị che.
 :::
-:::proof Giải thích quy tắc
-Ca lỗi cố định cô lập sự khác biệt giữa hai phiên bản. Test cũ phát hiện một phần tác dụng ngoài ý muốn; kết luận vẫn giới hạn theo phạm vi kiểm, không hứa không còn mọi bug.
+:::proof Giải thích bằng những bước bạn vừa làm
+Ca cố định giúp so hai phiên bản trên cùng điều kiện. Ca cũ giúp phát hiện một phần tác dụng ngoài ý muốn. Kết luận vẫn theo những gì đã kiểm, không biến một bản sửa thành cam kết không còn bug nào.
 :::
 :::figure v1-10-4-h3
 Đổi expected theo code sai sẽ làm mất khả năng phát hiện bug.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Ghi input tối thiểu và output mong/nhận được.
-2. Lập bảng vết hoặc breakpoint ở state nghi sai đầu tiên.
-3. Viết giả thuyết và case có thể phân biệt đúng/sai giả thuyết.
-4. Sửa một nguyên nhân, không nới oracle hoặc xóa test.
-5. Chạy lỗi cũ + hồi quy; ghi giải thích và dọn log tạm.
+:::strategy Làm lần lượt, đừng đoán
+1. Ghi input nhỏ nhất làm sai và kết quả mong/nhận.
+2. Dừng hoặc vết ở trạng thái đầu tiên đáng nghi.
+3. Nêu một giả thuyết, chọn quan sát hoặc ca có thể phân biệt nó.
+4. Sửa nguyên nhân, không sửa expected hay xóa test.
+5. Chạy ca lỗi và ca cũ, ghi lý do rồi dọn log tạm.
 :::
 :::figure v1-10-4-h4
 Ghi rõ điều được giữ, điều bị bác và test chứng minh thay đổi.
@@ -98,9 +132,7 @@ Ghi rõ điều được giữ, điều bị bác và test chứng minh thay đ�
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Khởi tạo max không theo miền {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống khởi tạo max không theo miền.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { -9, -4 };
@@ -118,25 +150,15 @@ System.out.println(before);
 System.out.print(after);
 ```
 
-:::solution 
-**Nhận dạng.** Case toàn âm phân biệt giả thuyết max=0.
+:::solution
+Với [-9, -4], max đúng phải là -4. before giữ 0 vì không số âm nào lớn hơn 0. after bắt đầu bằng -9, một phần tử thật, rồi cập nhật -4. Cần nói rõ mảng không rỗng trước khi lấy a[0].
 
-**Giải.**
-
-1. Expected−4 vì nó là phần tử lớn nhất.
-2. Before không bao giờ nhận giá trị âm nên0.
-3. Khởi tạo từ ô thật cho after−4; cần n>0.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `0` rồi `-4`.
+**Kết quả để đối chiếu.** Chương trình in: `0` rồi `-4`.
 :::
 
 :::
 :::example Ví dụ 2 — Lệch biên vòng lặp {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống lệch biên vòng lặp.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 2, 5 };
@@ -156,24 +178,15 @@ for (int i = 0; i < a.length; i++) fixed += a[i];
 System.out.print(fixed);
 ```
 
-:::solution 
-**Nhận dạng.** i=n là trạng thái đầu tiên không có ô.
+:::solution
+Vòng cũ vẫn chạy khi i bằng length là 2, nhưng không có ô a[2]. Catch cho bạn thấy BAD_BOUND. Sửa <= thành < chỉ đọc ô 0 và 1, cộng 2 + 5 = 7.
 
-**Giải.**
-
-1. Vòng cũ vào i2 với length2, gây lỗi.
-2. Sửa dấu<= thành<, chỉ cộng ô0 và1:2+5=7.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `BAD_BOUND` rồi `7`.
+**Kết quả để đối chiếu.** Chương trình in: `BAD_BOUND` rồi `7`.
 :::
 
 :::
 :::example Ví dụ 3 — Sentinel bị cộng nhầm {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống sentinel bị cộng nhầm.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] in = { 3, 1, -1 };
@@ -196,24 +209,15 @@ System.out.println(before);
 System.out.print(after);
 ```
 
-:::solution 
-**Nhận dạng.** Sentinel là điều khiển, không phải dữ liệu.
+:::solution
+Bản đầu cộng x rồi mới kiểm -1, nên tổng thành 3 + 1 - 1 = 3. Bản sau kiểm sentinel trước, chỉ cộng dữ liệu 3 và 1, được 4. Thứ tự kiểm và cập nhật chính là nguyên nhân.
 
-**Giải.**
-
-1. Bản trước cộng3+1−1=3.
-2. Bản sau kiểm−1 trước cộng nên chỉ3+1=4.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `3` rồi `4`.
+**Kết quả để đối chiếu.** Chương trình in: `3` rồi `4`.
 :::
 
 :::
 :::example Ví dụ 4 — So chuỗi theo tham chiếu {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống so chuỗi theo tham chiếu.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 String x = new String("yes");
@@ -223,24 +227,15 @@ System.out.println(x == "yes");
 System.out.print(x.equals("yes"));
 ```
 
-:::solution 
-**Nhận dạng.** Hai đối tượng có thể cùng chữ.
+:::solution
+new String("yes") tạo đối tượng khác literal dù cùng chữ. == hỏi có cùng tham chiếu nên false; equals hỏi cùng nội dung nên true. Sửa theo câu hỏi của đề, không theo việc một ví dụ literal tình cờ cho == đúng.
 
-**Giải.**
-
-1. new String tạo đối tượng khác literal.
-2. == sai đồng nhất nhưng equals đúng nội dung; sửa theo yêu cầu so chữ.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `false` rồi `true`.
+**Kết quả để đối chiếu.** Chương trình in: `false` rồi `true`.
 :::
 
 :::
 :::example Ví dụ 5 — Chia nguyên sai thứ tự ép {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống chia nguyên sai thứ tự ép.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int s = 9,
@@ -251,24 +246,15 @@ System.out.println((double) (s / n));
 System.out.print((double) s / n);
 ```
 
-:::solution 
-**Nhận dạng.** Ép sau chia không khôi phục phần đã mất.
+:::solution
+s / n thực hiện với hai int trước nên được 4; cast sau đó chỉ cho 4.0. Ép s sang double trước chia thì 9.0 / 2 cho 4.5. Phải sửa vị trí chọn phép chia, không thêm chữ vào dòng in.
 
-**Giải.**
-
-1. s/n là int4 rồi mới thành4.0.
-2. Ép s trước chia cho4.5; đây là thay nguyên nhân chọn phép chia.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `4.0` rồi `4.5`.
+**Kết quả để đối chiếu.** Chương trình in: `4.0` rồi `4.5`.
 :::
 
 :::
 :::example Ví dụ 6 — Clone để ngăn tác dụng phụ {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống clone để ngăn tác dụng phụ.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] original = { 4, 8 };
@@ -288,24 +274,15 @@ copy[0] = 0;
 System.out.print(Arrays.toString(source));
 ```
 
-:::solution 
-**Nhận dạng.** Yêu cầu giữ đầu vào nhưng code dùng alias.
+:::solution
+alias trỏ cùng mảng original nên sửa alias[0] làm bản gốc thành [0, 8]. copy là clone của source nên sửa ô bản sao không đổi source, vẫn [4, 8]. Dùng ca này khi yêu cầu nói không được làm đổi đầu vào.
 
-**Giải.**
-
-1. alias=original cùng mảng nên làm hỏng ô0 gốc.
-2. clone tạo ô độc lập; source vẫn[4,8].
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `[0, 8]` rồi `[4, 8]`.
+**Kết quả để đối chiếu.** Chương trình in: `[0, 8]` rồi `[4, 8]`.
 :::
 
 :::
 :::example Ví dụ 7 — Bộ hồi quy sau sửa ngưỡng {level=3 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống bộ hồi quy sau sửa ngưỡng.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] ages = { 17, 18, 19 };
@@ -319,27 +296,20 @@ for (int i = 0; i < ages.length; i++) {
 }
 ```
 
-:::solution 
-**Nhận dạng.** Ca18 bắt bug, hai ca lân cận ngăn sửa quá tay.
+:::solution
+Giữ expected là MINOR, ADULT, ADULT cho 17, 18, 19 theo quy định. Mỗi lượt so got trước rồi mới in. Ca 18 bắt lỗi ngưỡng; hai ca lân cận giúp tránh một cách sửa quá tay làm hỏng phía khác.
 
-**Giải.**
-
-1. Giữ expected theo đặc tả.
-2. Chạy17/18/19 sau sửa>=; mỗi dòng có nhãn input để tái hiện.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `17:MINOR` rồi `18:ADULT` rồi `19:ADULT`.
+**Kết quả để đối chiếu.** Chương trình in: `17:MINOR` rồi `18:ADULT` rồi `19:ADULT`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Thay nhiều đoạn rồi không biết vì sao hết lỗi. **Đúng:** Thử giả thuyết có case phân biệt và thay đổi tối thiểu.
-- **Sai:** Sửa expected để test xanh. **Đúng:** Giữ oracle theo đặc tả, sửa implementation.
-- **Sai:** Để log tạm vào stdout bài chấm. **Đúng:** Dùng stderr khi debug và dọn trước bàn giao.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Đổi nhiều chỗ rồi chỉ nói hết lỗi. **Hãy sửa thế này:** Thử một giả thuyết bằng chứng cứ rõ và thay đổi nhỏ.
+- **Dễ viết nhầm:** Sửa expected cho khớp mã. **Hãy sửa thế này:** Expected theo đề; implementation mới là phần cần xem lại.
+- **Dễ viết nhầm:** Để log tạm chen vào stdout lúc nộp. **Hãy sửa thế này:** Chọn stderr khi cần và dọn log trước bàn giao.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -352,16 +322,17 @@ for (int i = 0; i < ages.length; i++) {
 Dùng kiến thức này ở [[v1-11-1]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Log | Ghi gì |
+:::formulas Mở lại khi bạn quên cú pháp
+| Bước | Ghi hoặc làm gì? |
 |---|---|
-| Reproduce | Lệnh, input, expected, actual |
-| Hypothesis | Nguyên nhân có thể bác bỏ |
-| Experiment | State/trace/case phân biệt |
-| Repair | Diff nhỏ và lý do |
-| Verify | Lỗi cũ + regression; giới hạn kết luận |
+| Tái hiện | Lệnh, input, expected, actual |
+| Giả thuyết | Một nguyên nhân có thể kiểm |
+| Thử | Quan sát biến, vết hoặc ca phân biệt |
+| Sửa | Thay đổi nhỏ và lý do |
+| Kiểm lại | Ca lỗi và các ca cũ liên quan |
+| Kết luận | Nêu phạm vi đã kiểm và giới hạn |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -378,52 +349,46 @@ Dùng kiến thức này ở [[v1-11-1]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Dòng println sai output có luôn là nguyên nhân?
+Thấy output sai có phải luôn sửa println không?
 
 :::answer Không
-State có thể đã sai từ trước; tìm bước đầu lệch.
+Không. Dữ liệu có thể sai từ trước; hãy tìm bước đầu nó lệch khỏi dự đoán.
 :::
-
 :::
 :::quiz Câu 2
-Muốn bắt max=0 sai nên chọn dữ liệu nào?
+Muốn bắt lỗi max = 0 thì chọn dãy nào nhạy nhất?
 
 :::answer Toàn âm không rỗng
-0 ngoài dữ liệu sẽ lộ rõ giả định sai.
+Dãy toàn âm và không rỗng: nó làm lộ việc 0 không thuộc dữ liệu mà vẫn bị giữ.
 :::
-
 :::
 :::quiz Câu 3
-3,1 với sentinel−1 có tổng dữ liệu bao nhiêu?
+Dữ liệu 3, 1 kết thúc bằng sentinel -1 có tổng bao nhiêu?
 
 :::answer 4
-Sentinel không tính vào tổng.
+Là 4. Sentinel là dấu điều khiển, không phải số đưa vào tổng.
 :::
-
 :::
 :::quiz Câu 4
-(double)(9/2) có bằng4.5?
+(double) (9 / 2) có cho 4.5 không?
 
 :::answer Không,4.0
-Phép chia nguyên thực hiện trước cast.
+Không. Chia nguyên đã cho 4 trước, rồi mới thành 4.0.
 :::
-
 :::
 :::quiz Câu 5
-Sau sửa ca lỗi có cần test cũ không?
+Chạy lại ca lỗi đã qua thì còn cần ca cũ không?
 
 :::answer Có
-Để tìm tác dụng ngoài ý muốn của thay đổi.
+Có. Một sửa đổi có thể làm hỏng hành vi từng đúng ở nơi khác.
 :::
-
 :::
 :::quiz Câu 6
-Log “đã sửa” đã đủ chưa?
+Nhật ký chỉ viết đã sửa có đủ không?
 
 :::answer Chưa
-Cần input, expected/actual, nguyên nhân, thay đổi và kết quả kiểm.
+Chưa. Người đọc cần input, expected/actual, nguyên nhân, thay đổi và kết quả kiểm để hiểu bản sửa.
 :::
-
 :::
 
 ## Nguồn đối chiếu

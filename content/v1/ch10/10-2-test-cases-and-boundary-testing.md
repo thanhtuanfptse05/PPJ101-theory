@@ -15,19 +15,54 @@ next: [v1-10-3]
 
 # 10.2 Ca kiểm thử và kịch bản lặp lại (Test Cases and Boundary Testing)
 
-:::summary Tóm tắt 1 phút
-Ca kiểm thử gồm điều kiện đầu, input, kết quả mong đợi và kết quả thực tế. Chia lớp tương đương và thử biên giúp chọn dữ liệu có lý do. Kịch bản lặp lại được biến quan sát một lần thành bằng chứng có thể kiểm lại sau mỗi sửa mã.
+## Thử ngay · Một ca thử tìm ra dấu so sánh sai
+
+Quy định từ 18 tuổi là người lớn. Bạn đã viết một điều kiện và muốn kiểm đúng ngay mốc 18. Đoán dòng Đạt sẽ là true hay false.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int age = 18;
+        String actual = age > 18 ? "ADULT" : "MINOR";
+        String expected = "ADULT";
+        System.out.println("Nhận: " + actual);
+        System.out.println("Đạt: " + actual.equals(expected));
+    }
+}
+```
+
+```text
+Nhận: MINOR
+Đạt: false
+```
+
+expected được viết từ quy định: tuổi 18 phải là ADULT. Điều kiện age > 18 lại không nhận chính 18 nên actual thành MINOR.
+
+equals so hai kết quả và trả false. Test có ích vì nó giữ câu trả lời theo đề, thay vì đổi expected cho khớp đoạn mã đang sai.
+
+**Thử sửa.** Đổi `age > 18` thành `age >= 18`. Một dấu = thay đổi điều gì ngay ở tuổi 18?
+
+```text
+Nhận: ADULT
+Đạt: true
+```
+
+Dùng >= nhận cả đúng mốc 18. actual thành ADULT và phép so trả true. Sau khi sửa ca này, bạn còn cần thử các ca khác như 17, 19 và tuổi ngoài miền.
+
+:::summary Bài này giúp bạn làm gì?
+Bạn sẽ tự chọn ca kiểm có lý do, nhất là những giá trị sát nơi hành vi đổi. Mỗi test cần kết quả mong đợi độc lập và cách báo thất bại rõ. Chạy lại test cũ sau khi sửa giúp biết bạn có làm hỏng phần từng đúng không.
 :::
-:::goals Học xong làm được
-- Chọn test valid/invalid/boundary từ đặc tả.
-- Viết oracle độc lập và chạy test lặp lại có báo lỗi.
-- Phân biệt kiểm đơn vị, tích hợp, bao phủ và chứng minh đúng.
+:::goals Học xong, bạn tự làm được
+- Viết input, expected và lý do cho test.
+- Chọn ca hợp lệ, không hợp lệ, biên và dữ liệu rỗng.
+- Chạy test lặp lại, phân biệt các mức kiểm và giới hạn kết luận.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-10-1]].
 :::
-:::intuition Bức tranh lớn
-Thử cửa bằng một người đi qua chưa chứng minh mọi người đều qua được. Hãy thử vừa đủ rộng, sát mép và trường hợp bị cấm. Trong chương trình, các điểm sát dấu<,<=,>= thường lộ lỗi hơn nhiều input trung bình giống nhau.
+:::intuition Hình dung trước khi đọc tên gọi
+Thử ngưỡng 18 chỉ bằng tuổi 30 thường không bắt được > viết nhầm thành >=. Nhưng tuổi 18 sẽ phân biệt ngay hai cách. Chọn dữ liệu không chỉ để thấy chương trình chạy, mà còn để thử đúng điều bạn nghi ngờ.
 :::
 :::figure v1-10-2-h1
 Expected phải có nguồn độc lập với đoạn code đang thử.
@@ -36,7 +71,7 @@ Expected phải có nguồn độc lập với đoạn code đang thử.
 ## 1. Ca kiểm và oracle
 
 :::definition Ca kiểm và oracle
-Một test case ghi ID, tiền trạng thái, input, expected, actual và pass/fail. Oracle là căn cứ xác định expected từ đặc tả hoặc cách tính độc lập; không sao chính công thức đang nghi sai vào expected. Cùng input cần cùng môi trường/locale/seed khi có yếu tố tương ứng; không so thời gian hoặc địa chỉ đối tượng không ổn định như output chuẩn.
+Một ca kiểm (test case) ghi dữ liệu ban đầu, input, kết quả mong đợi expected và kết quả thực actual. Nguồn cho expected gọi là oracle: lấy từ đặc tả hoặc một cách tính độc lập. Nếu dùng chính hàm đang kiểm để tạo expected, cùng một lỗi có thể làm cả hai giống nhau. Muốn lặp lại được, giữ ổn định môi trường cần thiết như locale hoặc seed; đừng so địa chỉ đối tượng hay thời gian thay đổi như một kết quả cố định.
 :::
 :::figure v1-10-2-h2
 Ba điểm sát ngưỡng phân biệt > với >=.
@@ -45,51 +80,51 @@ Ba điểm sát ngưỡng phân biệt > với >=.
 ## 2. Lớp tương đương và biên
 
 :::definition Lớp tương đương và biên
-Chia miền theo hành vi dự kiến: tuổi0..17,18..120 hợp lệ nhưng khác nhánh; ngoài0..120 không hợp lệ. Chọn đại diện mỗi lớp và các điểm sát biên −1,0,1;17,18,19;119,120,121 theo phạm vi. Biên cấu trúc gồm mảng0/1 phần tử, chuỗi rỗng, khóa đầu/cuối/không có; không chỉ biên số.
+Với tuổi 0..120 và mốc trưởng thành 18, có các nhóm hành vi khác nhau: 0..17, 18..120 và ngoài miền. Chọn đại diện mỗi nhóm gọi là chia lớp tương đương (equivalence partition). Thử sát mép như -1, 0, 1; 17, 18, 19; 119, 120, 121 là kiểm giá trị biên (boundary testing). Biên cũng có thể là mảng 0/1 ô, chuỗi rỗng hay khóa nằm cuối dãy, không chỉ một ngưỡng số.
 :::
 
 ## 3. Kiểm đơn vị và tích hợp
 
 :::definition Kiểm đơn vị và tích hợp
-Unit test kiểm method/lớp nhỏ độc lập với dữ liệu cố định. Integration test kiểm các phần nối nhau như parse→service→format. Console test có thể truyền chuỗi vào Scanner hoặc pipe dữ liệu đầu vào và so stdout, stderr/exit theo hợp đồng. Không bắt buộc thêm JUnit cho bài này; điều kiện if rồi throw AssertionError đủ tạo kiểm tra tự động rõ.
+Gọi classify(age) để thử riêng là kiểm đơn vị (unit test). Kiểm cả bước đổi chuỗi rồi phân loại là kiểm tích hợp (integration test). Với console, có thể đưa chuỗi cố định vào Scanner hoặc truyền dữ liệu cho chương trình rồi so đầu ra, stderr và mã thoát theo yêu cầu. Bài này chưa cần cài JUnit; if kiểm kết quả rồi throw AssertionError khi sai cũng tạo được test tự động rõ ràng.
 :::
 
 ## 4. Bao phủ và hạn chế
 
 :::definition Bao phủ và hạn chế
-Statement coverage hỏi dòng đã chạy; branch coverage hỏi mọi kết quả nhánh đã đi; không đồng nghĩa mọi tổ hợp điều kiện hoặc mọi input. Một lỗi có thể còn dù đạt100% branch coverage. Test hữu hạn chứng minh hành vi trên ca đã thử; để lập luận toàn miền cần đặc tả, bất biến và lý do đúng. Không dùng tỷ lệ coverage như cam kết tuyệt đối.
+Biết mọi dòng đã chạy là độ bao phủ câu lệnh; biết mỗi nhánh đã đi cả hai phía là độ bao phủ nhánh. Chúng không có nghĩa mọi input hay mọi tổ hợp điều kiện đều đã được thử. Dù đạt 100% nhánh vẫn có thể còn lỗi. Test hữu hạn cho bằng chứng trên các ca ấy; muốn nói về toàn miền còn cần đặc tả và lập luận như bất biến, không chỉ tỷ lệ coverage.
 :::
 
 ## 5. Hồi quy và báo cáo lặp lại
 
 :::definition Hồi quy và báo cáo lặp lại
-Regression test chạy lại test cũ sau thay đổi để phát hiện hành vi từng đúng bị hỏng. Khi tìm bug, giữ input tối thiểu làm sai thành test mới. Script phải thất bại rõ nếu output không khớp; chỉ in “PASS” không điều kiện không phải test. Ghi JDK, lệnh, input, expected, actual và log đủ tái hiện.
+Sau khi đổi mã, chạy lại các ca từng đúng gọi là kiểm thử hồi quy (regression test). Khi một input tìm ra bug, giữ nó làm ca mới. Script phải thực sự so actual với expected và báo thất bại nếu khác; in PASS không điều kiện không phải test. Lưu lệnh, JDK, dữ liệu và kết quả để người khác thử lại được.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Đạt test không suy ra đúng mọi input
-**Điều kiện.** T là tập hữu hạn ca test của một chương trình trên miền có thêm các input ngoài T.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Bạn thử một tập hữu hạn T, còn miền chương trình có những input khác ngoài T.
 
-**Kết luận.** Đạt mọi ca trong T cho bằng chứng trên T; không tự suy ra đúng toàn miền hoặc đúng đặc tả còn thiếu.
+**Điều bạn có thể tin vào.** Đạt tất cả ca trong T chỉ xác nhận hành vi đã quan sát ở T, chưa tự chứng minh mọi input đúng.
 
-**Nếu bỏ điều kiện.** Hàm hardcode đúng các input mẫu vẫn có thể sai ngay input kế tiếp. Một điều kiện sai >18 vẫn qua test tuổi30.
+**Nếu làm sai điều kiện.** Một hàm ghi sẵn đúng các mẫu vẫn có thể sai mẫu kế tiếp. Điều kiện >18 có thể qua tuổi 30 nhưng sai ở 18.
 :::
-:::proof Giải thích quy tắc
-Các ca ngoài T chưa được quan sát; nhiều chương trình khác nhau có thể cho cùng kết quả trên T nhưng khác ở ngoài T. Chọn biên và lớp giúp tăng sức phát hiện, không biến hữu hạn thành bao phủ toàn miền.
+:::proof Giải thích bằng những bước bạn vừa làm
+Nhiều đoạn mã cho cùng đáp án trên vài ca mà khác ở các ca chưa thử. Vì vậy hãy chọn biên và các nhóm hành vi để tăng khả năng tìm lỗi, đồng thời giữ kết luận đúng với phần đã kiểm.
 :::
 :::figure v1-10-2-h3
 Một unit test đúng chưa xác nhận phần parse/format đã nối đúng.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Đọc đặc tả, tách miền và hậu điều kiện trước khi nhìn triển khai.
-2. Lập bảng lớp tương đương và biên; đặt ID và expected.
-3. Chạy đơn vị trước, rồi kịch bản tích hợp/console.
-4. So actual bằng điều kiện kiểm thực sự; lỗi phải làm test fail.
-5. Thêm ca từ bug, chạy hồi quy và lưu lệnh/log.
+:::strategy Làm lần lượt, đừng đoán
+1. Viết yêu cầu và kết quả đúng trước khi nhìn cách cài.
+2. Chia nhóm input, chọn biên rồi ghi expected cho từng ca.
+3. Thử đơn vị nhỏ trước, sau đó thử đường nối và cả console.
+4. Dùng phép so thật; khác expected thì phải báo fail.
+5. Thêm ca tìm ra bug và chạy hồi quy sau mỗi sửa đổi.
 :::
 :::figure v1-10-2-h4
 Không xóa test gây phiền sau khi nó phát hiện lỗi.
@@ -98,9 +133,7 @@ Không xóa test gây phiền sau khi nó phát hiện lỗi.
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Ca thường có oracle {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống ca thường có oracle.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -109,30 +142,21 @@ static String classify(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 System.out.print(classify(30));
 ```
 
-:::solution 
-**Nhận dạng.** 30 thuộc lớp hợp lệ trưởng thành.
+:::solution
+30 nằm trong miền 0..120 và đã từ 18 trở lên. Theo đặc tả, expected là ADULT. Đây là ca thường, chưa đủ để bắt lỗi ngay mốc 18.
 
-**Giải.**
-
-1. Đặc tả0≤age≤120 và age≥18.
-2. 30 thỏa cả hai nên expectedADULT.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `ADULT`.
+**Kết quả để đối chiếu.** Chương trình in: `ADULT`.
 :::
 
 :::
-:::example Ví dụ 2 — Biên17 và18 {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống biên17 và18.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+:::example Ví dụ 2 — Biên 17 và 18 {level=2 dang=D2}
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -141,7 +165,7 @@ static String classify(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 System.out.println(classify(17));
@@ -149,24 +173,15 @@ System.out.println(classify(17));
 System.out.print(classify(18));
 ```
 
-:::solution 
-**Nhận dạng.** Hai phía ngưỡng giúp bắt dấu so sánh sai.
+:::solution
+17 chưa đạt mốc nên MINOR. 18 đã đạt mốc nên ADULT. Hai ca đứng sát nhau này phân biệt được dùng > hay >=, thay vì chỉ thử các tuổi lớn.
 
-**Giải.**
-
-1. 17 chưa đạt18 nênMINOR.
-2. 18 đạt ngưỡng nênADULT, không phảiMINOR.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `MINOR` rồi `ADULT`.
+**Kết quả để đối chiếu.** Chương trình in: `MINOR` rồi `ADULT`.
 :::
 
 :::
 :::example Ví dụ 3 — Dữ liệu không hợp lệ {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống dữ liệu không hợp lệ.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -175,7 +190,7 @@ static String classify(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 System.out.println(classify(-1));
@@ -183,24 +198,15 @@ System.out.println(classify(-1));
 System.out.print(classify(121));
 ```
 
-:::solution 
-**Nhận dạng.** Hai phía ngoài miền0..120.
+:::solution
+-1 nhỏ hơn 0 và 121 lớn hơn 120 nên đều ngoài miền. classify phải báo INVALID trước khi xét người lớn hay chưa. Đừng để một tuổi âm chỉ bị gọi là MINOR như dữ liệu hợp lệ.
 
-**Giải.**
-
-1. −1 nhỏ hơn0,121 lớn hơn120.
-2. Cả hai bị từ chối trước phân loại trưởng thành.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `INVALID` rồi `INVALID`.
+**Kết quả để đối chiếu.** Chương trình in: `INVALID` rồi `INVALID`.
 :::
 
 :::
 :::example Ví dụ 4 — Assertion kiểm thật {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống assertion kiểm thật.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -209,7 +215,7 @@ static String classify(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 String got = classify(18);
@@ -219,24 +225,15 @@ if (!got.equals("ADULT")) throw new AssertionError("age18: " + got);
 System.out.print("PASS age18");
 ```
 
-:::solution 
-**Nhận dạng.** PASS chỉ in sau điều kiện đã xác nhận.
+:::solution
+got được lấy từ chương trình, còn ADULT được chọn theo quy định tuổi 18. Nếu hai chuỗi khác nhau, test ném AssertionError và không được in PASS. Vì chúng đúng ở đây, dòng PASS mới xuất hiện.
 
-**Giải.**
-
-1. Gọi classify18 nhậnADULT.
-2. So với oracle từ đặc tả, không bằng thì ném lỗi.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `PASS age18`.
+**Kết quả để đối chiếu.** Chương trình in: `PASS age18`.
 :::
 
 :::
 :::example Ví dụ 5 — Chạy bộ ca có bảng kỳ vọng {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống chạy bộ ca có bảng kỳ vọng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -245,7 +242,7 @@ static String classify(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] in = { -1, 0, 17, 18, 120, 121 };
@@ -262,24 +259,15 @@ for (int i = 0; i < in.length; i++) {
 System.out.print(passed);
 ```
 
-:::solution 
-**Nhận dạng.** Bảng expected viết độc lập trước vòng chạy.
+:::solution
+Mảng input có sáu ca: ngoài dưới, đầu miền, trước ngưỡng, ngưỡng, cuối miền và ngoài trên. Mỗi ca so với ô expected tương ứng; đạt rồi mới tăng passed. Có một lỗi thì chương trình báo ngay, không đếm là thành công.
 
-**Giải.**
-
-1. Kiểm sáu điểm: ngoài, đầu miền, trước ngưỡng, ngưỡng, cuối miền, ngoài.
-2. Mỗi ca đạt mới tăng passed; có sai thì dừng bằng lỗi.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `6`.
+**Kết quả để đối chiếu.** Chương trình in: `6`.
 :::
 
 :::
 :::example Ví dụ 6 — Kịch bản console lặp lại {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống kịch bản console lặp lại.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -288,7 +276,7 @@ static String classify(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 Scanner sc = new Scanner("17\n18\n121\n");
@@ -299,24 +287,15 @@ while (sc.hasNextLine()) {
 }
 ```
 
-:::solution 
-**Nhận dạng.** Dữ liệu đầu vào cố định thay thao tác tay.
+:::solution
+Scanner nhận sẵn ba dòng 17, 18, 121 nên mỗi lần chạy có cùng dữ liệu. Mỗi dòng được đổi thành int rồi đưa qua classify, cho ba kết quả theo thứ tự. Đây là cách tự thử luồng đọc mà không ngồi gõ lại.
 
-**Giải.**
-
-1. Đọc từng dòng17,18,121.
-2. Mỗi dòng parse rồi gọi cùng logic; so ba dòng output.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `MINOR` rồi `ADULT` rồi `INVALID`.
+**Kết quả để đối chiếu.** Chương trình in: `MINOR` rồi `ADULT` rồi `INVALID`.
 :::
 
 :::
 :::example Ví dụ 7 — Bug cần test hồi quy {level=3 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống bug cần test hồi quy.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static String classify(int age) {
@@ -329,7 +308,7 @@ static String bad(int age) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 System.out.println(bad(18));
@@ -337,27 +316,20 @@ System.out.println(bad(18));
 System.out.print(classify(18));
 ```
 
-:::solution 
-**Nhận dạng.** Test tuổi30 không phát hiện lỗi > thay >=.
+:::solution
+bad dùng >18 nên trả MINOR cho 18. Bản đúng dùng >=18 nên trả ADULT. Giữ ca 18 trong bộ hồi quy; nếu chỉ thử 30, cả hai bản có thể trông như đúng.
 
-**Giải.**
-
-1. bad dùng age>18 nên18 bịMINOR.
-2. Bản đúng dùng>=18 nênADULT; giữ ca18 để không lặp lỗi.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `MINOR` rồi `ADULT`.
+**Kết quả để đối chiếu.** Chương trình in: `MINOR` rồi `ADULT`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Lấy expected bằng chính hàm đang test. **Đúng:** Tính từ đặc tả hoặc cách độc lập.
-- **Sai:** Chỉ thử30,40,50 cho ngưỡng18. **Đúng:** Thêm17,18,19 và miền không hợp lệ.
-- **Sai:** Đạt100% nhánh là đúng tuyệt đối. **Đúng:** Coverage chỉ đo phần đã thực hiện, không thay oracle và lập luận.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Gọi hàm đang test để tính expected. **Hãy sửa thế này:** Tính expected từ đề hoặc cách độc lập.
+- **Dễ viết nhầm:** Chỉ chọn các tuổi lớn hơn ngưỡng rất nhiều. **Hãy sửa thế này:** Thêm ngay trước, đúng mốc và ngay sau ngưỡng.
+- **Dễ viết nhầm:** Thấy 100% nhánh là kết luận hết bug. **Hãy sửa thế này:** Coverage chỉ nói phần đã chạy, không thay việc so đúng yêu cầu.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -370,16 +342,16 @@ System.out.print(classify(18));
 Dùng kiến thức này ở [[v1-10-3]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Thành phần test | Nội dung |
+:::formulas Mở lại khi bạn quên cú pháp
+| Thành phần | Cần có |
 |---|---|
-| Case | ID + prestate + input + expected + actual |
-| Biên ngưỡngb | b−1,b,b+1 khi phù hợp miền |
-| Tự động | So thật; mismatch ⇒ fail |
-| Hồi quy | Test bug mới + mọi ca cũ liên quan |
-| Coverage | Chỉ số phần chạy, không chứng minh mọi input |
+| Một ca | Trạng thái đầu, input, expected, actual |
+| Ngưỡng b | Xét b - 1, b, b + 1 khi phù hợp miền |
+| Test tự động | So thật, lệch thì fail |
+| Hồi quy | Ca bug mới và các ca cũ liên quan |
+| Kết luận | Nêu rõ các ca và giả thiết đã kiểm |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -396,52 +368,46 @@ Dùng kiến thức này ở [[v1-10-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Ngưỡng>=18 nên thử ba điểm nào?
+Với điều kiện từ 18 tuổi, ba ca sát ngưỡng nên chọn gì?
 
 :::answer 17,18,19
-Phân biệt hai phía và ngay tại ngưỡng.
+17, 18, 19 giúp kiểm cả hai phía và đúng mốc.
 :::
-
 :::
 :::quiz Câu 2
-Expected tính bằng gọi hàm đang kiểm có tốt không?
+Có nên lấy expected bằng chính hàm đang nghi sai không?
 
 :::answer Không
-Hàm sai có thể tạo cả actual lẫn expected giống nhau.
+Không. Lỗi có thể xuất hiện giống nhau ở cả expected và actual.
 :::
-
 :::
 :::quiz Câu 3
-Age120 hợp lệ theo miền0..120?
+Tuổi 120 có hợp lệ nếu miền là 0..120 không?
 
 :::answer Có
-Dấu≤ bao gồm120.
+Có. Dấu <= bao gồm 120; nó thuộc nhóm ADULT theo bài.
 :::
-
 :::
 :::quiz Câu 4
-Bộ ca6 kiểm có chứng minh mọi chương trình đúng?
+Đạt sáu ca có chứng minh mọi chương trình đều đúng không?
 
 :::answer Không
-Chỉ kết luận cho các ca và giả thiết đã kiểm.
+Không. Bạn chỉ có bằng chứng cho các ca đã chạy và các giả thiết của chúng.
 :::
-
 :::
 :::quiz Câu 5
-Sau sửa bug cần giữ test từng làm sai?
+Sửa xong có nên giữ ca từng làm sai không?
 
 :::answer Có
-Nó là test hồi quy, ngăn lỗi quay lại.
+Có. Nó trở thành ca hồi quy để phát hiện lỗi quay lại.
 :::
-
 :::
 :::quiz Câu 6
-In PASS vô điều kiện có phải test tự động?
+Chỉ in PASS có được tính là kiểm tự động không?
 
 :::answer Không
-Phải có kiểm actual so expected và cơ chế báo thất bại.
+Không. Cần có so sánh và đường báo thất bại nếu kết quả khác expected.
 :::
-
 :::
 
 ## Nguồn đối chiếu

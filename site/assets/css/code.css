@@ -73,6 +73,41 @@
 .hljs-meta, .hljs-doctag { color: var(--code-keyword); }
 .hljs-variable, .hljs-params, .hljs-subst { color: var(--code-ink); }
 .inline-code { font-family: 'Cascadia Code', Consolas, 'Liberation Mono', monospace; }
+.code-language { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; color:var(--ink-2); }
+.code-language button, .code-language a {
+  background:none; border:0; font:inherit; color:var(--accent); cursor:pointer;
+  padding:6px 2px; text-decoration:none;
+}
+.code-language button { margin-left:auto; }
+.code-language :is(button,a):hover { text-decoration:underline; }
+.lesson-meta summary, .practice summary { cursor:pointer; color:var(--accent); font-weight:600; }
+.lesson-meta, .practice-help { font-size:.9em; }
+.practice { margin:24px 0; padding-bottom:20px; border-bottom:1px solid var(--line-2); }
+.lesson .practice h2 { margin:0; border:0; padding:0; font-size:1.32em; }
+.practice-result > summary { padding:11px 14px; border-radius:9px; background:var(--accent-soft); }
+.practice-task { margin:22px 0 16px; padding-left:16px; border-left:3px solid var(--accent); }
+.practice mark { background:var(--b-intuition); color:inherit; box-shadow:inset 3px 0 var(--yellow); }
+.practice .language-plaintext { color:var(--code-string); }
+.practice p, .practice li { overflow-wrap:anywhere; }
+.predict { margin:10px 0; }
+.predict summary { display:list-item; cursor:pointer; padding:5px 0; }
+.predict form { padding:12px 0; }
+.predict label { font-size:.92em; font-weight:600; }
+.predict textarea {
+  display:block; width:100%; resize:vertical; margin:6px 0 10px; padding:10px 12px;
+  color:var(--ink); background:var(--code-bg); border:1px solid var(--line-2); border-radius:8px;
+  font:16px/1.5 Consolas,monospace;
+}
+.predict button { background:var(--accent-soft); color:var(--accent); }
+.predict output { display:block; color:var(--ink); font-size:.94em; margin-top:6px; }
+.practice-result .language-plaintext { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width:520px) {
+  .practice .code-block pre { padding:12px 8px; }
+  .practice .code-language { padding:4px 8px; }
+  .practice-task { padding-left:9px; }
+  .lesson .practice pre code { font-size:13px; line-height:1.65; }
+}
+@media print { .code-language button, .code-language a, .practice-help, .predict { display:none; } }
 @media (max-width: 520px) {
   .code-block pre code { font-size: 14px; }
 }

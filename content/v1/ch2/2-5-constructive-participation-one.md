@@ -16,15 +16,50 @@ next: [v1-3-1]
 # 2.5 CP1: từ đặc tả đến kiểm tra chéo (Constructive Participation One)
 
 :::note Phạm vi và lưu ý
-CP1 ở S9 theo bảng đánh giá; làm cặp đôi, kiểm tra chéo và giảng viên điều tiết. Syllabus không kèm CQ1.1–CQ1.5 hoặc rubric chính thức. Các tình huống dưới đây được viết mới để luyện quy trình, không phải đáp án đề giảng viên.
+CP1 ở S9 theo bảng đánh giá; làm cặp đôi, kiểm tra chéo và giảng viên điều tiết. Syllabus không kèm CQ1.1–CQ1.5 hoặc tiêu chí chấm điểm chính thức. Các tình huống dưới đây được viết mới để luyện quy trình, không phải đáp án đề giảng viên.
 :::
+
+## Thử ngay · Kiểm tra giúp bạn một dòng tính phí giao
+
+Đơn từ 100 nghìn trở lên được miễn phí giao. Bạn cùng nhóm viết đoạn dưới đây. Nếu đơn đúng 100 nghìn, code của bạn ấy có làm đúng lời hứa không?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int order = 100;
+        int fee = 15;
+        if (order > 100) {
+            fee = 0;
+        }
+        System.out.println(fee);
+    }
+}
+```
+
+```text
+15
+```
+
+1. Đọc đề trước. “Từ 100” bao gồm cả 100 nên bạn mong được miễn phí.
+2. Máy bắt đầu với phí 15 nghìn. Nó hỏi 100 có **lớn hơn** 100 không. Câu trả lời là không.
+3. Máy bỏ qua lệnh đặt phí về 0 nên vẫn in 15. Bây giờ bạn có thể chỉ ra chính xác chỗ sai.
+
+**Thử sửa.** Đổi `order > 100` thành `order >= 100`. Bạn đoán màn hình sẽ in gì?
+
+```text
+0
+```
+
+Dấu bằng cho phép đơn đúng 100 nghìn đi vào nhánh miễn phí. Khi góp ý, bạn có thể đưa cả đề, con số gây lỗi và một dòng cần sửa. Hãy thử lại với đơn thấp hơn và cao hơn mốc này.
+
 :::summary Tóm tắt 1 phút
-CP1 kết hợp IPO, phân rã, mã giả/lưu đồ, vết và test trong một sản phẩm có thể kiểm tra chéo. Hai người cùng chịu trách nhiệm giải thích từng bước, không chỉ chia file cho xong. Người review kiểm theo checklist có bằng chứng, và người làm sửa lại điểm chưa đạt. Bài này hướng dẫn một vòng làm việc cụ thể cho bài tính tiền và đổi đơn vị.
+Ở CP1, bạn luyện cách giải thích bài của mình và kiểm tra bài của bạn khác. Một nhận xét có ích chỉ ra trường hợp cụ thể, điều lẽ ra phải xảy ra và điều thực sự xảy ra. Sau khi sửa, hãy chạy lại đúng trường hợp đó.
 :::
 :::goals Học xong làm được
-- Tạo bộ hồ sơ IPO→thuật toán→vết→test cho một đề nhỏ.
-- Review chéo bằng tiêu chí có thể quan sát.
-- Phân biệt bằng chứng đúng với nhận xét cảm tính và ghi bản sửa.
+- Chuẩn bị bài để bạn cùng cặp có thể làm lại.
+- Chỉ ra một lỗi bằng số liệu cụ thể.
+- Lưu lại điều đã sửa và phần mình đã làm.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-2-1]], [[v1-2-2]], [[v1-2-3]], [[v1-2-4]].
@@ -36,44 +71,48 @@ Người khác không thể kiểm một thuật toán chỉ qua lời “mình 
 Nếu test kiểm bài khác với IPO thì hồ sơ không thể chứng minh yêu cầu ban đầu.
 :::
 
-## 1. Hồ sơ CP1
+## 1. Đưa bạn cùng cặp xem gì?
 
-:::definition Hồ sơ CP1
-Bộ sản phẩm gồm đặc tả IPO và ràng buộc, phân rã hai mức, mã giả hoặc lưu đồ, bảng vết và bảng test. Mọi phần phải nói cùng một bài toán và cùng quy ước. Ghi tên người làm, người review, phiên bản và ngày kiểm để tránh nhầm bản.
+:::definition Đưa bạn cùng cặp xem gì?
+Chuẩn bị yêu cầu bằng lời, bảng đầu vào – xử lý – đầu ra (IPO), cách chia việc, mã giả hoặc lưu đồ và bảng theo dõi từng bước. Kèm vài lần thử có kết quả tự tính. Đó là hồ sơ để người khác hiểu cách bạn làm.
 :::
 :::figure v1-2-5-h2
 Đổi vai giúp mỗi thành viên hiểu toàn bộ quy trình.
 :::
 
-## 2. Vai trò và kiểm tra chéo
+## 2. Hai người cùng làm thế nào?
 
-:::definition Vai trò và kiểm tra chéo
-Trong cặp, người giải thích thuật toán và người vết/đặt phản ví dụ đổi vai cho nhau. Cặp khác kiểm theo checklist, ghi đạt/chưa đạt kèm vị trí và dữ kiện. Giảng viên có thể audit ngẫu nhiên và quyết định điểm cuối; peer score không tự là điểm chính thức.
+:::definition Hai người cùng làm thế nào?
+Một người giải thích, người kia theo từng lệnh và tìm một trường hợp khiến kết quả sai. Đổi vai rồi trao bài với cặp khác để nhận xét chéo (peer review). Giảng viên có thể kiểm tra lại và quyết định điểm cuối.
 :::
 
-## 3. Tiêu chí quan sát được
+## 3. Góp ý kiểu nào giúp sửa được bài?
 
-:::definition Tiêu chí quan sát được
-Ví dụ tiêu chí tốt: input n=0 cho tổng 0; mỗi hình thoi có cạnh nhãn; bảng vết ghi kết thúc vòng lặp; expected tính độc lập. “Mã đẹp” hoặc “làm tốt” không nói người làm cần sửa điều gì. Chọn ca phá giả thiết để kiểm, không chỉ lặp ca đẹp đã cho.
+:::definition Góp ý kiểu nào giúp sửa được bài?
+“Điều kiện chưa đúng” vẫn khiến người nghe phải đoán. Hãy viết “Đơn 100 nghìn phải miễn phí, máy thu 15 nghìn vì dấu lớn hơn bỏ sót trường hợp bằng”.
+
+Đối chiếu từng mục trong danh sách yêu cầu (checklist) với đúng dòng, bảng hoặc dữ liệu. Chỉ đánh dấu đạt khi đã kiểm được.
 :::
 
-## 4. Sửa sau phản hồi
+## 4. Sau khi nhận góp ý
 
-:::definition Sửa sau phản hồi
-Một bản sửa ghi lỗi→nguyên nhân→thay đổi→test trước/sau. Không xóa dấu vết thất bại để tạo ấn tượng chưa từng sai. Với CP có nhãn AI không rõ, áp dụng guide giảng viên, không suy từ worksheet CP3/CP5 sang CP1.
+:::definition Sau khi nhận góp ý
+Giữ lại bản cũ và trường hợp gây lỗi. Sửa phần liên quan, chạy lại dữ liệu cũ rồi thử thêm dữ liệu mới. Việc kiểm tra lại những phần trước đây đã đúng được gọi là kiểm thử hồi quy (regression testing).
+
+Ghi rõ mỗi thành viên đã làm gì. Cả hai cần biết giải thích vì sao nhóm chọn cách sửa đó.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Review chỉ có giá trị trong phạm vi bằng chứng
-**Điều kiện.** Checklist gắn với đặc tả, reviewer dùng đúng phiên bản và mỗi kết luận có input/vết hoặc đoạn tương ứng.
+:::theorem Kết luận nào có đủ căn cứ?
+**Điều kiện.** Cả nhóm xem cùng phiên bản, đối chiếu cùng yêu cầu và ghi lại dữ liệu hoặc dòng code liên quan.
 
-**Kết luận.** Có thể xác nhận những tiêu chí đã kiểm và chỉ rõ phần cần sửa. Không được kết luận “mọi input đúng” chỉ từ một ca test.
+**Kết luận.** Bạn có thể xác nhận phần đã kiểm và chỉ ra chỗ cần sửa.
 
-**Nếu bỏ điều kiện.** Một cặp chỉ thử n=2 rồi đánh dấu đạt biên n=0, dù chưa vết ca 0; kết luận đó không có bằng chứng.
+**Nếu bỏ điều kiện.** Chỉ thử mua hai vé thì chưa biết chương trình xử lý thế nào khi không mua vé nào.
 :::
 :::proof Giải thích quy tắc
-Mỗi nhận định dựa trên dữ liệu quan sát. Ca thường không thực hiện mọi nhánh hoặc chạm mọi biên, nên không suy rộng tùy ý.
+Hai dữ liệu có thể dẫn đến hai nhánh khác nhau. Đã đi qua một nhánh không nói lên kết quả ở nhánh còn lại.
 :::
 :::figure v1-2-5-h3
 Tiêu chí, ca kiểm và kết luận nối được với nhau.
@@ -82,12 +121,11 @@ Tiêu chí, ca kiểm và kết luận nối được với nhau.
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Đọc guide và chia vai; chốt IPO chung.
-2. Tạo phân rã, mã giả/lưu đồ và vết trước khi nhờ review.
-3. Tự đặt test thường/biên/sai; tính expected.
-4. Đổi hồ sơ với cặp khác, review từng tiêu chí và chỉ rõ chứng cứ.
-5. Sửa theo phản hồi; chạy/vết lại cả ca cũ và mới.
-6. Mỗi người giải thích một quyết định, lưu phiên bản và ghi đóng góp.
+1. Đọc hướng dẫn của buổi học và chia vai.
+2. Chuẩn bị cách giải và các trường hợp cần thử.
+3. Đổi bài với cặp khác rồi ghi góp ý cụ thể.
+4. Sửa và kiểm lại cả ví dụ cũ lẫn ví dụ mới.
+5. Ghi đóng góp và tập giải thích quyết định của nhóm.
 :::
 :::figure v1-2-5-h4
 Giữ bằng chứng trước/sau thay vì chỉ nộp file cuối.
@@ -95,56 +133,52 @@ Giữ bằng chứng trước/sau thay vì chỉ nộp file cuối.
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — IPO cho tiền vé {level=2 dang=D1}
 Giá 20 nghìn, n nguyên 0..50. Hoàn thiện một hàng test n=3.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 System.out.print(20 * 3);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng ipo cho tiền vé: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Thử một số nằm giữa hai giới hạn.
 
 **Giải.**
 
-1. I:n; P:20*n; O:tổng nghìn.
-2. n=3 thuộc miền; expected60.
+1. Số lượng 3 nằm trong khoảng 0 đến 50.
+2. Mỗi vé 20 nghìn. Nhân 3 với 20 để biết tổng.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Chia số tiền cho 3 để lấy lại giá vé.
 
-**Đáp số.** Test(3,60), lý do ca thường.
+**Đáp số.** Ghi 3 vé, mong đợi 60 nghìn, trường hợp thông thường.
 :::
 
 :::
 :::example Ví dụ 2 — Test biên bằng 0 {level=2 dang=D2}
-Reviewer thêm n=0 cho cùng bài.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Bạn cùng nhóm thêm n=0 cho cùng bài.
 
 ```java
 System.out.print(20 * 0);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng test biên bằng 0: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Thử đúng đầu dưới của khoảng.
 
 **Giải.**
 
-1. 0 là biên hợp lệ; không cần mua ít nhất 1 nếu đề không nói.
-2. 20*0=0; nhánh in output phải hoạt động.
+1. Đề cho phép mua 0 vé nên không được tự ý báo sai.
+2. 0 nhân với 20 vẫn bằng 0.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Nếu chương trình bắt buộc lớn hơn 0, lần thử này sẽ phát hiện lỗi.
 
-**Đáp số.** Test(0,0).
+**Đáp số.** 0 vé, tiền bằng 0.
 :::
 
 :::
 :::example Ví dụ 3 — Test ngoài miền {level=2 dang=D3}
-Input n=-2 cần báo INVALID.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Nhập `n = -2` cần báo INVALID.
 
 ```java
 int n = -2;
@@ -152,24 +186,22 @@ int n = -2;
 System.out.print(n < 0 || n > 50 ? "INVALID" : Integer.toString(20 * n));
 ```
 
-:::solution 
-**Nhận dạng.** Dạng test ngoài miền: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Số âm nằm ngoài phạm vi bán vé.
 
 **Giải.**
 
-1. -2<0 nên vi phạm miền.
-2. Không lấy tổng âm làm kết quả nghiệp vụ.
+1. −2 nhỏ hơn 0 nên điều kiện phát hiện lỗi đã đúng.
+2. Máy chọn thông báo lỗi thay vì tính tiền cho số vé âm.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** So chữ in với đúng thông báo đề yêu cầu.
 
-**Đáp số.** INVALID.
+**Đáp số.** `INVALID`
 :::
 
 :::
 :::example Ví dụ 4 — Review thiếu bước lưu giá trị {level=2 dang=D4}
-Hồ sơ swap dùng a=b;b=a choa=1, b=7.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Đoạn này có đổi được chỗ của 1 và 7 không?
 
 ```java
 int a = 1,
@@ -182,25 +214,22 @@ b = a;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng review thiếu bước lưu giá trị: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Tìm thời điểm làm mất số 1.
 
 **Giải.**
 
-1. Reviewer vết saua=b:(7,7).
-2. b=a giữ(7,7); yêu cầu swap cần(7,1).
-3. Đề xuất biến tạm, không ghi nhận chung “sai”.
+1. Sau khi chép `b` sang `a`, cả hai đều là 7.
+2. Lệnh sau chỉ chép lại 7 vào `b`, vì không có chỗ giữ số 1.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Sau đổi chỗ phải còn đủ cả hai số.
 
-**Đáp số.** Bằng chứng phản ví dụ(7,7) khác(7,1).
+**Đáp số.** Máy in `7 7` trong khi cần `7 1`.
 :::
 
 :::
 :::example Ví dụ 5 — Sửa và kiểm lại {level=2 dang=D5}
-Sửa bài đổi chỗ vừa review.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Sửa bài đổi chỗ vừa kiểm tra.
 
 ```java
 int a = 1,
@@ -227,58 +256,55 @@ b = t;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng sửa và kiểm lại: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Thử cả hai số khác nhau và hai số giống nhau.
 
 **Giải.**
 
-1. Lưu temp=a; gán a=b; b=temp.
-2. Chạy lại ca(1,7), thêm hai giá trị bằng nhau(4,4).
+1. Giữ 1 trong `t`, cho `a` nhận 7 và cho `b` nhận 1 từ `t`.
+2. Lặp lại với hai số 4. Đổi hai số giống nhau không làm thay đổi kết quả.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Riêng cặp 4 và 4 không bắt được lỗi cũ, nên cần giữ cả lần thử đầu.
 
-**Đáp số.** (7,1) và(4,4).
+**Đáp số.** Hai dòng `7 1` và `4 4`.
 :::
 
 :::
 :::example Ví dụ 6 — Review lỗi đơn vị {level=2 dang=D6}
-Input250 cm, rộng 4 m; bảng test ghi1000 m².
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Chiều dài 250 cm, chiều rộng 4 m. Bạn ghi 1 000 m² có đúng không?
 
 ```java
 System.out.print((250 / 100.0) * 4);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng review lỗi đơn vị: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Kiểm cả lời giải trên giấy của người chấm.
 
 **Giải.**
 
-1. 250 cm=2,5 m.
-2. Diện tích=2,5*4=10 m², không 1000.
-3. Sửa IPO/thuật toán/test cùng lúc để tránh mâu thuẫn.
+1. Độ dài 250 cm là 2,5 m.
+2. Nhân 2,5 m với 4 m được 10 mét vuông.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Đáp án 1 000 đã quên bước đổi xentimét sang mét.
 
-**Đáp số.** Expected10 m².
+**Đáp số.** 10 m².
 :::
 
 :::
 :::example Ví dụ 7 — Ghi kết luận vừa đủ {level=2 dang=D7}
 Nhóm đã kiểm 3 ca thường/biên/sai, có thể ghi “chứng minh đúng mọi input” không?
 
-:::solution 
-**Nhận dạng.** Dạng ghi kết luận vừa đủ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Giới hạn kết luận theo những gì đã thử.
 
 **Giải.**
 
-1. Liệt kê rõ 3 ca và kết quả tương ứng.
-2. Nêu miền chưa thử hoặc thêm lập luận quy tắc nếu muốn kết luận tổng quát.
+1. Ghi riêng từng trường hợp thường, sát giới hạn và sai dữ liệu.
+2. Với từng trường hợp, so điều máy in với kết quả đã tính trước.
 
-**Kiểm tra.** Nhận định có cùng phạm vi với bằng chứng; không dùng test hữu hạn thay chứng minh.
+**Kiểm tra.** Hỏi xem còn đường nào của chương trình chưa chạy qua hay không.
 
-**Đáp số.** Ghi “đạt các ca đã kiểm”; không tự suy chứng minh.
+**Đáp số.** Có thể xác nhận ba trường hợp đã thử nếu cả ba đều khớp.
 :::
 
 :::
@@ -286,9 +312,9 @@ Nhóm đã kiểm 3 ca thường/biên/sai, có thể ghi “chứng minh đúng
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Chỉ nộp bảng test, không expected. **Đúng:** Ghi expected từ đề và actual riêng.
-- **Sai:** Review bằng lời khen/chê chung. **Đúng:** Gắn vị trí, dữ kiện và hướng sửa.
-- **Sai:** Peerreview xong là điểm cuối. **Đúng:** Giảng viên audit/điều tiết theo syllabus.
+- **Sai:** Chỉ ghi những gì đã nhập. **Đúng:** Ghi riêng đáp án tự tính và kết quả thực tế.
+- **Sai:** Chỉ nhận xét chung là bài tốt hay chưa tốt. **Đúng:** Gắn vị trí, dữ kiện và hướng sửa.
+- **Sai:** Điểm bạn khác cho là điểm cuối. **Đúng:** Giảng viên kiểm tra và quyết định điểm.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -326,50 +352,50 @@ Dùng kiến thức này ở [[v1-3-1]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Bài luyện trong site có là CQ1 chính thức không?
+Bài luyện ở đây có phải đề CQ1 chính thức không?
 
 :::answer Không
-Syllabus không đính kèm đề đó; tình huống được tự viết.
+Đề cương không kèm đề đó. Ví dụ ở đây do người biên soạn tự đặt.
 :::
 
 :::
 :::quiz Câu 2
-Review test n=0 với giá 20 mong đợi?
+Nếu không mua vé nào, giá mỗi vé 20 nghìn, tổng là bao nhiêu?
 
 :::answer 0
-Miền cho phép 0 vé.
+Đề cho phép số vé bằng 0.
 :::
 
 :::
 :::quiz Câu 3
-Ai chốt điểm CP theo syllabus?
+Ai quyết định điểm CP cuối cùng?
 
 :::answer Giảng viên
-Peer review là dữ liệu, giảng viên audit và moderate.
+Giảng viên có thể kiểm tra lại góp ý của các nhóm.
 :::
 
 :::
 :::quiz Câu 4
-Có nên xóa test từng thất bại sau khi sửa?
+Sửa xong có nên xóa trường hợp từng gây lỗi không?
 
 :::answer Không
-Giữ làm regression test và bằng chứng lỗi đã được xử lý.
+Giữ lại để sau này phát hiện lỗi cũ quay trở lại.
 :::
 
 :::
 :::quiz Câu 5
-Một người chỉ biết phần file của mình đủ chưa?
+Chỉ hiểu tệp do mình viết đã đủ chưa?
 
 :::answer Chưa
-Hoạt động yêu cầu giải thích quyết định và sản phẩm; cần hiểu giao tiếp.
+Bạn còn cần biết phần mình nhận dữ liệu gì và đưa kết quả cho ai.
 :::
 
 :::
 :::quiz Câu 6
-Expected có từ actual của bản mã đang sai được không?
+Có thể lấy chính số mà chương trình bị nghi sai vừa in làm đáp án chuẩn không?
 
 :::answer Không
-Expected phải từ đặc tả hoặc phép kiểm độc lập.
+Hãy tính riêng từ yêu cầu. Nếu chép kết quả của máy, bạn sẽ chép cả lỗi.
 :::
 
 :::

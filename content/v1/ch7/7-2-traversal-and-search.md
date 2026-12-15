@@ -15,28 +15,66 @@ next: [v1-7-3]
 
 # 7.2 Duyệt và tìm kiếm tuần tự (Traversal and Search)
 
-:::summary Tóm tắt 1 phút
-Duyệt (traversal) thăm các ô mảng trong một thứ tự xác định. Tìm kiếm tuần tự (linear search) kiểm từng ô và dừng khi gặp khóa hoặc hết mảng. Bạn sẽ chọn kiểu vòng lặp, trả vị trí đầu hoặc -1 và chứng minh không bỏ sót phần tử.
+## Thử ngay · Tìm một giá trong danh sách
+
+Bạn có các giá 5, 8 và 12, rồi muốn tìm giá 8. Hãy đọc vòng lặp và đoán pos trước khi xem kết quả.
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int[] prices = { 5, 8, 12 };
+        int wanted = 8;
+        int pos = -1;
+        for (int i = 0; i < prices.length; i++) {
+            if (prices[i] == wanted) {
+                pos = i;
+                break;
+            }
+        }
+        System.out.println("Vị trí: " + pos);
+    }
+}
+```
+
+```text
+Vị trí: 1
+```
+
+pos bắt đầu là -1 để báo chưa thấy. Ở i = 0, giá 5 khác 8 nên máy đi tiếp.
+
+Ở i = 1, giá 8 trùng wanted. Máy gán pos = 1 rồi break thoát vòng. Giá thứ hai nằm ở chỉ số 1 vì ta đếm từ 0.
+
+**Thử sửa.** Đổi `int wanted = 8;` thành `int wanted = 4;`. Không có giá 4 thì vì sao chương trình không trả 0?
+
+```text
+Vị trí: -1
+```
+
+Với wanted bằng 4, cả ba ô đều không trùng. pos không được gán lại nên vẫn là -1. Giá trị 0 có nghĩa tìm thấy ở đầu, khác hoàn toàn với không thấy.
+
+:::summary Bài này giúp bạn làm gì?
+Duyệt mảng là lần lượt xem từng ô. Khi tìm một giá trị, bạn có thể so từ đầu rồi dừng ở lần trùng đầu tiên. Bài này giúp bạn biết khi nào được dừng và khi nào phải đi hết.
 :::
-:::goals Học xong làm được
-- Duyệt xuôi, ngược và theo giá trị.
-- Viết tìm kiếm vị trí đầu, xử lý khóa trùng và không thấy.
-- Giải thích giới hạn vòng lặp, số phép so sánh và dữ liệu rỗng.
+:::goals Học xong, bạn tự làm được
+- Viết vòng duyệt xuôi và ngược.
+- Tìm vị trí đầu, xử lý trùng và không thấy.
+- Giải thích số lần so và trường hợp mảng rỗng.
 :::
 :::recall Dùng lại kiến thức
 Ôn [[v1-7-1]].
 :::
-:::intuition Bức tranh lớn
-Tìm tên trong danh sách chưa sắp giống kiểm từng thẻ từ đầu. Trước khi đến thẻ i, ta đã loại các thẻ0..i−1. Không thể kết luận không có chỉ vì vài thẻ đầu không trùng.
+:::intuition Hình dung trước khi đọc tên gọi
+Tìm một thẻ trong chồng thẻ chưa sắp thì bạn phải xem từng thẻ. Một thẻ không trùng chỉ giúp loại nó, chưa cho phép kết luận các thẻ sau cũng không có. Đó là cách tìm kiếm tuần tự (linear search).
 :::
 :::figure v1-7-2-h1
-Dừng ở1 dù vẫn có khóa9 ở3 vì hợp đồng yêu cầu vị trí đầu.
+Dừng ở 1 dù vẫn có khóa 9 ở 3 vì hợp đồng yêu cầu vị trí đầu.
 :::
 
 ## 1. Duyệt theo chỉ số và theo giá trị
 
 :::definition Duyệt theo chỉ số và theo giá trị
-`for(int i=0;i<a.length;i++)` cho cả vị trí và giá trị a[i], phù hợp sửa ô hoặc trả chỉ số. `for(int x:a)` đưa lần lượt giá trị ô vào biến x; gán x không thay ô nguyên thủy. Duyệt ngược bắt đầu length−1, tiếp tục khi i≥0; mảng rỗng bắt đầu -1 nên không vào thân.
+Dùng for theo chỉ số khi bạn cần biết vị trí hoặc sửa ô: i bắt đầu 0, tiếp tục khi i < a.length và tăng sau mỗi lượt. Nếu chỉ đọc từng giá trị, for (int x : a) ngắn hơn. Nhưng x nhận bản sao giá trị; gán x không sửa ô int gốc. Muốn đi ngược, bắt đầu length - 1 rồi giảm tới 0. Mảng rỗng bắt đầu ở -1 nên vòng ngược không chạy.
 :::
 :::figure v1-7-2-h2
 Chỉ vùng bên trái đã bị loại; không suy luận về vùng chưa xét.
@@ -45,45 +83,45 @@ Chỉ vùng bên trái đã bị loại; không suy luận về vùng chưa xét
 ## 2. Hợp đồng tìm kiếm tuần tự
 
 :::definition Hợp đồng tìm kiếm tuần tự
-Với mảng int a khác null và khóa key, phương thức firstIndex trả chỉ số nhỏ nhất i sao cho a[i]==key; nếu không tồn tại trả -1. Kết quả -1 là giá trị báo (sentinel), không là chỉ số để truy cập. Mảng không cần sắp xếp. Với String cần so nội dung bằng Objects.equals thay vì ==.
+Trước khi viết hàm, hỏi rõ cần vị trí đầu, vị trí cuối hay mọi lần xuất hiện. firstIndex trong bài nhận int[] khác null, trả chỉ số nhỏ nhất có giá trị bằng key, hoặc -1 nếu không có. Không dùng -1 làm chỉ số truy cập. Mảng không cần sắp. Với chuỗi, dùng equals hoặc Objects.equals để so nội dung.
 :::
 
 ## 3. Bất biến và dừng sớm
 
 :::definition Bất biến và dừng sớm
-Trước lượt i, mọi ô có chỉ số nhỏ hơn i đều không trùng khóa nếu thuật toán chưa trả về. Nếu a[i] trùng, i là vị trí đầu; nếu không, tăng i giữ đúng bất biến. Hết mảng mà không trả về nghĩa mọi ô đều không trùng. Đặt return -1 sau vòng, không đặt trong else ở lượt đầu.
+Đang ở ô i và chưa tìm thấy nghĩa là bạn đã loại các ô 0 đến i - 1. Điều được giữ đúng ấy gọi là bất biến vòng lặp (loop invariant). Nếu ô i trùng, đây là lần đầu. Nếu khác, tăng i để xét ô sau. Chỉ đặt return -1 sau vòng; trả trong else của lượt đầu sẽ bỏ các ô còn lại.
 :::
 
 ## 4. Chi phí và biên
 
 :::definition Chi phí và biên
-Tìm khóa ở đầu cần1 phép so sánh; không thấy trong n ô cầnn phép. Trường hợp xấu nhất tăng tuyến tính O(n), bộ nhớ phụ O(1). Đếm so sánh không đồng nghĩa đo thời gian thực. Với mảng rỗng dùng0 phép và trả -1; với dữ liệu trùng, hợp đồng vị trí đầu quyết định dừng tại lần đầu.
+Khóa ở đầu chỉ cần một lần so; không có khóa trong n ô thì cần n lần. Số việc tăng theo chiều dài nên ta gọi trường hợp xấu nhất là O(n). Chỉ dùng vài biến phụ nên bộ nhớ thêm là O(1). Đây không phải số giây chạy chính xác. Với mảng rỗng, không cần so ô nào và trả -1.
 :::
 
-## Quy tắc và vì sao đúng
+## Cách làm này đúng khi nào?
 
-:::theorem Bất biến của tìm kiếm vị trí đầu
-**Điều kiện.** a khác null; duyệt i tăng từ0, mỗi lượt so a[i] với key; chỉ trả -1 sau khi duyệt hết.
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Mảng khác null; kiểm lần lượt từ 0; trả khi trùng và chỉ báo -1 sau vòng.
 
-**Kết luận.** Nếu tìm thấy trả chỉ số đầu tiên; nếu trả -1 thì không ô nào bằng key.
+**Điều bạn có thể tin vào.** Nếu có kết quả, đó là vị trí trùng đầu. Nếu là -1, mọi ô đã được kiểm mà không trùng.
 
-**Nếu bỏ điều kiện.** Trả -1 ngay khi a[0] không trùng làm bỏ sót khóa tại a[1]. Dùng i<=length sẽ truy cập vượt biên khi không thấy.
+**Nếu làm sai điều kiện.** Với [1, 7], không được trả -1 chỉ vì ô 0 khác 7. Dùng i <= length cũng có thể đọc vượt biên.
 :::
-:::proof Giải thích quy tắc
-Khởi đầu vùng đã kiểm rỗng. Mỗi lượt thêm đúng một ô đã kiểm; không có bước nhảy. Khi gặp khóa, mọi chỉ số nhỏ hơn đã loại; khi i=n thì đã loại tất cả.
+:::proof Giải thích bằng những bước bạn vừa làm
+Trước mỗi lượt, chỉ phần bên trái i đã được loại. Mỗi lượt loại thêm đúng một ô không trùng. Gặp khóa thì các ô nhỏ hơn đều đã loại; đi hết thì không còn ô chưa kiểm.
 :::
 :::figure v1-7-2-h3
 Chú ý kết quả −1 nằm ngoài thân lặp.
 :::
 
-## Quy trình áp dụng
+## Khi tự làm bài, bắt đầu ở đâu?
 
-:::strategy Các bước
-1. Xác định cần giá trị, chỉ số đầu, chỉ số cuối hay mọi vị trí.
-2. Đặt hợp đồng không thấy trả -1 và null được xử lý thế nào.
-3. Duyệt đúng miền, so khóa trước khi tiếp tục.
-4. Đặt kết quả thất bại sau vòng; kiểm key đầu/cuối/trùng/không có.
-5. Ghi số lần so để đối chiếu vết.
+:::strategy Làm lần lượt, đừng đoán
+1. Chốt cần vị trí đầu, cuối hay số lần.
+2. Quy định không thấy trả -1 và cách xử lý null.
+3. Đi từng ô trong miền chỉ số đúng.
+4. Chỉ dừng sớm nếu câu hỏi cho phép; đếm thì phải xem hết.
+5. Thử khóa ở đầu, cuối, trùng, không có và mảng rỗng.
 :::
 :::figure v1-7-2-h4
 Chọn vòng theo thông tin bài toán cần, không theo thói quen.
@@ -92,9 +130,7 @@ Chọn vòng theo thông tin bài toán cần, không theo thói quen.
 ## Ví dụ giải mẫu theo dạng
 
 :::example Ví dụ 1 — Duyệt xuôi {level=1 dang=D1}
-Phân tích, dự đoán và kiểm tra tình huống duyệt xuôi.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 7, 2, 5 };
@@ -102,24 +138,15 @@ int[] a = { 7, 2, 5 };
 for (int i = 0; i < a.length; i++) System.out.print(i + ":" + a[i] + " ");
 ```
 
-:::solution 
-**Nhận dạng.** Cần in cả vị trí và giá trị.
+:::solution
+i lần lượt là 0, 1, 2 nên máy in cả nhãn ô và số trong ô. Khi i thành 3, điều kiện sai và không đọc a[3].
 
-**Giải.**
-
-1. Lượt0 in0:7, lượt1 in1:2.
-2. Lượt2 in2:5; i=3 dừng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `0:7 1:2 2:5`.
+**Kết quả để đối chiếu.** Chương trình in: `0:7 1:2 2:5`.
 :::
 
 :::
 :::example Ví dụ 2 — Duyệt ngược {level=2 dang=D2}
-Phân tích, dự đoán và kiểm tra tình huống duyệt ngược.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 7, 2, 5 };
@@ -127,24 +154,15 @@ int[] a = { 7, 2, 5 };
 for (int i = a.length - 1; i >= 0; i--) System.out.print(a[i] + " ");
 ```
 
-:::solution 
-**Nhận dạng.** Đi từ ô cuối về đầu.
+:::solution
+Mảng dài 3 nên bắt đầu ở chỉ số 2. Máy đọc các ô 2, 1, 0 được 5, 2, 7. Sau đó i thành -1 và dừng.
 
-**Giải.**
-
-1. i=2,1,0 lần lượt lấy5,2,7.
-2. Sau i-- từ0 thành-1, vòng dừng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `5 2 7`.
+**Kết quả để đối chiếu.** Chương trình in: `5 2 7`.
 :::
 
 :::
 :::example Ví dụ 3 — Khóa ở đầu và trùng {level=2 dang=D3}
-Phân tích, dự đoán và kiểm tra tình huống khóa ở đầu và trùng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static int first(int[] a, int k) {
@@ -153,30 +171,21 @@ static int first(int[] a, int k) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 System.out.print(first(new int[] { 6, 3, 6 }, 6));
 ```
 
-:::solution 
-**Nhận dạng.** Hợp đồng trả vị trí nhỏ nhất.
+:::solution
+Ngay ô 0 đã có số 6, nên hàm trả 0. Ô 2 cũng chứa 6 nhưng không cần xét vì đề hỏi lần đầu.
 
-**Giải.**
-
-1. Ô0 đã bằng6 nên trả0.
-2. Không cần xem ô2 dù cũng bằng6.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `0`.
+**Kết quả để đối chiếu.** Chương trình in: `0`.
 :::
 
 :::
 :::example Ví dụ 4 — Không có và mảng rỗng {level=2 dang=D4}
-Phân tích, dự đoán và kiểm tra tình huống không có và mảng rỗng.
-
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
 ```java
 static int first(int[] a, int k) {
@@ -185,7 +194,7 @@ static int first(int[] a, int k) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 System.out.println(first(new int[] { 2, 8, 4 }, 9));
@@ -193,24 +202,15 @@ System.out.println(first(new int[] { 2, 8, 4 }, 9));
 System.out.print(first(new int[] {}, 9));
 ```
 
-:::solution 
-**Nhận dạng.** Chỉ kết luận thất bại sau mọi ô.
+:::solution
+Dãy [2, 8, 4] cần kiểm ba ô; mảng rỗng không kiểm ô nào. Cả hai đều không tìm ra 9 và đi tới return -1 sau vòng.
 
-**Giải.**
-
-1. Dãy đầu không ô nào bằng9, duyệt3 lượt.
-2. Mảng rỗng không vào vòng; trả-1 ngay sau vòng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `-1` rồi `-1`.
+**Kết quả để đối chiếu.** Chương trình in: `-1` rồi `-1`.
 :::
 
 :::
 :::example Ví dụ 5 — Đếm mọi lần trùng {level=2 dang=D5}
-Phân tích, dự đoán và kiểm tra tình huống đếm mọi lần trùng.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 2, 5, 2, 2 };
@@ -222,24 +222,15 @@ for (int x : a) if (x == 2) c++;
 System.out.print(c);
 ```
 
-:::solution 
-**Nhận dạng.** Đếm không được dừng ở lần trùng đầu.
+:::solution
+Ô 0, 2, 3 có giá trị 2 nên mỗi ô tăng c một lần. Ô 1 chứa 5 nên không tăng. Bạn phải đi hết vì đang đếm, không chỉ tìm một lần.
 
-**Giải.**
-
-1. Các ô0,2,3 bằng2 nên tăng c ba lần.
-2. Ô1 khác2 không làm đổi c.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `3`.
+**Kết quả để đối chiếu.** Chương trình in: `3`.
 :::
 
 :::
 :::example Ví dụ 6 — Phát hiện lỗi return sớm {level=2 dang=D6}
-Phân tích, dự đoán và kiểm tra tình huống phát hiện lỗi return sớm.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 1, 7 };
@@ -254,24 +245,15 @@ for (int i = 0; i < a.length; i++) {
 System.out.print(bad);
 ```
 
-:::solution 
-**Nhận dạng.** break đặt ngoài if nên thoát dù chưa thấy.
+:::solution
+break nằm ngoài if nên luôn chạy trong lượt đầu. Giá trị 1 không trùng 7, bad chưa đổi khỏi -1 nhưng vòng đã thoát. Đặt break vào nhánh tìm thấy, hoặc return ngay khi trùng.
 
-**Giải.**
-
-1. Lượt0:1 khác7 nên bad còn-1.
-2. break luôn chạy, ô1 bị bỏ. Sửa bằng đặt break trong nhánh tìm thấy.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `-1`.
+**Kết quả để đối chiếu.** Chương trình in: `-1`.
 :::
 
 :::
 :::example Ví dụ 7 — Đếm phép so sánh {level=2 dang=D7}
-Phân tích, dự đoán và kiểm tra tình huống đếm phép so sánh.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
 
 ```java
 int[] a = { 4, 1, 9, 2 };
@@ -292,27 +274,20 @@ System.out.println(p);
 System.out.print(c);
 ```
 
-:::solution 
-**Nhận dạng.** Số phép kiểm bằng số ô đã thăm.
+:::solution
+Máy so 4, rồi 1, rồi 9: ba lần. Khóa nằm ở chỉ số 2 nên p bằng 2. break khiến ô cuối không được so.
 
-**Giải.**
-
-1. Kiểm4,1,9 tổng3 lượt.
-2. Gặp9 ở chỉ số2, không kiểm ô3.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu từng dòng với trạng thái vừa suy ra; kết quả kiểm tự động nằm trong file verify của bài.
-
-**Đáp số.** Output: `2` rồi `3`.
+**Kết quả để đối chiếu.** Chương trình in: `2` rồi `3`.
 :::
 
 :::
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Trả -1 trong else lượt đầu. **Đúng:** Đặt return -1 sau vòng.
-- **Sai:** Dùng for-each rồi gán x=0 để sửa mảng int. **Đúng:** Gán a[i]=0 bằng chỉ số.
-- **Sai:** Không kiểm p=-1 trước a[p]. **Đúng:** Chỉ truy cập khi p>=0.
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Trả -1 ngay khi ô đầu không trùng. **Hãy sửa thế này:** Đặt return -1 sau vòng.
+- **Dễ viết nhầm:** Gán x trong for-each để sửa mảng int. **Hãy sửa thế này:** Muốn sửa ô, dùng a[i].
+- **Dễ viết nhầm:** Đọc a[p] ngay sau khi tìm. **Hãy sửa thế này:** Kiểm p >= 0 trước vì -1 không phải chỉ số.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -325,16 +300,17 @@ System.out.print(c);
 Dùng kiến thức này ở [[v1-7-3]].
 :::
 
-## Bảng quy tắc và công thức
+## Mở lại khi quên cú pháp
 
-:::formulas Tra nhanh
-| Yêu cầu | Mẫu |
+:::formulas Mở lại khi bạn quên cú pháp
+| Mục đích | Cách làm |
 |---|---|
-| Duyệt xuôi | i=0; i<n; i++ |
-| Duyệt ngược | i=n−1; i>=0; i-- |
-| Không thấy | −1 sau vòng |
-| Xấu nhất | n phép so khóa, O(n) |
-| Vị trí đầu | return ngay khi trùng |
+| Xuôi | i = 0; i < n; i++ |
+| Ngược | i = n - 1; i >= 0; i-- |
+| Lần đầu | Trả i ngay khi trùng |
+| Không thấy | -1 sau vòng |
+| Đếm mọi lần | Tăng bộ đếm, không break |
+| Xấu nhất | n lần so, O(n) |
 :::
 
 ## Thuật ngữ Anh–Việt
@@ -351,52 +327,46 @@ Dùng kiến thức này ở [[v1-7-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Tìm3 trong [8,3,3] trả vị trí đầu nào?
+Tìm 3 trong [8, 3, 3] thì vị trí đầu là gì?
 
 :::answer 1
-Ô đầu mang nhãn0; hai số3 ở1 và2, vị trí nhỏ nhất1.
+Hai số 3 ở chỉ số 1 và 2; vị trí nhỏ nhất là 1.
 :::
-
 :::
 :::quiz Câu 2
-Không thấy trong5 ô cần tối đa mấy phép so?
+Không thấy khóa trong năm ô thì phải so tối đa mấy ô?
 
 :::answer 5
-Mỗi ô được kiểm một lần.
+Phải so cả năm để loại cả khả năng khóa ở cuối.
 :::
-
 :::
 :::quiz Câu 3
-Mảng rỗng tìm khóa trả gì?
+Tìm trong mảng rỗng trả gì theo bài này?
 
 :::answer −1 theo hợp đồng
-Không có vị trí hợp lệ;0 không thể là vị trí tìm thấy.
+Trả -1. Không có ô nào được tìm thấy; 0 không hợp lệ trong mảng rỗng.
 :::
-
 :::
 :::quiz Câu 4
-Gán x trong for(int x:a) có sửa ô int?
+Gán x trong for (int x : a) có sửa ô int không?
 
 :::answer Không
-x là biến cục bộ nhận bản sao giá trị.
+Không. x là biến nhận bản sao giá trị từng ô.
 :::
-
 :::
 :::quiz Câu 5
-Duyệt ngược hai ô bắt đầu i bằng mấy?
+Duyệt ngược hai ô bắt đầu ở đâu?
 
 :::answer 1
-length−1=1.
+Chỉ số 1, tức length - 1, rồi mới tới 0.
 :::
-
 :::
 :::quiz Câu 6
-Có thể tìm tuần tự trên mảng chưa sắp?
+Mảng chưa sắp có tìm tuần tự được không?
 
 :::answer Có
-Thuật toán chỉ so lần lượt từng ô, không đòi thứ tự tăng.
+Có. Bạn so từng ô, không cần dựa vào thứ tự lớn nhỏ.
 :::
-
 :::
 
 ## Nguồn đối chiếu

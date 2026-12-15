@@ -1,6 +1,10 @@
 # Báo cáo kiểm tra PPJ101
 
-## Cập nhật trình bày code
+## Cập nhật cách học bằng chương trình mẫu
+
+Đã biên soạn lại 55 bài. Mỗi bài có một chương trình mở đầu và một lần thay đổi code. Đã biên dịch và chạy 110 bản với Java 21. Kết quả khớp cả 110 trường hợp. Tất cả 806 khối hiển thị trên website khớp nguồn hoặc phiên bản được sinh từ chỉ dẫn sửa. Trong đó có 611 khối Java gồm 501 khối trước đây và 110 bản thực hành. Kiểm thử giao diện gồm cả xem lời giải, dự đoán sai và đúng, tô dòng thay đổi cùng nút sao chép và tải tệp.
+
+## Lịch sử trình bày code trước khi thêm bài thực hành
 
 Đã định dạng toàn bộ501 khối Java trong55 bài: xuống dòng từng câu lệnh, thụt lề4 khoảng trắng và khoảng cách toán tử. Cả501 khối giữ nguyên token trước/sau, bao gồm literal và ví dụ cố ý sai. Không còn câu lệnh bị dồn sau dấu chấm phẩy trên cùng dòng; dấu chấm phẩy trong đầu vòngfor được giữ theo cú pháp.
 
@@ -17,7 +21,8 @@ Hoàn tất ngày 15/12/2026, múi giờ Asia/Saigon, theo syllabus ID 14752. S�
 | Hình SVG tự vẽ | 220 |
 | Câu tự kiểm tra có đáp án | 330 |
 | Phép kiểm nội dung | 547 đạt, 0 lỗi |
-| Kiểm tương tác Edge headless | 19 đạt, 0 lỗi |
+| Kiểm chương trình mở đầu trên Java 21 | 110 đạt, 0 lỗi |
+| Kiểm tương tác Edge headless | 27 đạt, 0 lỗi |
 | Trang HTML đầu ra | 61 |
 | Buổi được đối chiếu | 60/60 |
 | Lỗi cấu trúc, bảng và liên kết nội bộ | 0 |
@@ -60,4 +65,4 @@ Lời văn, ví dụ và SVG được viết mới; không tải ảnh ngoài ho
 
 ## Xem và triển khai
 
-Mở `dist/index.html` hoặc chạy `npm run serve` và vào http://localhost:8765. Lệnh Git và cách bật Pages nằm trong [README.md](README.md). Workflow đã được chuẩn bị và đối chiếu tài liệu GitHub; chưa chạy trên GitHub vì phiên này không tạo remote, commit hoặc push.
+Mở `dist/index.html` hoặc chạy `npm run serve` và vào http://localhost:8765. [Website trên GitHub Pages](https://thanhtuanfptse05.github.io/PPJ101-theory/) được cập nhật từ nhánh main qua GitHub Actions.

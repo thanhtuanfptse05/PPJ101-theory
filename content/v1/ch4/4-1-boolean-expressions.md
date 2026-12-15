@@ -15,38 +15,77 @@ next: [v1-4-2]
 
 # 4.1 Biểu thức Boolean (Boolean Expressions)
 
+## Thử ngay · Ai được mua vé giảm giá?
+
+Quầy vé chỉ giảm giá cho học sinh từ 18 tuổi trở lên. Lan có thẻ học sinh nhưng mới 17 tuổi. Bạn đoán chương trình sẽ in true hay false?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int age = 17;
+        boolean hasStudentCard = true;
+        boolean discount = age >= 18 && hasStudentCard;
+        System.out.println("Giam gia: " + discount);
+    }
+}
+```
+
+```text
+Giam gia: false
+```
+
+1. `age` giữ tuổi 17. `hasStudentCard` là `true`, nghĩa là có thẻ.
+2. `age >= 18` hỏi “17 có từ 18 trở lên không?”. Câu trả lời là `false`.
+3. `&&` có nghĩa là “và”: phải đủ tuổi **và** có thẻ. Chỉ cần thiếu tuổi là chưa được giảm giá.
+4. Vì vậy `discount` nhận `false`; lệnh cuối in dòng kết quả.
+
+**Thử sửa.** Đổi `int age = 17;` thành `int age = 18;`. Lần này Lan có đủ cả hai điều kiện không?
+
+```text
+Giam gia: true
+```
+
+Tuổi 18 thỏa `age >= 18`; thẻ vẫn có, nên cả hai điều kiện đều đúng. Loại câu hỏi chỉ nhận “đúng” hoặc “sai” này được gọi là biểu thức Boolean (Boolean expression).
+
 :::summary Tóm tắt 1 phút
-Biểu thức Boolean trả đúng hoặc sai để quyết định đường đi của chương trình. Bạn sẽ dịch điều kiện từ lời nói sang toán tử, lập bảng chân trị và tránh truy cập không an toàn nhờ short-circuit. Thứ tự đánh giá quan trọng khi biểu thức có phép chia hoặc lời gọi gây tác dụng phụ.
+Khi chương trình hỏi “đủ tuổi chưa?”, “còn hàng không?” hoặc “có đúng mật khẩu không?”, nó cần một câu trả lời đúng/sai. Java dùng `true` và `false` cho hai câu trả lời ấy. Bài này giúp bạn ghép nhiều câu hỏi, đọc kết quả và kiểm điều kiện an toàn trước khi tính.
 :::
+
 :::goals Học xong làm được
-- Lập bảng chân trị cho !, &&, ||.
-- Viết điều kiện miền và phủ định chính xác.
-- Dự đoán toán hạng nào được đánh giá và tránh chia cho 0.
+- Đọc được true/false từ một phép so sánh cụ thể.
+- Ghép điều kiện bằng và, hoặc, không.
+- Tránh chia cho 0 hoặc đọc một chuỗi chưa tồn tại.
 :::
+
 :::recall Dùng lại kiến thức
-Toán tử, kiểu và biểu thức ở [[v1-3-2]]; chỉ số chuỗi ở [[v1-3-3]].
+Nếu chưa nhớ cách so sánh số, xem [[v1-3-2]]. Cách đánh số các ô trong chuỗi được giải thích ở [[v1-3-3]].
 :::
+
 :::intuition Bức tranh lớn
-Một điều kiện là câu hỏi có hai kết quả. “Có vé và đúng giờ” cần cả hai câu trả lời đúng; “có mã giảm giá hoặc là thành viên” chỉ cần một. Trong Java, máy đánh giá câu hỏi bên trái trước để quyết định có cần hỏi bên phải hay không.
+Hãy thử nói điều kiện thành câu trước khi viết. “Có vé **và** đúng giờ” cần cả hai. “Có mã giảm giá **hoặc** có thẻ thành viên” chỉ cần một. Máy cũng làm theo cách này, nhưng nó đọc phía trái trước.
 :::
+
 :::figure v1-4-1-h1
-Đừng dùng OR cho điều kiện phải đồng thời thỏa cả hai giới hạn.
+Ba ô giúp bạn nhớ: AND cần cả hai, OR cần một, NOT đảo kết quả.
 :::
 
 ## 1. Giá trị Boolean và phép so sánh
 
 :::definition Giá trị Boolean và phép so sánh
-Kiểu boolean có true/false. Toán tử <, <=, >, >= so sánh số; == và != so sánh giá trị nguyên thủy hoặc giá trị tham chiếu theo kiểu toán hạng. Một điều kiện trong if phải là boolean, không thể dùng số 1 thay true. Đọc `x>=0` là “x không âm”.
+Với `int x = 7`, câu `x >= 7` là đúng còn `x < 7` là sai. Một biểu thức trả `true` hoặc `false` gọi là biểu thức Boolean. Dấu `<`, `<=`, `>`, `>=` so thứ tự các số; `==` hỏi bằng nhau, `!=` hỏi khác nhau. Trong Java, số 1 không tự có nghĩa là true. Với đối tượng như String, `==` hỏi hai biến có cùng trỏ đến một đối tượng không; muốn so chữ, dùng equals như [[v1-4-3]].
 :::
+
 :::figure v1-4-1-h2
-Điều kiện chia phải đứng trước phép chia.
+Đọc phép kiểm d!=0 trước; nếu sai, mũi tên tính phép chia không được đi tiếp.
 :::
 
 ## 2. Phép logic và bảng chân trị
 
 :::definition Phép logic và bảng chân trị
-! đảo true/false. && chỉ đúng khi cả hai vế đúng; || đúng khi ít nhất một vế đúng. Dấu ngoặc làm rõ nhóm; mức ưu tiên thường dùng: so sánh số → ==/!= → && → ||. Tránh dựa vào trí nhớ ưu tiên khi biểu thức dài.
+Bạn có hai câu hỏi p và q. `p && q` chỉ đúng khi cả hai đúng; `p || q` đúng khi ít nhất một câu đúng; `!p` đảo câu trả lời của p. Chẳng hạn “không âm” là `!(x < 0)`, cũng có thể viết `x >= 0`. Bảng dưới liệt kê đủ bốn cách ghép hai câu trả lời. Khi trộn nhiều phép, Java xét so sánh số, rồi bằng/khác, rồi &&, rồi ||; nếu khó đọc, hãy thêm ngoặc.
 :::
+
 | p | q | p&&q | p OR q | !p |
 |---|---|---|---|---|
 | false | false | false | false | true |
@@ -57,50 +96,53 @@ Kiểu boolean có true/false. Toán tử <, <=, >, >= so sánh số; == và != 
 ## 3. Đánh giá ngắn mạch (short-circuit)
 
 :::definition Đánh giá ngắn mạch (short-circuit)
-Với a&&b, nếu a sai thì không đánh giá b. Với a||b, nếu a đúng thì không đánh giá b. Vì thế `d!=0 && n/d>2` đặt điều kiện an toàn trước phép chia. & và | khi áp dụng Boolean vẫn đánh giá cả hai phía; chúng không thay thế &&/|| trong guard an toàn.
+Với `d != 0 && n / d > 2`, máy kiểm d trước. Nếu d là 0, phần đầu đã sai nên máy không chia nữa. Cách bỏ phần không cần tính gọi là đánh giá ngắn mạch (short-circuit). Tương tự, `a || b` bỏ b khi a đã đúng. Dấu & và | vẫn tính cả hai phía khi dùng với Boolean; đừng thay chúng cho &&/|| trong điều kiện bảo vệ.
 :::
 
 ## 4. Phủ định, miền và tác dụng phụ
 
 :::definition Phủ định, miền và tác dụng phụ
-De Morgan: !(p&&q) tương đương !p||!q; !(p||q) tương đương !p&&!q về giá trị logic. Để tránh khác biệt về tác dụng phụ, các phép đổi bài học dùng biểu thức thuần, không x++ hoặc I/O. Miền [a, b] viết x>=a && x<=b; ngoài miền là x<a || x>b. Java không cho viết a<=x<=b.
+“x nằm từ 2 đến 8, kể cả hai đầu” viết `x >= 2 && x <= 8`. “x ở ngoài khoảng ấy” viết `x < 2 || x > 8`. Bạn không thể viết `2 <= x <= 8` trong Java. Khi phủ định cả một câu “và”, ta đổi thành “hoặc” rồi phủ định từng phần: `!(p && q)` thành `!p || !q`. Với “hoặc” thì làm ngược lại. Đây là quy tắc De Morgan. Trong các bài đổi cách viết, nên dùng điều kiện không tự tăng biến hay in ra để dễ kiểm kết quả.
 :::
 
-## Quy tắc và vì sao đúng
+## Điều cần nhớ khi viết mã
 
-:::theorem Guard an toàn với &&
-**Điều kiện.** P được đánh giá không lỗi; khi P đúng thì biểu thức Q hợp lệ và có kiểu boolean.
+:::theorem Kiểm an toàn trước rồi mới tính
+**Cần thỏa những gì?** Phần kiểm phía trái phải chạy được. Mỗi khi nó đúng, phép tính phía phải phải an toàn và trả kết quả Boolean.
 
-**Kết luận.** P&&Q không đánh giá Q khi P sai; nếu P đúng, kết quả là Q. Vì vậy guard được đặt trước có thể ngăn phép toán không hợp lệ.
+**Khi đó điều gì xảy ra?** Trong P&&Q, nếu P sai thì Q không được tính. Vì vậy bạn có thể đặt “mẫu khác 0”, “chuỗi khác null” hoặc “chỉ số còn trong mảng” ở phía trái để bảo vệ phép tính phía phải.
 
-**Nếu bỏ điều kiện.** `n/d>2 && d!=0` vẫn chia trước kiểm d; với d=0 sẽ ném ArithmeticException. Dùng & cũng không bỏ vế phải.
+**Nếu viết khác đi.** Viết `n/d > 2 && d != 0` là kiểm quá muộn: d=0 đã làm phép chia lỗi. Dùng & thay && cũng khiến phép chia vẫn bị thực hiện.
 :::
+
 :::proof Giải thích quy tắc
-Quy tắc đánh giá && kiểm vế trái trước. false đã quyết định kết quả phép AND nên không cần tính vế phải; true còn phụ thuộc vế phải.
-:::
-:::figure v1-4-1-h3
-Dấu bằng ở biên biến mất khi chuyển sang phần bù.
+Để biết “cả hai đều đúng” là sai, chỉ cần thấy một phía sai. Java thấy phía trái sai thì dừng ngay. Nếu phía trái đúng, máy còn phải xem phía phải. Đó là lý do thứ tự hai phía có thể quyết định chương trình chạy an toàn hay bị lỗi.
 :::
 
-## Quy trình áp dụng
+:::figure v1-4-1-h3
+Trong khoảng thì cần cả hai giới hạn; ngoài khoảng chỉ cần vượt một phía.
+:::
+
+## Bắt tay vào bài mới
 
 :::strategy Các bước
-1. Tách từng mệnh đề nguyên tử và xác định kiểu.
-2. Dịch “và/hoặc/không” thành &&/||/!, đặt ngoặc.
-3. Đưa kiểm null, chia 0 và chỉ số lên trước thao tác cần bảo vệ.
-4. Lập đủ tổ hợp Boolean hoặc chọn mốc miền.
-5. Chạy và đối chiếu cả kết quả lẫn tác dụng phụ.
-:::
-:::figure v1-4-1-h4
-Chỉ nhìn giá trị cuối chưa đủ để dự đoán số lần gọi.
+1. Nói yêu cầu thành một câu đời thường.
+2. Chia câu đó thành từng câu hỏi nhỏ, như “tuổi từ 18 trở lên” và “có thẻ”.
+3. Dùng && cho “và”, || cho “hoặc”, ! cho “không”; thêm ngoặc nếu câu dài.
+4. Đặt phép kiểm an toàn trước phép chia hoặc đọc dữ liệu.
+5. Thử cả trường hợp đúng, sai và đúng ngay tại mốc giới hạn.
 :::
 
-## Ví dụ giải mẫu theo dạng
+:::figure v1-4-1-h4
+Một biểu thức có thể không gọi phần bên phải. Hãy xem cả số lần gọi, không chỉ true/false cuối.
+:::
+
+## Cùng đọc và chạy thêm ví dụ
 
 :::example Ví dụ 1 — Đọc so sánh {level=1 dang=D1}
-Dự đoán các so sánh với x=7.
+Với x=7, hãy đọc từng câu hỏi trước khi chạy.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Các đoạn lệnh rời trong bài đặt bên trong `main`. Nếu cần `Scanner` hoặc `Objects`, thêm `import java.util.*;` trước dòng khai báo lớp.
 
 ```java
 int x = 7;
@@ -111,50 +153,40 @@ System.out.println(x < 7);
 
 System.out.print(x != 4);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** So sánh tại đúng biên.
-
-**Giải.**
-
-1. 7>=7 đúng vì có dấu bằng.
-2. 7<7 sai;7 khác 4 đúng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: `true`, `false`, `true`.
+1. 7>=7 đúng vì có cả dấu bằng.
+2. 7<7 sai vì 7 không nhỏ hơn chính nó.
+3. 7!=4 đúng vì hai số khác nhau; ba lệnh in theo đúng thứ tự ấy.
 
 **Đáp số.** `true`, `false`, `true`.
 :::
 
 :::
-:::example Ví dụ 2 — Lập bảng AND/OR {level=1 dang=D2}
-In đầy đủ bốn tổ hợp.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 2 — Lập bảng AND/OR {level=1 dang=D2}
+Ta thử cả bốn cặp đúng/sai của p và q. Đọc từng dòng của bảng in ra.
 
 ```java
 for (boolean p : new boolean[] { false, true })
     for (boolean q : new boolean[] { false, true })
         System.out.println(p + " " + q + " " + (p && q) + " " + (p || q));
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Cần bao phủ mọi tổ hợp hai biến.
-
-**Giải.**
-
-1. Giữ p=false, lần lượt q=false/true.
-2. Đổi p=true và lặp hai q; AND chỉ đúng ở dòng cuối.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: Bốn dòng đúng bảng chân trị.
+1. Khi p=false, && luôn cho false; || còn tùy q.
+2. Khi p=true, || luôn cho true; && còn tùy q.
+3. Vì thế chỉ dòng cả p và q đều true mới có cột AND là true.
 
 **Đáp số.** Bốn dòng đúng bảng chân trị.
 :::
 
 :::
-:::example Ví dụ 3 — Kiểm miền {level=2 dang=D3}
-Số 8 có nằm trong đoạn[2,8] không?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 3 — Kiểm miền {level=2 dang=D3}
+Bạn muốn nhận x=8 nếu x nằm trong đoạn 2..8.
 
 ```java
 int x = 8;
@@ -163,25 +195,19 @@ System.out.println(x >= 2 && x <= 8);
 
 System.out.print(x < 2 || x > 8);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Dùng AND trong miền và OR ngoài miền.
-
-**Giải.**
-
-1. 8>=2 đúng và 8<=8 đúng.
-2. Hai nhánh ngoài miền đều sai.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: Trong miền true; ngoài miền false.
+1. 8>=2 đúng và 8<=8 cũng đúng, nên && trả true.
+2. 8<2 sai,8>8 cũng sai, nên điều kiện “ở ngoài” trả false.
 
 **Đáp số.** Trong miền true; ngoài miền false.
 :::
 
 :::
-:::example Ví dụ 4 — Bảo vệ phép chia {level=2 dang=D4}
-Kiểm d=0 trước chia.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 4 — Bảo vệ phép chia {level=2 dang=D4}
+Dữ liệu có d=0. Ta cần kiểm trước để không chia cho 0.
 
 ```java
 int n = 12,
@@ -189,25 +215,19 @@ int n = 12,
 
 System.out.print(d != 0 && n / d > 2);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Vế trái là guard.
-
-**Giải.**
-
-1. d!=0 sai.
-2. && bỏ qua n/d nên không ném lỗi.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: false, không có ngoại lệ.
+1. Máy tính d!=0 và nhận false.
+2. Vì đang dùng &&, máy bỏ n/d; kết quả false nhưng chương trình vẫn chạy an toàn.
 
 **Đáp số.** false, không có ngoại lệ.
 :::
 
 :::
-:::example Ví dụ 5 — Đếm tác dụng phụ {level=2 dang=D5}
-Đánh giá ngắn mạch có tăng k không?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 5 — Đếm tác dụng phụ {level=2 dang=D5}
+Hai lệnh có ++k ở bên phải. Hãy đoán k có tăng không.
 
 ```java
 int k = 0;
@@ -218,25 +238,20 @@ boolean b = true || ++k > 0;
 
 System.out.print(k);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** ++k nằm ở vế phải bị bỏ.
-
-**Giải.**
-
-1. AND bên trái false nên không tăng.
-2. OR bên trái true nên không tăng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: k=0.
+1. Ở lệnh đầu, false đứng trước && nên ++k không chạy.
+2. Ở lệnh sau, true đứng trước || nên ++k cũng không chạy.
+3. k bắt đầu 0 và vẫn là 0.
 
 **Đáp số.** k=0.
 :::
 
 :::
-:::example Ví dụ 6 — Phủ định De Morgan {level=2 dang=D6}
-Đối chiếu phủ định với điều kiện tương đương.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 6 — Phủ định De Morgan {level=2 dang=D6}
+Ta viết cùng điều kiện “x ở ngoài đoạn 2..8” bằng hai cách.
 
 ```java
 int x = 1;
@@ -245,53 +260,42 @@ System.out.println(!(x >= 2 && x <= 8));
 
 System.out.print(x < 2 || x > 8);
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Phủ định điều kiện miền.
-
-**Giải.**
-
-1. x>=2 sai nên cả AND sai, phủ định đúng.
-2. x<2 đúng nên OR đúng.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: Hai kết quả true.
+1. x=1 không đạt điều kiện ở trong đoạn; phủ định câu đó cho true.
+2. Cách thứ hai hỏi x<2 hoặc x>8. Phía x<2 đã đúng nên kết quả cũng true.
 
 **Đáp số.** Hai kết quả true.
 :::
 
 :::
-:::example Ví dụ 7 — Guard chuỗi null {level=2 dang=D7}
-Chỉ đọc chuỗi khi có đối tượng.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 7 — Guard chuỗi null {level=2 dang=D7}
+s chưa trỏ tới chuỗi nào. Ta có được gọi isEmpty không?
 
 ```java
 String s = null;
 
 System.out.print(s != null && !s.isEmpty());
 ```
+:::solution
+**Đọc từng bước.**
 
-:::solution 
-**Nhận dạng.** Guard null đứng đầu.
-
-**Giải.**
-
-1. s!=null sai.
-2. Không gọi isEmpty nên an toàn.
-
-**Kiểm tra.** Chạy đoạn Java 21 và đối chiếu kết quả dự kiến: false; không NullPointerException.
+1. s!=null là false.
+2. && dừng ở đó, không gọi isEmpty trên null; kết quả là false.
 
 **Đáp số.** false; không NullPointerException.
 :::
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Những chỗ dễ viết sai
 
 :::warning Cách sai và cách đúng
-- **Sai:** Viết 0<=x<=10. **Đúng:** Viết x>=0 && x<=10; Java không có phép so sánh dây chuyền số.
-- **Sai:** Đổi && thành & trong guard. **Đúng:** && ngắn mạch; & đánh giá cả hai phía.
-- **Sai:** Phủ định x<5 thành x>5. **Đúng:** Phủ định là x>=5, gồm biên 5.
+- **Dễ viết nhầm:** Viết 0<=x<=10 như trong toán. **Nên viết:** Tách thành x>=0 && x<=10 để Java nhận hai câu hỏi rõ ràng.
+- **Dễ viết nhầm:** Dùng & để thay && cho ngắn. **Nên viết:** Giữ && nếu cần bỏ phép tính phía phải khi phía trái sai.
+- **Dễ viết nhầm:** Đảo x<5 thành x>5. **Nên viết:** Phủ định phải là x>=5 vì còn trường hợp x bằng 5.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -301,10 +305,10 @@ System.out.print(s != null && !s.isEmpty());
 | = / == | Gán / so sánh; tránh gán boolean trong điều kiện vì khó đọc. |
 
 :::note Nhìn trước
-Dùng kiến thức này ở [[v1-4-2]].
+Khi đã đọc được câu hỏi đúng/sai, bạn có thể dùng nó để chọn việc sẽ làm trong [[v1-4-2]].
 :::
 
-## Bảng quy tắc và công thức
+## Bảng nhớ nhanh
 
 :::formulas Tra nhanh
 | Quy tắc | Ý nghĩa |
@@ -330,50 +334,49 @@ Dùng kiến thức này ở [[v1-4-2]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-!true là gì?
-
+Đảo câu trả lời true bằng ! thì được gì?
 :::answer false
-NOT đảo true thành false; không biến thành số 0.
+! có nghĩa là “không”. “Không đúng” là false; nó không tạo ra số 0.
 :::
 
 :::
+
 :::quiz Câu 2
-false || true && false cho gì?
-
+Hãy tính false || true && false. Phần nào được tính thành nhóm trước?
 :::answer false
-&& có ưu tiên cao hơn ||; true&&false=false.
+&& được nhóm trước: true&&false cho false, rồi false||false vẫn false. Nếu khó nhớ, bạn có thể viết thêm ngoặc.
 :::
 
 :::
+
 :::quiz Câu 3
-x=5: x<5 || x>5 đúng không?
-
+x=5: x<5 || x>5 có đúng không?
 :::answer false
-Bỏ sót đúng biên 5; đó là điều kiện x!=5.
+Cả hai phía đều sai. Điều kiện này cố ý bỏ trường hợp bằng 5; muốn gồm mốc 5 bạn phải viết dấu bằng ở phía thích hợp.
 :::
 
 :::
+
 :::quiz Câu 4
-true||f() có bắt buộc gọi f?
-
+Trong true||f(), f có nhất thiết chạy không?
 :::answer Không
-Vế trái đã quyết định OR; không thể giả định tác dụng phụ bên phải sẽ xảy ra.
+Không. Phía trái đã đủ làm câu “hoặc” đúng nên máy bỏ lời gọi f. Vì vậy không nên trông chờ f sẽ tăng biến hay in ra.
 :::
 
 :::
+
 :::quiz Câu 5
-d=0: d!=0 && 10/d>1?
-
+d=0: d!=0 && 10/d>1 có gây lỗi chia không?
 :::answer false, an toàn
-Guard sai làm phép chia bị bỏ. Đảo thứ tự sẽ lỗi.
+Không. Phần d!=0 sai nên phép chia bị bỏ qua, cả biểu thức trả false. Đảo hai phía lại sẽ không còn an toàn.
 :::
 
 :::
+
 :::quiz Câu 6
-!(x<3) với x=3 cho gì?
-
+Với x=3, !(x<3) đúng hay sai?
 :::answer true
-Phủ định tương đương x>=3 và bao gồm biên.
+x<3 là sai vì hai số bằng nhau. Dấu! đảo nó thành true; cách viết tương đương là x>=3.
 :::
 
 :::

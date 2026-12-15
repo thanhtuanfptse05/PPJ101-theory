@@ -16,111 +16,170 @@ next: []
 # 13.7 Ôn PE: phân tích, lập trình, kiểm thử (Practical Exam Review)
 
 :::note Phạm vi và lưu ý
-PE theo bảng đánh giá: 85 phút, 2–3 tác vụ lập trình/gỡ lỗi, cá nhân, không AI, theo coding standards. Hai bài luyện dưới đây tự đặt, không phải đề/rubric chính thức. Tổng thời lượng thi trong time allocation ghi 2 giờ; không đổi 85 phút làm bài thành 120 phút.
+PE theo bảng đánh giá: 85 phút, 2–3 tác vụ lập trình/gỡ lỗi, cá nhân, không AI, theo quy ước viết code. Hai bài luyện dưới đây tự đặt, không phải đề hoặc tiêu chí chấm điểm chính thức. Tổng thời lượng thi trong bảng phân bổ thời gian ghi 2 giờ; không đổi 85 phút làm bài thành 120 phút.
 :::
-:::summary Tóm tắt 1 phút
-Ôn PE bằng quy trình IPO→thuật toán→test→Java→debug thay vì học thuộc một chương trình. Bài thống kê tích hợp nhập số lượng, mảng, lặp, phương thức và kiểm dữ liệu; bài tìm chuỗi luyện nội dung/alias và lỗi biên. Dùng bảng CLO để biết bạn thiếu kiến thức nào trước khi tự làm đề 85 phút.
+
+## Thử ngay · Tổng hợp ba số trong bài luyện thi
+
+Bài luyện có ba số −2, 5 và 0. Ta muốn biết tổng và có bao nhiêu số dương. Bạn đoán số 0 có được tính là dương không?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 3;
+        int[] values = { -2, 5, 0 };
+        int sum = 0;
+        int positive = 0;
+        for (int i = 0; i < n; i++) {
+            sum += values[i];
+            if (values[i] > 0) {
+                positive++;
+            }
+        }
+        if (n == 0) {
+            System.out.println("EMPTY");
+        } else {
+            System.out.println("SUM=" + sum);
+            System.out.println("POSITIVE=" + positive);
+        }
+    }
+}
+```
+
+```text
+SUM=3
+POSITIVE=1
+```
+
+1. Với n=3, ta duyệt các ô 0, 1, 2. Trong lần thử này giữ n trong 0..3 vì mảng có ba số.
+2. sum đi từ 0 thành −2, rồi 3, rồi vẫn 3.
+3. Chỉ 5 thỏa >0, nên positive tăng đúng một lần. Số 0 không dương.
+4. Vì có dữ liệu, hai dòng in tổng 3 và số lượng dương 1. Ta kiểm được nhiều điều bằng một mảng rất nhỏ.
+
+**Thử sửa.** Đổi `int n = 3;` thành `int n = 0;`. Không xét phần tử nào thì nên báo EMPTY hay cố đọc ô đầu để tìm min?
+
+```text
+EMPTY
+```
+
+Vòng lặp không chạy; nhánh n==0 in EMPTY rồi không làm thống kê. Biên rỗng, số 0 và số âm là những ca cần nghĩ trước khi viết một bài thi, không phải chờ chạy lỗi mới thêm vào.
+
+:::summary Bài này giúp bạn làm được gì?
+Ôn thực hành bằng cách làm một bài nhỏ từ đề tới chương trình hoàn chỉnh, không học thuộc một file dài. Ta đọc yêu cầu, tính vài đáp án trước, viết từng phần rồi dùng ca sai để tìm lỗi. Hai bài luyện tập trung vào thống kê mảng và tìm chuỗi, đúng các ý tưởng sẽ còn dùng nhiều lần.
 :::
-:::goals Học xong làm được
-- Giải một bài tích hợp từ đặc tả đến output chính xác.
-- Thiết kế test thường/biên/không hợp lệ trước khi code.
-- Tách phương thức, chọn kiểu và sửa lỗi theo bằng chứng.
-- Tự đánh giá CLO1–10 và luyện thời gian theo định dạng PE.
+:::goals Sau bài này, bạn có thể
+- Tách một đề dài thành đầu vào, đầu ra, giới hạn và từng bước xử lý.
+- Viết hàm/mảng/vòng lặp và kiểm các biên trước khi nộp.
+- Tìm lỗi bằng dữ liệu làm lộ khác biệt thay vì sửa ngẫu nhiên.
+- Tự đánh giá các CLO và luyện trong điều kiện 85 phút, cá nhân, không AI.
 :::
-:::recall Dùng lại kiến thức
-IPO [[v1-2-1]], input/output [[v1-3-2]], nhánh/lặp [[v1-4-4]]/[[v1-5-3]], hợp đồng [[v1-6-3]], mảng [[v1-7-3]], debugging [[v1-10-4]].
+:::recall Nhớ lại một chút
+Bạn dùng lại IPO ở [[v1-2-1]], đọc/in ở [[v1-3-2]], nhánh/lặp ở [[v1-4-4]]/[[v1-5-3]], hàm ở [[v1-6-3]], mảng ở [[v1-7-3]] và cách tìm lỗi ở [[v1-10-4]].
 :::
-:::intuition Bức tranh lớn
-Nếu đề dài, đừng bắt đầu viết main ngay. Khoanh input, output và các từ như “khớp đầu”, “không âm”, “đúng n phần tử”; đó là những điểm quyết định cả thuật toán lẫn bộ test và thường là nơi mất điểm.
+:::intuition Hiểu bằng một tình huống gần gũi
+Những chữ như “đúng n số”, “khớp đầu tiên” hoặc “không âm” dễ bị bỏ qua nhưng quyết định cả thuật toán và test. Hãy khoanh chúng trước khi viết main. Một vài ca rất nhỏ thường tìm được lỗi mà một lần nhập dữ liệu dài không chỉ ra rõ.
 :::
 :::figure v1-13-7-h1
-Phân tích và test định hướng cách viết; không chờ code dài mới kiểm.
+Đọc yêu cầu và tự tính ca nhỏ trước; rồi mới viết, biên dịch và tìm lỗi.
 :::
 
-## 1. Đặc tả bài thống kê tích hợp
+## 1. Đọc kỹ một yêu cầu thống kê cụ thể
 
-:::definition Đặc tả bài thống kê tích hợp
-Input gồm n nguyên trong [0, 1000] rồi đúng n số nguyên trong [-1000, 1000]; không có token thừa. Nếu sai, in `ERROR`. Nếu n=0, in `EMPTY`. Nếu có dữ liệu, in sum, avg hai chữ số sau chấm, min và số phần tử dương theo định dạng ví dụ. Đây là hợp đồng luyện của website, phải đọc lại output format đề chính thức khi thi.
+:::definition Đọc kỹ một yêu cầu thống kê cụ thể
+Bài luyện nhận n nguyên trong 0..1000, sau đó đúng n số nguyên trong-1000..1000, không token thừa. Dữ liệu sai in ERROR. n=0 in EMPTY. Có dữ liệu thì in tổng, trung bình hai số lẻ, số nhỏ nhất và số phần tử dương theo định dạng mẫu.
+
+Đây là yêu cầu do website tự đặt để luyện, không phải đề PE chính thức. Khi thi, đọc lại chính xác mẫu in, miền và điều kiện của đề thật; đừng đem nguyên mọi quy ước trong bài này áp sang đề khác.
 :::
 :::figure v1-13-7-h2
-Theo dõi ý nghĩa biến ở mỗi lượt giúp phát hiện khởi tạo hoặc giới hạn sai.
+Sau mỗi số, hỏi tổng/min/số đếm đang mô tả những ô nào. Câu trả lời phải khớp phần đã đọc.
 :::
 
-## 2. Thuật toán và bất biến
+## 2. Cộng, tìm nhỏ nhất và đếm trong một vòng
 
-:::definition Thuật toán và bất biến
-Sau khi đọc hợp lệ, summarize duyệt một lần: sum khởi tạo 0 (long), min khởi tạo phần tử đầu khi không rỗng, positive khởi tạo 0. Trước lượt i, sum và positive mô tả đúng prefix [0, i). Với i>0, min là cực tiểu prefix đó; ở i=0, min là ứng viên a[0]. Sau khi xử lý a[i], cả ba giá trị đúng cho prefix [0, i+1). avg dùng (double)sum/n, không chia nguyên trước ép. Thời gian tuyến tính theo n, bộ nhớ phụ của xử lý thống kê là hằng số ngoài mảng đầu vào.
+:::definition Cộng, tìm nhỏ nhất và đếm trong một vòng
+Với mảng không rỗng, sum bắt đầu 0, min lấy phần tử đầu thật, positive bắt đầu 0. Mỗi lượt đọc một số: cộng vào sum, thay min nếu số ấy nhỏ hơn, tăng positive nếu số ấy>0. Cuối cùng lấy(double)sum/nđể giữ phần lẻ. sum dùng long.
+
+Cách tự kiểm trong lúc duyệt: sau khi xử lý vài ô đầu, sum và positive phải đúng cho đúng những ô ấy; nếu đã xử lý ít nhất một ô thì min phải là số nhỏ nhất trong chúng. Trước lượt đầu, min mới là ứng viên a[0]. Điều được giữ qua từng lượt gọi là bất biến vòng lặp (loop invariant). Đi qua mỗi số một lần mất thời gian tuyến tính; ngoài mảng đầu vào, các biến thống kê chiếm lượng bộ nhớ phụ cố định.
 :::
 
-## 3. Bài tìm chuỗi và quy ước kết quả
+## 3. Tìm tên đầu tiên đúng nội dung
 
-:::definition Bài tìm chuỗi và quy ước kết quả
-indexOf nhận mảng chuỗi khác null và target khác null; trả chỉ số khớp đầu hoặc -1. Mẫu cho phép phần tử null và dùng target.equals(a[i]) để so an toàn. Không dùng == hoặc bỏ ô cuối. Đọc từ “đầu tiên” để quyết định return ngay, không ghi đè kết quả bởi lần khớp cuối. Quy tắc này chuyển được sang tìm số và tìm đối tượng.
+:::definition Tìm tên đầu tiên đúng nội dung
+Hàm indexOf nhận mảng chuỗi và target khác null. Nó bắt đầu ô 0, so nội dung, gặp lần đầu thì trả chỉ số ngay; không có thì trả -1. Mẫu cho phép ônull và gọi target.equals(a[i])nên ônull cho false, không làm chương trình lỗi.
+
+Không dùng==để tìm tên vì nó so tham chiếu. Không dùng i<length-1 vì sẽ bỏ ô cuối. Nếu đề nói “đầu tiên”, đừng tiếp tục ghi đè kết quả để vô tình trả lần khớp cuối.
 :::
 
-## 4. Chiến lược trong 85 phút
+## 4. Tự tập thời gian và lưu bài đúng
 
-:::definition Chiến lược trong 85 phút
-Đọc tất cả tác vụ, chọn phần đã hiểu và viết được test trước; dành thời gian kiểm/sửa cuối bài. Có thể tự luyện nhịp 10 phút đọc/IPO, 10 phút thuật toán/test, 50 phút code, 15 phút chạy/sửa; đây là gợi ý tự học, không phải chia thời gian bắt buộc. Lưu source đúng tên, compile thường xuyên, tránh thêm prompt/format chưa yêu cầu.
+:::definition Tự tập thời gian và lưu bài đúng
+PE nêu 85 phút và 2–3 tác vụ, cá nhân không AI. Bạn có thể tự tập 10 phút đọc/IPO,10 phút thuật toán/test,50 phút code,15 phút chạy/sửa; đó chỉ là một cách luyện, không phải lịch bắt buộc.
+
+Đọc hết các việc, chọn phần đã hiểu và có thể kiểm trước. Lưu đúng tên file/lớp, biên dịch thường xuyên và tránh thêm prompt/định dạng đề không yêu cầu. Time allocation ghi 2 giờ thi không có nghĩa được tự đổi 85 phút làm bài thành 120 phút.
 :::
 
-## 5. Tự đánh giá toàn bộ CLO
+## 5. Tự kiểm hiểu biết theo từng CLO
 
-:::definition Tự đánh giá toàn bộ CLO
-CLO5, 6, 7, 10 gắn trực tiếp PE; các CLO khác hỗ trợ hiểu chương trình và đánh giá học kỳ. Với mỗi hàng, tự làm một nhiệm vụ không xem lời giải rồi ghi evidence.
+:::definition Tự kiểm hiểu biết theo từng CLO
+Đừng chỉ tự ghi “đã học”. Với mỗi CLO ở bảng dưới, làm một việc nhỏ không nhìn lời giải và giữ kết quả: giải thích cách chạy, vẽ tham chiếu, viết IPO, tự làm vòng lặp hoặc tái hiện một lỗi.
+
+CLO5,6,7,10 gắn trực tiếp PE; các CLO khác vẫn cần cho việc đọc, hiểu, trình bày và đánh giá trong học kỳ. Nếu chỉ chạy được code mà chưa giải thích được tham số hay điều kiện, hãy quay lại phần đó trước khi luyện đề tiếp.
 :::
 | CLO | Tự kiểm bằng việc cụ thể |
 |---|---|
 | CLO1 | Phân loại token, lỗi cú pháp, lỗi ngữ nghĩa; sửa tên/quy ước |
 | CLO2 | Giải thích javac→bytecode→JVM/JIT; công cụ và hệ kiểu |
 | CLO3 | Vẽ frame/heap, scope, pass-by-value, đệ quy |
-| CLO4 | Phân loại compile/runtime/logic; chọn normal/invalid/boundary |
+| CLO4 | Phân loại biên dịch/môi trường thực thi/logic; chọn normal/invalid/boundary |
 | CLO5 | Viết IPO, phân rã, mã giả/lưu đồ, bảng vết |
-| CLO6 | Tự viết console với nhánh/lặp và output chính xác |
+| CLO6 | Tự viết console với nhánh/lặp và kết quả in ra chính xác |
 | CLO7 | Phương thức, mảng, duyệt, tổng hợp, tìm kiếm |
 | CLO8 | Lớp đóng gói, constructor, ArrayList đối tượng |
 | CLO9 | Nêu giới hạn AI và quy tắc hoạt động được/cấm dùng |
-| CLO10 | Tái hiện lỗi, sửa có test, ghi evidence và AI declaration |
+| CLO10 | Tái hiện lỗi, sửa có test, ghi bằng chứng và khai báo việc dùng AI |
 
-## 6. Hồ sơ lỗi và điều kiện sẵn sàng
+## 6. Dùng lỗi để biết mình cần ôn gì
 
-:::definition Hồ sơ lỗi và điều kiện sẵn sàng
-Phân loại test thất bại: parse/miền, off-by-one, chia nguyên, khởi tạo min, ==String, định dạng đầu ra hoặc state. Ghi một giả thuyết rồi thử input phân biệt, không đổi nhiều thứ ngẫu nhiên. Trước PE tự làm trọn đề luyện trong điều kiện cá nhân không AI; xem lại điểm yếu theo CLO. Điều kiện dự thi/qua môn đầy đủ ở trang chủ theo syllabus, không thay bằng lời khuyên ôn tập.
+:::definition Dùng lỗi để biết mình cần ôn gì
+Khi sai, thử xếp lỗi vào một nhóm: đọc/miền dữ liệu, bỏ ô cuối, chia nguyên, min khởi tạo sai, so tên bằng==, định dạng hoặc dữ liệu cũ bị mất. Mỗi giả thuyết cần một dữ liệu đầu vào nhỏ để kiểm, không sửa nhiều thứ một lúc.
+
+Trước PE, tự làm trọn bài luyện trong điều kiện không AI và canh giờ, rồi xem lại phần yếu theo CLO. Điều kiện dự thi và qua môn ở trang chủ theo syllabus; mẹo làm bài không thay các điều kiện đó.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Bất biến của tổng hợp một lần duyệt
-**Điều kiện.** Mảng không null, không rỗng; sum đủ miền long cho dữ liệu đề; min khởi tạo bằng phần tử thật đầu tiên.
+:::theorem Sau mỗi lượt, các số thống kê phải mô tả đúng phần đã đọc
+**Khi nào dùng được?** Mảng khác null và không rỗng; tổng đủ miền long của bài. min được đặt từ phần tử thật đầu tiên, không đặt tùy tiện bằng 0.
 
-**Kết luận.** Sau n lượt, sum là tổng, min là phần tử nhỏ nhất, positive là số phần tử >0; avg=(double)sum/n. Với rỗng phải xử lý trước, không đọc a[0].
+**Điều bạn có thể kết luận.** Duyệt hết n phần tử thì sum là tổng, min là số nhỏ nhất, positive đếm đúng các số>0; trung bình là (double)sum/n. Mảng rỗng cần được xử lý trước khi đọc a[0].
 
-**Nếu bỏ điều kiện.** Khởi tạo min=0 làm sai trên toàn số dương như [4, 7]; vòng i<length-1 bỏ ô cuối; chia sum/n nguyên mất phần lẻ.
+**Thử bỏ một điều kiện xem sao.** Mảng[4,7]mà min ban đầu 0 sẽ trả sai vì 0 không hề nằm trong dữ liệu. Dừng trước ô cuối hoặc chia int trước khi cast cũng làm sai thống kê.
 :::
-:::proof Giải thích quy tắc
-Khởi đầu prefix rỗng có sum / count 0 và min đã có ứng viên thật. Mỗi lượt cộng đúng một giá trị, lấy min cũ với giá trị mới và tăng count đúng khi dương. Quy nạp trên số phần tử đã xử lý cho kết quả toàn mảng.
+:::proof Vì sao cách này đúng?
+Bắt đầu tổng và số đếm bằng 0 là đúng khi chưa cộng số nào. Mỗi lượt chỉ thêm đúng số mới và tăng đếm khi nó dương, nên hai kết quả giữ đúng cho phần đã đọc. Sau lượt đầu, min là phần tử đã đọc; so tiếp với mỗi số mới giữ số nhỏ nhất. Kết thúc vòng lặp, phần đã đọc chính là toàn mảng. Với n=0, phải rẽ sang cách xử lý rỗng trước những bước cần phần tử đầu hoặc phép chia.
 :::
 :::figure v1-13-7-h3
-Thiếu số, thừa số và sai miền đều có thể bị từ chối trước khi in output bình thường.
+Kiểm n, đọc đủn số, kiểm miền và không token thừa trước khi in kết quả bình thường.
 :::
 
 ## Quy trình áp dụng
 
-:::strategy Các bước
-1. Chép lại IPO, miền và định dạng đầu ra; phân biệt dữ liệu thiếu/thừa với dữ liệu ngoài miền.
-2. Tạo expected cho rỗng, đơn, âm, dương, trộn và input lỗi.
-3. Viết mã giả và phương thức nghiệp vụ trước hoặc độc lập phần đọc.
-4. Compile từng bước, chạy test và khoanh nguyên nhân từ actual.
-5. Kiểm lại tên file/lớp, format, source đã lưu và điều kiện không AI trước khi nộp.
+:::strategy Làm theo thứ tự này
+1. Viết lại dữ liệu, miền, số token và cách in mà đề yêu cầu.
+2. Tính trước ca rỗng, một phần tử, toàn dương, có âm/0 và dữ liệu sai.
+3. Viết hàm xử lý rõ ràng, tách khỏi phần đọc khi có thể.
+4. Biên dịch từng phần; khi một ca sai, chọn giả thuyết và dữ liệu đầu vào nhỏ để kiểm.
+5. Trước nộp, lưu đúng bản mã, kiểm tên/định dạng và tuân điều kiện cá nhân không AI.
 :::
 :::figure v1-13-7-h4
-Không xem một CLO là chỉ lý thuyết hay chỉ code; dùng nhiệm vụ cụ thể để tự đánh giá.
+Mỗi nhóm CLO giúp một phần của công việc; dùng nhiệm vụ cụ thể để biết mình đã làm được hay chưa.
 :::
 
 ## Ví dụ giải mẫu theo dạng
 
-:::example Ví dụ 1 — Bài 1: luồng thường trộn dấu {level=1 dang=D1}
-Input 4 rồi các số -2, 5, 5, 0.
+:::example Ví dụ 1 — Bài thống kê với số âm, dương và 0 {level=1 dang=D1}
+dữ liệu đầu vào là 4 rồi-2,5,5,0. Hãy tính kết quả trước khi chạy.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -182,23 +241,21 @@ static void solve(Scanner sc) {
 solve(new Scanner("4 -2 5 5 0"));
 ```
 
-:::solution 
-**Nhận dạng.** Input 4 rồi các số -2, 5, 5, 0.
+:::solution
+**Cùng đọc mã.** Số lượng và dữ liệu đều hợp lệ; 0 không được đếm là dương.
 
-**Giải.**
+1. Đọc đủ 4 số, không còn token thừa.
+2. Tổng-2+5+5+0=8; trung bình 8/4=2.00.
+3. Nhỏ nhất là -2. Có hai số 5 dương nên positive=2.
 
-1. n=4 và đủ 4 số trong miền, không token thừa.
-2. sum=-2+5+5+0=8; avg=8/4=2.00.
-3. min=-2; dương gồm hai số 5, không tính 0.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Một bộ số nhỏ kiểm được cả dấu âm, giá trị lặp và số 0.
 
 **Đáp số.** `sum=8;avg=2.00;min=-2;positive=2`.
 :::
 
 :::
-:::example Ví dụ 2 — Bài 1: biên rỗng và một phần tử {level=2 dang=D2}
-Kiểm n=0 và mảng chỉ có-7.
+:::example Ví dụ 2 — Không có số và chỉ có một số {level=2 dang=D2}
+So n=0 với n=1 và số-7.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -264,22 +321,21 @@ System.out.println();
 solve(new Scanner("1 -7"));
 ```
 
-:::solution 
-**Nhận dạng.** Kiểm n=0 và mảng chỉ có-7.
+:::solution
+**Cùng đọc mã.** Đừng dùng cùng đường tính cho rỗng và cho dữ liệu thật.
 
-**Giải.**
+1. n=0 in EMPTY trước khi đọc ôđầu.
+2. Một số-7 cho tổng-7 và nhỏ nhất-7.
+3. Trung bình là -7.00; không có số dương.
 
-1. n=0 trảEMPTY trước khi đọc a[0].
-2. Một số -7 là tổng, min vàaverage, không là số dương.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Một phần tử âm không phải dữ liệu rỗng; thông báo và kết quả phải khác.
 
 **Đáp số.** `EMPTY`; sau đó thống kê-7.
 :::
 
 :::
-:::example Ví dụ 3 — Bài 1: invalid thiếu hoặc thừa {level=2 dang=D3}
-Input khai báo 2 số nhưng thiếu một; input khai báo 1 số nhưng có thêm.
+:::example Ví dụ 3 — Thiếu số và thừa số đều sai {level=2 dang=D3}
+dữ liệu đầu vào thứ nhất khai báo 2 nhưng chỉ có 9; dữ liệu đầu vào thứ hai khai báo 1 nhưng có 9 và 8.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -345,22 +401,21 @@ System.out.println();
 solve(new Scanner("1 9 8"));
 ```
 
-:::solution 
-**Nhận dạng.** Input khai báo 2 số nhưng thiếu một; input khai báo 1 số nhưng có thêm.
+:::solution
+**Cùng đọc mã.** Số n là cam kết về lượng dữ liệu, không chỉ là gợi ý.
 
-**Giải.**
+1. Ca đầu hết dữ liệu trước khi đủ 2 số.
+2. Ca sau đọc đủ 1 số rồi vẫn còn token 8.
+3. Theo yêu cầu mẫu, cả hai đều in ERROR.
 
-1. Ca đầu hết token trước khi đọc đủn.
-2. Ca sau còn token 8 sau khi đọc đủ 1 phần tử.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Nếu chỉ kiểm kiểu của token đầu, bạn sẽ bỏ sót lỗi thiếu/thừa dữ liệu.
 
 **Đáp số.** Hai dòng `ERROR`.
 :::
 
 :::
-:::example Ví dụ 4 — Bài 1: bắt lỗi khởi tạo min=0 {level=2 dang=D4}
-Toàn số dương phải không nhậnmin 0.
+:::example Ví dụ 4 — Tìm lỗi min=0 {level=2 dang=D4}
+Dữ liệu chỉ có 4 và 7. Số nhỏ nhất cần là gì?
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -422,22 +477,21 @@ static void solve(Scanner sc) {
 solve(new Scanner("2 4 7"));
 ```
 
-:::solution 
-**Nhận dạng.** Toàn số dương phải không nhậnmin 0.
+:::solution
+**Cùng đọc mã.** Tất cả số dương làm lộ một giá trị khởi tạo 0 sai.
 
-**Giải.**
+1. Đặt min=a[0]nên bắt đầu 4.
+2. So với 7 không thay min.
+3. Tổng 11, trung bình 5.50 và có 2 số dương.
 
-1. min khởi tạo 4 từ a[0].
-2. Duyệt 7 không làm giảmmin; sum 11; avg 5.50.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Nếu được min=0, hãy hỏi số 0 ấy có xuất hiện ở đâu trong mảng không.
 
 **Đáp số.** `sum=11;avg=5.50;min=4;positive=2`.
 :::
 
 :::
-:::example Ví dụ 5 — Bài 2: chuỗi mới nhưng cùng nội dung {level=2 dang=D5}
-Tìm khớp đầu trong dữ liệu có phần tửnull và tên trùng.
+:::example Ví dụ 5 — Tìm bằng String mới trong mảng có null {level=2 dang=D5}
+Mảng là[null,"Java","Java"], target có cùng chữ nhưng là String mới.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -457,22 +511,21 @@ String[] a = { null, "Java", "Java" };
 System.out.print(indexOf(a, new String("Java")));
 ```
 
-:::solution 
-**Nhận dạng.** Tìm khớp đầu trong dữ liệu có phần tửnull và tên trùng.
+:::solution
+**Cùng đọc mã.** So nội dung an toàn qua targetkhácnull.
 
-**Giải.**
+1. Ở ô 0, target.equals(null)cho false.
+2. Ô 1 có chữJava nên khớp và trả 1 ngay.
+3. Ô 2 cũng cóJava nhưng không còn được xét vì cần khớp đầu.
 
-1. target không null nên target.equals(null) an toàn vàfalse.
-2. Ô1 khớp nội dung, return ngay trước ô 2.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Ca này kiểm cùng lúc null, nội dung và lần xuất hiện đầu, không dựa vào việc hai biến cùng trỏ.
 
 **Đáp số.** Chỉ số `1`.
 :::
 
 :::
-:::example Ví dụ 6 — Bài 2: cuối mảng và không thấy {level=2 dang=D6}
-Kiểm ô cuối để phát hiện off-by-one.
+:::example Ví dụ 6 — Ô cuối và tên không có {level=2 dang=D6}
+Trong[A, B, C], tìm C rồi Z.
 
 Thành viên đặt trong lớp `Demo`, ngoài `main`:
 
@@ -494,22 +547,21 @@ System.out.println(indexOf(a, "C"));
 System.out.print(indexOf(a, "Z"));
 ```
 
-:::solution 
-**Nhận dạng.** Kiểm ô cuối để phát hiện off-by-one.
+:::solution
+**Cùng đọc mã.** Một vòng duyệt đúng phải tới ôcuối hợp lệ.
 
-**Giải.**
+1. i đi 0,1,2 nên thấy C ở ô 2.
+2. Zkhông khớp ônào.
+3. Sau vòng lặp trả -1 cho trường hợp không thấy.
 
-1. Duyệt đủi=0, 1, 2 nên C ở ô 2 được tìm.
-2. Z không khớp, return-1 sau vòng lặp.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Giữ ca tìm ôcuối để bắt i<length-1 và ca không thấy để kiểm giá trị báo.
 
 **Đáp số.** `2`, `-1`.
 :::
 
 :::
-:::example Ví dụ 7 — Bài sửa lỗi: giữ phần lẻ {level=3 dang=D7}
-Một bản cũ tính (double)(sum/n); cần sửa để trung bình 3 và 4 không bị cắt.
+:::example Ví dụ 7 — Cast trước hay sau chia {level=3 dang=D7}
+Cần tính trung bình 3 và 4. Tại sao hai cách cast cho hai kết quả?
 
 Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
@@ -522,15 +574,14 @@ System.out.println((double) (sum / n));
 System.out.print((double) sum / n);
 ```
 
-:::solution 
-**Nhận dạng.** Một bản cũ tính (double)(sum/n); cần sửa để trung bình 3 và 4 không bị cắt.
+:::solution
+**Cùng đọc mã.** Phép chia int xảy ra trước nếu bạn đặt cast ngoài cả thương.
 
-**Giải.**
+1. sum=7, n=2.
+2. Bản cũ tính 7/2 bằng int thành 3 rồi đổi thành 3.0.
+3. Bản sửa đổi sumthànhdouble trước, nên 7.0/2=3.5.
 
-1. Bản cũ chia 7/2 bằng int trước nên 3, rồi đổi thành 3.0.
-2. Bản sửa ép sum sang double trước chia nên 3.5.
-
-**Kiểm tra.** Chạy Java 21 với input cố định và so kết quả với phép tính/đặc tả độc lập; ca lỗi được giữ lại làm hồi quy.
+**Tự đối chiếu.** Không sửa định dạng để che số 3.0; phải sửa kiểu của phép tính trước khi thông tin mất.
 
 **Đáp số.** Bản cũ`3.0`, bản sửa`3.5`.
 :::
@@ -539,17 +590,21 @@ System.out.print((double) sum / n);
 
 ## Bẫy thường gặp và đối chiếu
 
-:::warning Cách sai và cách đúng
-- **Sai:** Khởi tạo min=0 cho mọi mảng. **Đúng:** Dùng phần tử đầu thật sau kiểm rỗng.
-- **Sai:** Tìm String bằng == vì test literal đã đạt. **Đúng:** Dùng equals và test new String.
-- **Sai:** Chỉ test input đẹp. **Đúng:** Thêm thiếu/thừa, biên, rỗng, sai miền.
-- **Sai:** Chạy mã bằng IDE cũ mà quên lưu source. **Đúng:** Compile bản source thực sẽ nộp và kiểm tên file/lớp.
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Đặt min=0 cho mọi mảng.
+  **Cách nên làm:** Sau khi kiểm không rỗng, lấy phần tử đầu thật làm ứng viên.
+- **Cách dễ sai:** Dùng==tìm String vì vài literal đã chạy được.
+  **Cách nên làm:** Dùng equals và thử cả một String mới có cùng chữ.
+- **Cách dễ sai:** Chỉ chạy dữ liệu đẹp.
+  **Cách nên làm:** Thêm rỗng,0, âm, biên, thiếu/thừa và sai miền.
+- **Cách dễ sai:** Chạy file .class cũ mà quên lưu mã nguồn sẽ nộp.
+  **Cách nên làm:** Biên dịch đúng bản mã đang nộp và kiểm lại tên file/lớp.
 :::
 
 | Dễ nhầm | Cách phân biệt |
 |---|---|
-| Lỗi compile / runtime / logic | Không dịch được / lỗi khi chạy / chạy nhưng sai đặc tả. |
-| Expected / actual | Căn cứ từ IPO / kết quả chạy cần đối chiếu. |
+| Lỗi biên dịch / môi trường thực thi / logic | Không dịch được / lỗi khi chạy / chạy nhưng sai đặc tả. |
+| kết quả dự kiến / kết quả thực tế | Căn cứ từ IPO / kết quả chạy cần đối chiếu. |
 | Tổng / trung bình | Tích lũy / chia cho số phần tử khi n > 0. |
 
 :::note Nhìn trước
@@ -561,7 +616,7 @@ Dùng bảng ôn thi và tự đánh giá theo CLO trước khi làm đề luy�
 :::formulas Tra nhanh
 | Việc | Quy tắc |
 |---|---|
-| Input luyện | n∈[0, 1000], đúng n số∈[-1000, 1000], không thừa |
+| dữ liệu đầu vào luyện | n∈[0, 1000], đúng n số∈[-1000, 1000], không thừa |
 | Rỗng | EMPTY, không đọc a[0] |
 | Sum | long sum=0; cộng mỗi phần tử |
 | Avg | (double)sum/n, n > 0 |
@@ -575,7 +630,7 @@ Dùng bảng ôn thi và tự đánh giá theo CLO trước khi làm đề luy�
 | English | Tiếng Việt |
 |---|---|
 | practical exam | thi thực hành |
-| input validation | kiểm đầu vào |
+| dữ liệu đầu vào validation | kiểm đầu vào |
 | loop invariant | bất biến vòng lặp |
 | boundary case | ca biên |
 | off-by-one error | lỗi lệch một đơn vị |
@@ -584,52 +639,40 @@ Dùng bảng ôn thi và tự đánh giá theo CLO trước khi làm đề luy�
 ## Tự kiểm tra
 
 :::quiz Câu 1
-Mảng [2, 3] có average bao nhiêu?
-
+Trung bình của[2,3]là bao nhiêu?
 :::answer 2.5
-5 chia 2 bằng phép chia thực 2.5, chia nguyên sẽ mất phần lẻ.
+5 chia 2 bằng 2.5 khi dùng phép chia thực. Chia int trước sẽ mất phần lẻ.
 :::
-
 :::
 :::quiz Câu 2
-Mảng rỗng có thể đọc a[0] để khởi tạo min không?
-
+Mảng rỗng có thể lấy a[0]để khởi tạo minkhông?
 :::answer Không
-Không có ô 0; theo hợp đồng, in `EMPTY` trước.
+Không có ô 0. Theo quy ước mẫu, in EMPTY trước khi truy cập phần tử.
 :::
-
 :::
 :::quiz Câu 3
-Bài tìm khớp đầu có nên tiếp tục ghi đè chỉ số sau khi đã thấy không?
-
+Tìm khớp đầu mà cứ ghi đè chỉ số sau mỗi lần gặp thì sao?
 :::answer Không
-Return ngay để giữ kết quả đầu; ghi đè sẽ thành khớp cuối.
+Bạn có thể trả lần cuối. Nếu yêu cầu lần đầu, return ngay khi tìm thấy.
 :::
-
 :::
 :::quiz Câu 4
-PE được dùng AI nếu có declaration không?
-
+Trong PE, có declaration thì được dùng AI không?
 :::answer Không
-PE cấm AI; khai báo không thay đổi quy tắc đánh giá.
+Không. PE cấm AI; tờ khai không thay quy định của buổi thi.
 :::
-
 :::
 :::quiz Câu 5
-Nhịp 10+10+50+15 phút có vừa 85 phút không?
-
+10+10+50+15 phút có vừa 85 phút không?
 :::answer Có
-Đây là gợi ý tự luyện, chứ không là quy định phân phối thời gian.
+Có. Đây là cách tự luyện chia thời gian, không là quy định bắt buộc của đề.
 :::
-
 :::
 :::quiz Câu 6
-CLO nào nhấn mạnh đánh giá, sửa mã và bằng chứng?
-
+CLO nào nhấn mạnh kiểm kết quả, sửa mã và giữ bằng chứng?
 :::answer CLO10
-CLO10 gắn kết quả test/debug/giải trình; CLO5 là phân tích thiết kế, CLO7 là methods/arrays.
+CLO10. CLO5 thiên về phân tích/thiết kế, CLO7 về phương thức/mảng; chúng hỗ trợ nhau khi làm bài.
 :::
-
 :::
 
 ## Nguồn đối chiếu
@@ -638,4 +681,4 @@ CLO10 gắn kết quả test/debug/giải trình; CLO5 là phân tích thiết k
 - [MOOC.fi Part 3.3](https://java-programming.mooc.fi/part-3/3-arrays/) — Đã mở mảng, chỉ số, duyệt và tham số mảng.
 - [Javanotes 9 §4.3](https://math.hws.edu/javanotes/c4/s3.html) — Đã mở tham số, mảng, overload và phạm vi.
 - [Javanotes 9 §4.4](https://math.hws.edu/javanotes/c4/s4.html) — Đã mở return và kết quả hàm.
-- [MOOC.fi Part 6.3](https://java-programming.mooc.fi/part-6/3-introduction-to-testing/) — Đã mở kiểm thử, Scanner input cố định và bằng chứng gỡ lỗi.
+- [MOOC.fi Part 6.3](https://java-programming.mooc.fi/part-6/3-introduction-to-testing/) — Đã mở kiểm thử, Scanner dữ liệu đầu vào cố định và bằng chứng gỡ lỗi.

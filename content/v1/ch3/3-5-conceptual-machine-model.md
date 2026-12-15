@@ -15,13 +15,45 @@ next: [v1-4-1]
 
 # 3.5 Stack, heap, tham chiếu và thu gom rác (Conceptual Machine Model)
 
+## Thử ngay · Hai người xem một bảng điểm
+
+Một bảng điểm có hai ô. Bạn An mở bảng rồi gửi cho Bình xem. Nếu Bình sửa ô đầu, khi An đọc lại sẽ thấy 7 hay 9?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int[] an = { 7, 8 };
+        int[] binh = an;
+        binh[0] = 9;
+        System.out.println(an[0]);
+    }
+}
+```
+
+```text
+9
+```
+
+1. `int[]` cho biết đây là một dãy số nguyên, gọi là mảng. `an[0]` là ô đầu của dãy, ban đầu giữ 7.
+2. `binh = an` cho Bình đường tới đúng bảng An đang dùng. Hiện có hai tên nhưng chỉ một bảng.
+3. Bình sửa ô đầu của bảng chung thành 9. An mở cùng ô đó nên cũng thấy 9.
+
+**Thử sửa.** Đổi `int[] binh = an;` thành `int[] binh = an.clone();`. Bạn đoán màn hình sẽ in gì?
+
+```text
+7
+```
+
+`clone()` tạo một mảng riêng và chép hai số sang đó. Bình sửa bản của mình nên ô đầu bên An vẫn là 7. Với mảng chứa đối tượng, cách chép này vẫn chia sẻ các đối tượng bên trong.
+
 :::summary Tóm tắt 1 phút
-Mô hình máy khái niệm giúp bạn giải thích trạng thái khi chương trình chạy. Mỗi lời gọi có một frame riêng trên call stack; đối tượng và mảng được biểu diễn trên heap. Biến nguyên thủy giữ giá trị trực tiếp, còn biến tham chiếu giữ giá trị dùng để đi tới đối tượng. Phép gán và truyền tham số luôn sao chép giá trị; mất một tham chiếu không có nghĩa đối tượng được thu gom ngay.
+Hãy vẽ riêng ô biến và thứ nó dẫn tới. Mỗi lần gọi hàm có các ô biến riêng nhưng nhiều ô có thể cùng dẫn tới một đối tượng. Sơ đồ sẽ giúp bạn đoán thay đổi nào nhìn thấy được sau khi hàm chạy xong.
 :::
 :::goals Học xong làm được
-- Vẽ call stack, frame, heap và mũi tên tham chiếu tại một thời điểm.
-- Phân biệt sao chép giá trị, aliasing, mutation và gán lại tham chiếu.
-- Xác định đối tượng còn reachable và nêu đúng giới hạn của kết luận về GC.
+- Vẽ biến, mảng và mũi tên giữa chúng.
+- Phân biệt sửa một ô trong mảng với đổi sang mảng khác.
+- Biết khi nào một đối tượng có thể được dọn khỏi bộ nhớ.
 :::
 :::recall Dùng lại kiến thức
 Biến ở [[v1-3-1]] và String bất biến ở [[v1-3-3]]. Chi tiết tham số và đệ quy sẽ dùng lại mô hình này ở [[v1-6-2]] và [[v1-6-4]].
@@ -33,56 +65,68 @@ Call stack giống chồng phiếu công việc đang làm: phiếu mới nhất
 x=7 là giá trị trong frame main; a giữ giá trị tham chiếu tới mảng h1. Các phần tử mảng thuộc trạng thái đối tượng.
 :::
 
-## 1. Frame và call stack
+## 1. Máy nhớ mình đang làm dở ở đâu?
 
-:::definition Frame và call stack
-Mỗi luồng có JVM stack riêng chứa các frame. Khi gọi một phương thức, một frame mới được tạo để giữ tham số, biến cục bộ và thông tin phục vụ thực thi. Trong mô hình JVM, frame còn có operand stack. Khi lời gọi hoàn tất, frame được bỏ; nếu hoàn tất bình thường, luồng tiếp tục ở nơi gọi và nhận giá trị trả về nếu có. Sơ đồ môn học vẽ main ở đáy, lời gọi đang thực hiện ở trên. Mỗi lần gọi đệ quy có frame riêng.
+:::definition Máy nhớ mình đang làm dở ở đâu?
+Khi `main` nhờ một phương thức tính giúp, hãy vẽ thêm một khung phía trên `main`. Khung (frame) chứa tham số, biến riêng và thông tin để thực hiện lời gọi. Máy ảo còn có chỗ tạm giữ các giá trị đang tính trong khung (operand stack).
+
+Các khung xếp chồng thành ngăn xếp lời gọi (call stack). Mỗi luồng có ngăn xếp riêng. Gọi lại cùng phương thức vẫn có khung mới. Khi phương thức xong, bỏ khung trên cùng. Nếu hoàn thành bình thường, nơi gọi làm tiếp và nhận kết quả nếu có.
 :::
 :::figure v1-3-5-h2
 p và a là hai ô biến ở hai frame khác nhau nhưng cùng trỏ h1. Lệnh p[0]=9 sửa phần tử của đối tượng dùng chung.
 :::
 
-## 2. Heap, đối tượng và giá trị tham chiếu
+## 2. Mảng nằm đâu trong hình?
 
-:::definition Heap, đối tượng và giá trị tham chiếu
-Heap là vùng dữ liệu runtime dùng cho đối tượng và mảng trong đặc tả JVM. Biến tham chiếu (reference variable) không chứa toàn bộ đối tượng; nó giữ một giá trị tham chiếu hoặc null. Trong hình, h1 và h2 là nhãn nhận diện đối tượng, không phải địa chỉ vật lý có thể in ra. Field nguyên thủy là một phần trạng thái của đối tượng trên heap trong mô hình, nên không phát biểu “mọi giá trị nguyên thủy đều nằm trên stack”.
+:::definition Mảng nằm đâu trong hình?
+Vẽ mảng của An thành một hình riêng trong vùng chứa đối tượng (heap). Đặt nhãn `h1` cho dễ gọi. Đây là tên trên giấy, không phải địa chỉ bộ nhớ. Vẽ mũi tên từ ô `an` tới `h1`.
+
+Mũi tên biểu diễn **tham chiếu** (reference). Một ô tham chiếu có thể dẫn tới một đối tượng hoặc giữ `null`, nghĩa là không dẫn tới đâu. Số nguyên trong mảng hay trong một thuộc tính của đối tượng thuộc về chính đối tượng đó trong mô hình này.
 :::
 
-## 3. Truyền giá trị và aliasing
+## 3. Khi gọi hàm, giá trị nào được chép?
 
-:::definition Truyền giá trị và aliasing
-Lệnh b=a sao chép giá trị hiện tại của a. Với int, giá trị là một số; với mảng/đối tượng, giá trị được chép là tham chiếu. Tham số cũng nhận bản sao giá trị của đối số. Hai biến có thể cùng trỏ một đối tượng (aliasing), nên thay đổi nội dung đối tượng được nhìn thấy qua cả hai biến. Gán lại tham số tới đối tượng mới chỉ đổi ô tham số trong frame của lời gọi, không gán lại biến của người gọi.
+:::definition Khi gọi hàm, giá trị nào được chép?
+Sao chép `int` thì được một số riêng. Sao chép biến mảng thì được một mũi tên nữa tới cùng mảng. Việc có nhiều tên cùng dẫn tới một nơi gọi là **aliasing**.
+
+Java luôn truyền bản sao giá trị (pass by value). Hàm nhận một bản sao của mũi tên, nên có thể lần theo nó để sửa bảng chung. Nếu hàm đổi mũi tên của mình sang bảng khác, mũi tên ban đầu của người gọi vẫn giữ nguyên.
 :::
 
-## 4. Reachability và thu gom rác
+## 4. Khi nào có thể dọn một đối tượng?
 
-:::definition Reachability và thu gom rác
-Một đối tượng còn reachable khi vẫn có đường tham chiếu từ các gốc sống mà GC xét, chẳng hạn tham chiếu trong frame đang hoạt động hoặc static field. Nếu không còn đường tới đối tượng từ các gốc đó, nó có thể đủ điều kiện thu gom. Không được kết luận nó bị xóa ngay hoặc System.gc() bảo đảm một thời điểm cụ thể. String literal có thể được intern/chia sẻ; chỉ đặt một biến String bằng null không đủ để khẳng định đối tượng literal đã unreachable.
+:::definition Khi nào có thể dọn một đối tượng?
+Thử lần theo các mũi tên còn dùng được, chẳng hạn từ biến đang cần trong một lời gọi hoặc từ biến `static`. Nếu còn đường tới đối tượng, nó vẫn có thể được truy cập (reachable). Nếu không còn đường giữ đối tượng sống, bộ dọn rác (garbage collector, GC) có thể thu hồi bộ nhớ.
+
+Không có hẹn giờ dọn cụ thể, kể cả khi gọi `System.gc()`. Gán một biến chuỗi bằng `null` chưa nói lên chuỗi đã hết người dùng, vì chuỗi viết trực tiếp có thể được chia sẻ.
 :::
 
-## 5. Quản lý bộ nhớ tự động và thủ công
+## 5. Bộ dọn rác có làm hết mọi việc không?
 
-:::definition Quản lý bộ nhớ tự động và thủ công
-Java và các implementation Python phổ biến có quản lý bộ nhớ tự động, nhưng chi tiết thực hiện có thể khác. Trong mô hình cấp phát động C cơ bản, vùng nhớ lấy bằng malloc thường cần free tương ứng do chương trình quản lý; free quá sớm hoặc quên free gây các lớp lỗi khác. GC giảm công việc thu hồi bộ nhớ đối tượng nhưng không ngăn việc giữ tham chiếu không còn cần thiết, gây lãng phí bộ nhớ về logic. Tài nguyên như file vẫn cần được đóng đúng hợp đồng.
+:::definition Bộ dọn rác có làm hết mọi việc không?
+Java và nhiều bản triển khai Python tự thu hồi bộ nhớ, dù cách thực hiện có thể khác. Trong C, người viết thường phải tự giải phóng vùng nhớ xin bằng `malloc` qua `free`. Quên giải phóng hay giải phóng quá sớm đều có thể gây lỗi.
+
+Ở Java, giữ mũi tên tới dữ liệu không cần nữa vẫn có thể gây lãng phí. Với tài nguyên như tệp đang mở, bạn vẫn cần đóng đúng cách.
 :::
 
-## 6. Giới hạn của sơ đồ khái niệm
+## 6. Dùng hình để trả lời câu hỏi nào?
 
-:::definition Giới hạn của sơ đồ khái niệm
-Stack/heap trong bài là mô hình để suy luận đúng ngữ nghĩa, không cam kết bố trí vật lý từng byte. JVM/JIT có thể inline phương thức, dùng escape analysis hoặc tối ưu khác mà vẫn giữ hành vi được phép. Mỗi sơ đồ phải ghi thời điểm đang xét, các frame đang hoạt động và ai còn giữ đường tới đối tượng. Không dùng hình để suy địa chỉ vật lý hoặc bảo đảm thời điểm GC.
+:::definition Dùng hình để trả lời câu hỏi nào?
+Viết thời điểm đang xét lên hình. Vẽ khung nào còn hoạt động, đánh dấu mũi tên nào còn dẫn tới mỗi bảng. Dùng hình để dự đoán lệnh tiếp theo sẽ nhìn thấy gì.
+
+Khi chạy thật, bộ dịch JIT có thể ghép phần thân hàm vào nơi gọi (inlining) hoặc phân tích đối tượng có thoát ra ngoài lời gọi không (escape analysis) để tối ưu. Sơ đồ không thể cho biết địa chỉ vật lý từng byte hay lúc GC chạy.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Sao chép tham chiếu không phải sao chép đối tượng
-**Điều kiện.** a và b nhận tham chiếu tới cùng đối tượng sau b=a. Một thao tác sửa field hoặc phần tử của đối tượng đó; các biến vẫn giữ tham chiếu tương ứng.
+:::theorem Khi nào cả hai biến cùng thấy số mới?
+**Điều kiện.** Hai biến `a` và `b` đang trỏ tới cùng một đối tượng có thể sửa. Bạn thay một thuộc tính hoặc phần tử bên trong và cả hai vẫn trỏ tới đó.
 
-**Kết luận.** Cả a và b quan sát cùng trạng thái đối tượng đã sửa. Nếu chỉ gán lại a sang đối tượng khác, b vẫn giữ tham chiếu cũ.
+**Kết luận.** Đọc qua tên nào cũng thấy nội dung đã sửa. Nếu chỉ đổi riêng biến `a` sang đối tượng khác, biến `b` vẫn giữ mũi tên cũ.
 
-**Nếu bỏ điều kiện.** Với int a=3,b=a rồi a=5, b vẫn bằng 3 vì giá trị được chép là số nguyên. Với String bất biến, toUpperCase không sửa trực tiếp đối tượng cũ.
+**Nếu bỏ điều kiện.** Biến số nguyên giữ bản sao của số. Với chuỗi, hàm đổi chữ hoa cũng không sửa trực tiếp chuỗi ban đầu.
 :::
 :::proof Giải thích quy tắc
-Hai giá trị tham chiếu cùng dẫn tới đối tượng h1. Thay state bên trong h1 được thấy qua mọi đường vẫn tới h1. Gán một đường mới cho a chỉ đổi ô biến a, không di chuyển các đường khác.
+Hãy đếm số bảng trên hình. Một bảng chung chỉ có một ô đầu, dù có nhiều cách đi tới ô đó.
 :::
 :::figure v1-3-5-h3
 Sau b=new int[]{8}, a vẫn tới h1 còn b tới h2. Đây là đổi tham chiếu của b, không sửa nội dung h1.
@@ -91,12 +135,11 @@ Sau b=new int[]{8}, a vẫn tới h1 còn b tới h2. Đây là đổi tham chi�
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Chọn một thời điểm cụ thể để dừng chương trình và vẽ trạng thái.
-2. Vẽ một frame cho mỗi lời gọi đang hoạt động.
-3. Ghi giá trị nguyên thủy trực tiếp trong ô biến; mỗi lần new tạo một đối tượng mới về mặt ngữ nghĩa.
-4. Vẽ mũi tên từ biến/field tham chiếu tới đối tượng; null không có mũi tên tới đối tượng.
-5. Khi mutation, đổi state của đối tượng. Khi reassignment, đổi giá trị hoặc mũi tên của đúng ô biến.
-6. Theo các đường từ gốc sống. Chỉ kết luận đủ điều kiện GC khi không còn đường tới đối tượng; không hứa thu gom ngay.
+1. Vẽ mỗi lời gọi trên một khung riêng.
+2. Vẽ một hình cho mỗi mảng hoặc đối tượng được tạo.
+3. Khi gán hoặc truyền tham số, chép số hoặc vẽ thêm mũi tên.
+4. Phân biệt thay nội dung tại đầu mũi tên với đổi hướng mũi tên.
+5. Khi hàm xong, bỏ khung rồi lần theo những đường còn dùng.
 :::
 :::figure v1-3-5-h4
 a=null chưa làm h1 đủ điều kiện GC vì b còn trỏ h1. Chỉ sau b=null, và nếu không có gốc khác giữ h1, nó mới có thể được thu gom.
@@ -104,10 +147,10 @@ a=null chưa làm h1 đủ điều kiện GC vì b còn trỏ h1. Chỉ sau b=nu
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — Bản sao số nguyên {level=2 dang=D1}
 Thực hiện a=4, b=a rồi b=9.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int a = 4,
@@ -118,24 +161,22 @@ b = 9;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Giá trị primitive được sao chép vào hai ô biến độc lập.
+:::solution
+**Nhận dạng.** Ở đây ta chép một số.
 
 **Giải.**
 
-1. Sau khai báo có a=4 và b=4.
-2. Gán b=9 chỉ đổi b, không đổi a.
+1. `b` nhận bản sao của 4.
+2. Đổi `b` sang 9 chỉ ghi vào ô thứ hai.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Ô `a` không nhận thêm lần gán nào.
 
 **Đáp số.** a bằng `4`, b bằng `9`.
 :::
 
 :::
 :::example Ví dụ 2 — Hai alias của một mảng {level=2 dang=D2}
-a={2,6}; b=a; sau đó b[0]=7.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Hãy vẽ các mũi tên rồi đoán kết quả in.
 
 ```java
 int[] a = { 2, 6 };
@@ -147,24 +188,22 @@ b[0] = 7;
 System.out.print(a[0] + " " + b[0]);
 ```
 
-:::solution 
-**Nhận dạng.** a và b giữ hai bản sao tham chiếu tới cùng mảng.
+:::solution
+**Nhận dạng.** Hai tên đang mở cùng mảng.
 
 **Giải.**
 
-1. Vẽ cả hai mũi tên tới h1.
-2. Sửa h1[0] thành 7; đọc qua a hay b đều đến cùng ô.
+1. Sau `b = a`, vẽ hai mũi tên chụm vào dãy 2, 6.
+2. Thay phần tử đầu qua `b` nên dãy chung thành 7, 6.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Đọc từ bất kỳ tên nào cũng đi tới cùng ô đầu.
 
 **Đáp số.** a[0] và b[0] cùng bằng `7`.
 :::
 
 :::
 :::example Ví dụ 3 — Gán lại tham chiếu {level=2 dang=D3}
-a={3}; b=a; sau đó b=new int[]{8}.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Hãy vẽ các mũi tên rồi đoán kết quả in.
 
 ```java
 int[] a = { 3 };
@@ -176,15 +215,15 @@ b = new int[] { 8 };
 System.out.print(a[0] + " " + b[0]);
 ```
 
-:::solution 
-**Nhận dạng.** Reassignment đổi mũi tên của b, không sửa mảng cũ.
+:::solution
+**Nhận dạng.** Nhìn chỗ xuất hiện từ khóa `new`.
 
 **Giải.**
 
-1. b chuyển tới đối tượng mới h2 có phần tử 8.
-2. a vẫn giữ đường tới h1 có phần tử 3.
+1. Ban đầu cả hai cùng dẫn tới mảng chứa 3.
+2. `new` tạo mảng chứa 8. Chỉ `b` nhận mũi tên tới mảng mới.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Bây giờ phải vẽ hai hình mảng riêng.
 
 **Đáp số.** `3` và `8`.
 :::
@@ -193,15 +232,13 @@ System.out.print(a[0] + " " + b[0]);
 :::example Ví dụ 4 — Tham số int {level=2 dang=D4}
 change nhận một int rồi gán tham số thành 99. Biến của người gọi có đổi không?
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phương thức sau bên trong lớp `Main`, phía trên `main`. Đoạn code thứ hai đặt trong `main`.
 
 ```java
 static void change(int x) {
     x = 99;
 }
 ```
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int n = 5;
@@ -211,15 +248,15 @@ change(n);
 System.out.print(n);
 ```
 
-:::solution 
-**Nhận dạng.** Tham số là ô local nhận bản sao của giá trị đối số.
+:::solution
+**Nhận dạng.** Tham số là ô riêng trong hàm.
 
 **Giải.**
 
-1. n của người gọi bằng 5; x trong change nhận bản sao 5.
-2. Gán x=99 chỉ đổi x trong frame change.
+1. Khi gọi, số 5 được chép từ `n` sang `x`.
+2. Hàm ghi 99 vào `x` rồi kết thúc. Khung chứa `x` được bỏ đi.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Lệnh in ngoài hàm đọc `n`, không đọc `x`.
 
 **Đáp số.** Biến n của người gọi vẫn bằng `5`.
 :::
@@ -228,7 +265,7 @@ System.out.print(n);
 :::example Ví dụ 5 — Tham số mảng: sửa rồi gán lại {level=2 dang=D5}
 change(p) sửa ô 0 thành 9 rồi cho p trỏ mảng mới.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phương thức sau bên trong lớp `Main`, phía trên `main`. Đoạn code thứ hai đặt trong `main`.
 
 ```java
 static void change(int[] p) {
@@ -236,8 +273,6 @@ static void change(int[] p) {
     p = new int[] { 4 };
 }
 ```
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int[] a = { 1 };
@@ -247,24 +282,22 @@ change(a);
 System.out.print(a[0]);
 ```
 
-:::solution 
-**Nhận dạng.** Phân biệt mutation của đối tượng chung và reassignment của tham số.
+:::solution
+**Nhận dạng.** Trong hàm có hai việc rất khác nhau.
 
 **Giải.**
 
-1. Ban đầu p và a cùng tới h1; p[0]=9 làm h1 đổi.
-2. p=new int[]{4} chỉ gán lại ô local p, không gán lại a.
+1. `p[0] = 9` đi theo mũi tên tới mảng chung và thay số đầu.
+2. Gán lại `p` chỉ đổi hướng mũi tên trong hàm. Biến `a` bên ngoài vẫn chỉ vào mảng vừa sửa.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Lần theo `a` sau khi hàm kết thúc, bạn không tới mảng chứa 4.
 
 **Đáp số.** a[0] bằng `9`.
 :::
 
 :::
 :::example Ví dụ 6 — Đặt một alias thành null {level=2 dang=D6}
-a={6}; b=a; a=null; sau đó đọc b[0].
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Hãy vẽ các mũi tên rồi đoán kết quả in.
 
 ```java
 int[] a = { 6 };
@@ -276,24 +309,24 @@ a = null;
 System.out.print(b[0]);
 ```
 
-:::solution 
-**Nhận dạng.** Mất một đường không có nghĩa mất mọi đường tới đối tượng.
+:::solution
+**Nhận dạng.** Một trong hai mũi tên bị xóa.
 
 **Giải.**
 
-1. a không còn tham chiếu tới h1.
-2. b vẫn tới h1 nên vẫn đọc được phần tử 6.
+1. `a = null` bỏ đường đi từ `a`.
+2. `b` vẫn dẫn tới mảng chứa 6 nên lệnh đọc còn hợp lệ.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Không thể kết luận mảng được dọn khi vẫn còn dùng qua `b`.
 
-**Đáp số.** `6`; không kết luận h1 đã được GC sau a=null.
+**Đáp số.** In 6. Mảng vẫn dùng được.
 :::
 
 :::
 :::example Ví dụ 7 — Mỗi lời gọi có frame riêng {level=2 dang=D7}
 main gọi f(3); f gọi g(3) rồi cộng 1.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+Đặt phương thức sau bên trong lớp `Main`, phía trên `main`. Đoạn code thứ hai đặt trong `main`.
 
 ```java
 static int g(int y) {
@@ -305,30 +338,26 @@ static int f(int x) {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.print(f(3));
 ```
 
-:::solution 
-**Nhận dạng.** Theo dõi frame và đường trả giá trị của lời gọi lồng nhau.
+:::solution
+**Nhận dạng.** Tính từ lời gọi nằm sâu nhất.
 
 **Giải.**
 
-1. f giữ x=3; g giữ y=3 và trả 6.
-2. g hoàn tất; f nhận 6, cộng 1 rồi trả 7 về người gọi.
+1. Trong `g`, lấy 3 nhân 2 được 6. Trả 6 cho `f`.
+2. Hàm `f` cộng thêm 1 rồi trả 7 cho `main`.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Tại lúc `g` đang làm việc, cả `main` và `f` đều đang chờ.
 
-**Đáp số.** `7`. Ở điểm gọi sâu nhất, sơ đồ có frame người gọi, f và g.
+**Đáp số.** In 7. Lúc sâu nhất có ba khung của các hàm đang xét.
 :::
 
 :::
 :::example Ví dụ 8 — Gọi phương thức qua null {level=2 dang=D8}
 String s=null; sau đó gọi s.length().
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 String s = null;
@@ -336,17 +365,17 @@ String s = null;
 System.out.print(s.length());
 ```
 
-:::solution 
-**Nhận dạng.** Không có đối tượng nhận cho một lời gọi instance.
+:::solution
+**Nhận dạng.** Biến không dẫn tới chuỗi nào.
 
 **Giải.**
 
-1. s giữ giá trị null, không trỏ một String.
-2. Gọi length qua null phát sinh ngoại lệ trước khi in độ dài.
+1. `s` đang là `null`, khác với một chuỗi có độ dài 0.
+2. Java không tìm được đối tượng để thực hiện `length()`.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Kiểm tra `s != null` trước khi gọi nếu đầu vào có thể vắng.
 
-**Đáp số.** `NullPointerException`.
+**Đáp số.** `NullPointerException`
 :::
 
 :::
@@ -354,9 +383,9 @@ System.out.print(s.length());
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Mọi giá trị nguyên thủy đều ở trên stack. **Đúng:** Field và phần tử nguyên thủy có thể thuộc trạng thái đối tượng trên heap trong mô hình.
-- **Sai:** Java truyền tham chiếu theo nghĩa hàm gán lại được biến của người gọi. **Đúng:** Java luôn truyền giá trị; giá trị được sao chép có thể là tham chiếu.
-- **Sai:** Gán null là đối tượng bị GC ngay. **Đúng:** Xét mọi đường reachable, rồi chỉ kết luận đủ điều kiện thu gom.
+- **Sai:** Mọi giá trị nguyên thủy đều ở trên stack. **Đúng:** Trong hình, số nằm trong một mảng được vẽ cùng mảng ở vùng heap.
+- **Sai:** Đổi tham số sang mảng mới thì biến bên ngoài cũng đổi theo. **Đúng:** Hàm nhận bản sao của mũi tên. Gán lại chỉ đổi mũi tên trong hàm.
+- **Sai:** Gán `null` là máy dọn đối tượng ngay. **Đúng:** Cần xem còn ai giữ đối tượng không. Ta không biết chính xác lúc máy dọn nó.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -398,50 +427,50 @@ Dùng kiến thức này ở [[v1-4-1]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-b=a với mảng có sao chép mọi phần tử không?
+`b = a` với mảng có tự chép từng phần tử không?
 
 :::answer Không
-Nó sao chép giá trị tham chiếu; không tự nhân đôi đối tượng mảng.
+Nó chép đường tới mảng. Cả hai vẫn dùng chung một mảng.
 :::
 
 :::
 :::quiz Câu 2
-a={2}; b=a; b[0]++; thì a[0] bằng bao nhiêu?
+Hai tên cùng trỏ tới mảng có ô đầu là 2. Tăng ô đó qua tên thứ hai, tên đầu đọc được gì?
 
 :::answer 3
-Hai alias cùng tới một mảng; mutation được nhìn thấy qua cả hai biến.
+Có một ô duy nhất. Sau khi tăng, ô đó giữ 3.
 :::
 
 :::
 :::quiz Câu 3
-Gán lại p trong phương thức có đổi biến tham chiếu của người gọi không?
+Đổi tham số `p` sang mảng mới trong hàm có đổi biến ở nơi gọi không?
 
 :::answer Không
-p giữ bản sao giá trị tham chiếu. Gán lại p khác với sửa đối tượng mà p đang trỏ tới.
+Lệnh chỉ ghi lại mũi tên trong khung của hàm.
 :::
 
 :::
 :::quiz Câu 4
-Đối tượng có được thu gom ngay khi một biến ra khỏi phạm vi không?
+Khi một biến hết phạm vi, đối tượng có được dọn ngay không?
 
 :::answer Không bảo đảm
-Đối tượng có thể còn alias hoặc gốc khác giữ. Ngay cả khi unreachable, thời điểm thu gom vẫn không được hứa.
+Có thể còn đường khác tới nó. Ngay cả khi không còn đường giữ nó sống, thời điểm dọn vẫn chưa biết.
 :::
 
 :::
 :::quiz Câu 5
-Mọi int đều phải vẽ trên stack có đúng không?
+Có phải mọi số nguyên đều nằm trong khung lời gọi không?
 
 :::answer Không
-Một int field hoặc phần tử mảng thuộc trạng thái đối tượng trên heap trong mô hình khái niệm.
+Số nguyên có thể là phần tử mảng hoặc thuộc tính của đối tượng trong vùng heap.
 :::
 
 :::
 :::quiz Câu 6
-Một lời gọi phương thức mới có frame riêng không?
+Hai lần gọi cùng phương thức có khung riêng không?
 
-:::answer Có trong mô hình JVM
-Mỗi lần gọi được biểu diễn riêng. Tối ưu bố trí vật lý của JIT không đổi ý nghĩa mà sơ đồ giải thích.
+:::answer Có, trong mô hình máy ảo
+Mỗi lần có tham số và biến riêng. Máy có thể tối ưu cách lưu mà vẫn giữ hành vi này.
 :::
 
 :::

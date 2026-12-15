@@ -15,13 +15,47 @@ next: [v1-3-3]
 
 # 3.2 Toán tử, Scanner và xuất định dạng (Operators and Console IO)
 
+## Thử ngay · Chia bánh cho cả nhóm
+
+Bạn có 17 chiếc bánh và 4 người. Chia đều, không cắt bánh. Mỗi người được mấy chiếc và còn thừa mấy chiếc?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int cakes = 17;
+        int people = 4;
+        System.out.println(cakes / people);
+        System.out.println(cakes % people);
+    }
+}
+```
+
+```text
+4
+1
+```
+
+- Hai biến đều là số nguyên. Dấu `/` trả về số bánh nguyên mỗi người nhận được.
+- Bốn người nhận bốn chiếc mỗi người, tức đã dùng 16 chiếc. Dấu `%` lấy phần còn lại, ở đây là một chiếc.
+- Ghép lại để kiểm tra. Bốn phần bằng nhau cộng với một chiếc lẻ đúng bằng 17.
+
+**Thử sửa.** Đổi `int people = 4;` thành `int people = 5;`. Bạn đoán màn hình sẽ in gì?
+
+```text
+3
+2
+```
+
+Năm người nhận ba chiếc mỗi người. Còn hai chiếc, chưa đủ để chia thêm một lượt. Nếu đề cho cắt bánh, bạn cần phép chia có phần lẻ.
+
 :::summary Tóm tắt 1 phút
-Biểu thức tính giá trị; câu lệnh dùng kết quả hoặc tạo hiệu ứng. Scanner đọc token hoặc dòng, còn printf định dạng theo kiểu và locale. Chia nguyên, thứ tự ưu tiên và phần xuống dòng còn lại là ba nguồn lỗi phổ biến. Một chương trình tính toán đúng cần cả công thức, miền input và output đúng định dạng.
+Cùng dấu chia nhưng hai số nguyên sẽ cho thương nguyên. Muốn nhận dữ liệu từ bàn phím, dùng `Scanner`. Muốn kết quả luôn có đúng số chữ số sau dấu chấm, dùng `printf`.
 :::
 :::goals Học xong làm được
-- Tính biểu thức theo kiểu và mức ưu tiên, kể cả phép chia và dư với số âm.
-- Đọc số và văn bản bằng Scanner mà không bỏ mất dòng.
-- Xuất đúng định dạng, chọn test thường/biên/sai và tái hiện được kết quả.
+- Chọn phép chia đúng mục đích.
+- Đọc số và cả dòng chữ mà không bỏ sót tên.
+- Viết chương trình tính tiền có kiểm tra dữ liệu và in đúng định dạng.
 :::
 :::recall Dùng lại kiến thức
 Biến ở [[v1-3-1]], IPO ở [[v1-2-1]].
@@ -33,43 +67,57 @@ Biến ở [[v1-3-1]], IPO ở [[v1-2-1]].
 Mỗi khâu có lỗi riêng: đọc, tính hoặc định dạng.
 :::
 
-## 1. Biểu thức, câu lệnh và toán tử
+## 1. Phép tính và câu lệnh khác nhau thế nào?
 
-:::definition Biểu thức, câu lệnh và toán tử
-Biểu thức (expression) có giá trị và kiểu; câu lệnh (statement) thực hiện một hành động hoặc điều khiển luồng. Các toán tử số học gồm +, -, *, /, %; toán tử một ngôi gồm +, -, ++, --. Phép gán = ghi giá trị vào biến. Gán kết hợp như +=, -=, *=, /=, %= vừa tính vừa gán. So sánh và logic học ở chương 4; không dùng = để hỏi hai giá trị có bằng nhau hay không.
+:::definition Phép tính và câu lệnh khác nhau thế nào?
+`cakes / people` là **biểu thức** (expression) cho một giá trị có kiểu. Đặt nó trong lệnh in, bạn có một **câu lệnh** (statement) yêu cầu máy làm một việc. Các dấu thực hiện phép tính gọi là **toán tử** (operator).
+
+Dùng `+`, `-`, `*`, `/` và `%` để cộng, trừ, nhân, chia và lấy dư. Dấu cộng hoặc trừ có thể đứng trước một số. `++` và `--` tăng hoặc giảm một. `=` ghi giá trị, `==` hỏi hai giá trị có bằng nhau không. `+=`, `-=`, `*=`, `/=` và `%=` tính rồi gán lại.
 :::
 :::figure v1-3-2-h2
 nextInt đọc token số, còn nextLine đọc phần còn lại của dòng. Sau một token ở cuối dòng, nextLine có thể trả chuỗi rỗng.
 :::
 
-## 2. Ưu tiên, kết hợp và thứ tự đánh giá
+## 2. Máy tính phần nào trước?
 
-:::definition Ưu tiên, kết hợp và thứ tự đánh giá
-Ngoặc chọn nhóm cần tính. Các phép một ngôi có mức ưu tiên cao hơn nhân/chia/dư; nhân/chia/dư cao hơn cộng/trừ; phép gán có mức ưu tiên thấp. Các phép nhân/chia cùng mức được nhóm từ trái sang phải, tương tự cộng/trừ. Java đánh giá toán hạng trái trước phải, nhưng vẫn tôn trọng mức ưu tiên: 2+3*4 bằng 14. Tránh đặt nhiều ++ trong một biểu thức khó đọc; tách bước để dễ lập bảng vết.
+:::definition Máy tính phần nào trước?
+`2 + 3 * 4` được hiểu là `2 + (3 * 4)` nên ra 14. Muốn cộng trước, dùng ngoặc. Sau ngoặc, chú ý dấu một ngôi, rồi nhân, chia và lấy dư, sau đó mới đến cộng và trừ. Phép gán đứng sau các phép tính ấy.
+
+Các phép nhân, chia và lấy dư cùng mức được nhóm từ trái qua phải. Cộng và trừ cũng vậy. Java tính phần bên trái của một phép toán trước phần bên phải. Hãy tách lệnh tăng biến thành dòng riêng khi khó theo dõi.
 :::
 
-## 3. Chia nguyên, chia thực và phần dư
+## 3. Lấy phần nguyên hay giữ cả phần lẻ?
 
-:::definition Chia nguyên, chia thực và phần dư
-Hai toán hạng int tạo phép chia nguyên cắt về 0: 7/2 bằng 3, -7/2 bằng -3. Khi phép toán được nâng lên double, kết quả là số dấu phẩy động. Phép dư nguyên tuân theo a=(a/b)*b+a%b khi b khác 0, với lưu ý tràn số. Dư khác 0 cùng dấu với số bị chia. Chia hoặc dư nguyên cho 0 ném ArithmeticException. Chia số dấu phẩy động cho 0 có thể cho Infinity hoặc NaN thay vì ngoại lệ.
+:::definition Lấy phần nguyên hay giữ cả phần lẻ?
+`7 / 2` cho 3 và `-7 / 2` cho −3 vì phép chia nguyên bỏ phần lẻ về phía 0. Đổi thành `7 / 2.0` để nhận 3,5. Dư khác 0 có cùng dấu với số bị chia.
+
+Nếu mẫu bằng 0, chia hoặc lấy dư với số nguyên gây `ArithmeticException`. Với số dấu phẩy động, phép chia cho 0 có thể cho vô cực (`Infinity`) hoặc giá trị không phải số (`NaN`).
 :::
 
-## 4. Scanner: token, dòng và kiểm dữ liệu
+## 4. Nhập từ bàn phím bằng Scanner
 
-:::definition Scanner: token, dòng và kiểm dữ liệu
-`new Scanner(System.in)` đọc luồng console. nextInt, nextDouble và next đọc token; nextLine đọc phần còn lại của dòng rồi tiêu thụ dấu kết thúc dòng. Sau nextInt, phần cuối dòng có thể vẫn còn. Nếu muốn đọc tên ở dòng mới, hãy gọi nextLine để bỏ phần còn lại, rồi gọi nextLine lần nữa để lấy tên; một cách khác là đọc cả dòng rồi parse. Dùng hasNextInt/hasNextDouble hoặc try/catch để xử lý dữ liệu sai; hết input cũng cần quy ước. Locale ảnh hưởng cách Scanner đọc dấu thập phân; các ví dụ dùng Locale.ROOT cho dấu chấm.
+:::definition Nhập từ bàn phím bằng Scanner
+`new Scanner(System.in)` tạo bộ đọc từ bàn phím. `nextInt()` đọc số nguyên, `nextDouble()` đọc số có thể có phần lẻ, `next()` đọc một mẩu văn bản. Mỗi lần như vậy lấy một phần dữ liệu (token). `nextLine()` lấy phần còn lại của dòng rồi chuyển sang dòng mới.
+
+Nếu dòng đầu chỉ có tuổi, dòng sau là họ tên, hãy đọc tuổi, bỏ phần còn lại của dòng tuổi rồi đọc cả dòng tên. Ví dụ 4 làm đúng ba việc đó. Bạn cũng có thể đọc cả dòng rồi chuyển thành số.
+
+Dùng `hasNextInt()` hoặc `hasNextDouble()` để kiểm tra trước, kể cả khi hết dữ liệu. Một cách khác là xử lý lỗi bằng `try` và `catch`. `Locale.ROOT` giúp thống nhất dấu chấm thập phân trong các ví dụ.
 :::
 
-## 5. print, println và printf
+## 5. In đúng mẫu đề yêu cầu
 
-:::definition print, println và printf
-printf dùng mẫu định dạng: %d cho số nguyên, %f cho số dấu phẩy động, %s cho văn bản, %c cho char, %n để xuống dòng và %% để in dấu phần trăm. %.2f hiển thị hai chữ số sau dấu thập phân; %6d tạo độ rộng tối thiểu 6, không cắt số dài hơn. Dùng System.out.printf(Locale.ROOT,...) để dấu thập phân ổn định trong test. printf không tự xuống dòng nếu mẫu không có %n. Kiểu đối số không khớp mẫu có thể gây IllegalFormatConversionException.
+:::definition In đúng mẫu đề yêu cầu
+`print` in tại chỗ, `println` in rồi xuống dòng. `printf` điền dữ liệu vào mẫu. Chẳng hạn `%.2f` giữ hai chữ số sau dấu chấm khi hiển thị, còn `%6d` dành ít nhất sáu chỗ cho số nguyên và không cắt số dài hơn.
+
+Dùng `%d` cho số nguyên, `%f` cho số dấu phẩy động, `%s` cho văn bản, `%c` cho ký tự, `%%` để in dấu phần trăm và `%n` để xuống dòng. Không có `%n` thì `printf` không tự xuống dòng. Kiểu không khớp mẫu có thể gây `IllegalFormatConversionException`.
 :::
 
-## 6. Chương trình tính tiền hoàn chỉnh
+## 6. Tự chạy chương trình tính tiền
 
-:::definition Chương trình tính tiền hoàn chỉnh
-Mẫu nhận số lượng nguyên trong 0..100 và đơn giá không âm, hữu hạn. Chương trình kiểm dữ liệu trước khi tính và chỉ in tổng với hai chữ số sau dấu thập phân. Dữ liệu sai cho output INVALID. Đây là ví dụ luyện tự đặt, không thay đề Lab 1. Mã đầy đủ dưới đây giữ nguyên để bạn lưu thành CostCalculator.java, biên dịch rồi chạy.
+:::definition Tự chạy chương trình tính tiền
+Lưu cả khối dưới đây vào `CostCalculator.java`. Chạy `java CostCalculator.java`, gõ `3 12.5` rồi nhấn Enter. Hãy tìm dòng nhân số lượng với giá trước, sau đó đọc ngược lên để hiểu từng lần kiểm tra.
+
+Chương trình yêu cầu số lượng nguyên từ 0 đến 100 và giá không âm, hữu hạn. Nếu dữ liệu sai, lệnh `return` dừng sau khi in `INVALID`. Nếu hợp lệ, máy in tổng với hai chữ số thập phân. Đây là bài tự luyện cho Lab 1.
 :::
 ```java
 import java.util.*;
@@ -99,15 +147,15 @@ public class CostCalculator {
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Đẳng thức chia có dư theo Java
-**Điều kiện.** a và b là int, b khác 0. Khi diễn giải tích bằng số nguyên toán học, tách riêng trường hợp a=Integer.MIN_VALUE và b=-1 vì kết quả thương int bị tràn.
+:::theorem Kiểm ngược phép chia bằng cách nhân lại
+**Điều kiện.** Hai số `a` và `b` là `int`, `b` khác 0. Để kiểm bằng số nguyên toán học, loại riêng trường hợp `Integer.MIN_VALUE` chia cho −1 vì thương vượt giới hạn.
 
-**Kết luận.** q=a/b cắt về 0; r=a%b thỏa a=q*b+r, |r|<|b|. Dư r bằng 0 hoặc cùng dấu với a. Khi kiểm bằng mã Java, phải chú ý tràn ở phép tính trung gian.
+**Kết luận.** Đặt `q = a / b` và `r = a % b`. Khi đó `a = q * b + r`, độ lớn của phần dư nhỏ hơn độ lớn của số chia. Dư khác 0 cùng dấu với `a`. Khi tính bằng Java, lưu ý giới hạn của từng phép tính trung gian.
 
-**Nếu bỏ điều kiện.** -7/2 bằng -3 và -7%2 bằng -1. Quy ước floor cho thương -4, dư 1 không mô tả phép chia nguyên Java. Chia cho 0 vi phạm điều kiện.
+**Nếu bỏ điều kiện.** Chia số nguyên cho 0 sẽ báo lỗi. Với số âm, đừng làm tròn xuống. `-7 / 2` cho −3 và `-7 % 2` cho −1.
 :::
 :::proof Giải thích quy tắc
-Java chọn thương nguyên bằng cách bỏ phần lẻ theo hướng về 0. Dư là phần còn lại sau khi lấy a trừ b*q. Với số âm, quy tắc này khác phép chia lấy thương floor.
+Máy bỏ phần lẻ của thương về phía 0. Lấy số ban đầu trừ phần đã chia hết chính là phần dư.
 :::
 :::figure v1-3-2-h3
 Muốn giữ phần lẻ, phải chuyển kiểu trước phép chia. Ép double sau khi chia int không khôi phục phần đã mất.
@@ -116,11 +164,11 @@ Muốn giữ phần lẻ, phải chuyển kiểu trước phép chia. Ép double
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Xác định IPO, miền dữ liệu và kiểu của từng biểu thức.
-2. Chọn đọc token hay đọc dòng; đặt locale phù hợp với quy ước input.
-3. Viết công thức có ngoặc rõ ràng và nâng kiểu trước phép chia nếu cần phần lẻ.
-4. Tính output dự kiến trước, rồi chọn mẫu định dạng khớp kiểu.
-5. Chạy ca thường, 0, ngoài miền, token sai và input thiếu.
+1. Ghi loại dữ liệu cần đọc và mẫu phải in.
+2. Kiểm tra dữ liệu trước khi dùng, đặc biệt là mẫu số.
+3. Quyết định cần chia nguyên hay chia có phần lẻ.
+4. Tính xong mới định dạng để in.
+5. Thử một lần đúng và một lần nhập sai.
 :::
 :::figure v1-3-2-h4
 Tách kiểm dữ liệu khỏi công thức. Dữ liệu không hợp lệ cần báo lỗi theo đặc tả, không biến thành một đáp số mặc định.
@@ -128,10 +176,10 @@ Tách kiểm dữ liệu khỏi công thức. Dữ liệu không hợp lệ cầ
 
 ## Ví dụ giải mẫu theo dạng
 
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+
 :::example Ví dụ 1 — Ưu tiên và dấu ngoặc {level=2 dang=D1}
 So sánh 2+5*3 với (2+5)*3.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 System.out.println(2 + 5 * 3);
@@ -139,15 +187,15 @@ System.out.println(2 + 5 * 3);
 System.out.print((2 + 5) * 3);
 ```
 
-:::solution 
-**Nhận dạng.** Ngoặc và mức ưu tiên quyết định nhóm phép tính.
+:::solution
+**Nhận dạng.** Chú ý vị trí của ngoặc.
 
 **Giải.**
 
-1. Không ngoặc: 5*3=15, rồi 2+15=17.
-2. Có ngoặc: 2+5=7, rồi 7*3=21.
+1. Dòng đầu nhân 5 với 3 rồi cộng 2.
+2. Dòng sau cộng 2 với 5 trước, sau đó mới nhân 3.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Viết lại hai phép tính rút gọn thành `2 + 15` và `7 * 3`.
 
 **Đáp số.** `17` và `21`.
 :::
@@ -156,23 +204,21 @@ System.out.print((2 + 5) * 3);
 :::example Ví dụ 2 — Chia nguyên và chia thực {level=2 dang=D2}
 Tổng là 17, số lượng là 4; so hai cách tính trung bình.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.println(17 / 4);
 
 System.out.printf(Locale.ROOT, "%.2f", 17 / 4.0);
 ```
 
-:::solution 
-**Nhận dạng.** Kiểu toán hạng quyết định phép chia có giữ phần lẻ hay không.
+:::solution
+**Nhận dạng.** Nhìn xem mẫu số có phần thập phân hay không.
 
 **Giải.**
 
-1. 17/4 dùng int nên cho 4.
-2. 17/4.0 dùng phép chia thực cho 4.25; định dạng hai chữ số thập phân.
+1. `17 / 4` dùng hai số nguyên nên mất phần lẻ.
+2. `4.0` làm phép chia thứ hai giữ phần lẻ. Mẫu `%.2f` cho hai chữ số sau dấu chấm.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Nhân 4,25 với 4 thu lại đúng 17.
 
 **Đáp số.** `4` và `4.25`.
 :::
@@ -181,21 +227,19 @@ System.out.printf(Locale.ROOT, "%.2f", 17 / 4.0);
 :::example Ví dụ 3 — Chia và dư với số âm {level=2 dang=D3}
 Dự đoán -17/5 và -17%5.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.print(-17 / 5 + " " + (-17 % 5));
 ```
 
-:::solution 
-**Nhận dạng.** Phép chia int cắt về 0, dư được suy từ đẳng thức chia.
+:::solution
+**Nhận dạng.** Chia số âm rồi bỏ phần lẻ về phía 0.
 
 **Giải.**
 
-1. Thương -17/5 là -3.
-2. Dư bằng -17−(-3*5)=-2.
+1. −17 chia 5 được −3,4. Thương nguyên là −3.
+2. Dư là phần còn lại khi lấy −17 trừ đi tích −3 nhân 5.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** −15 cộng −2 trả lại −17.
 
 **Đáp số.** Thương `-3`, dư `-2`.
 :::
@@ -203,8 +247,6 @@ System.out.print(-17 / 5 + " " + (-17 % 5));
 :::
 :::example Ví dụ 4 — Đọc số rồi tên ở dòng sau {level=2 dang=D4}
 Input mô phỏng gồm 18 ở dòng đầu và Lan ở dòng tiếp theo.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 Scanner in = new Scanner("18" + System.lineSeparator() + "Lan");
@@ -218,15 +260,15 @@ String name = in.nextLine();
 System.out.print(age + " " + name);
 ```
 
-:::solution 
-**Nhận dạng.** Cần phân biệt token đã đọc với phần còn lại của dòng.
+:::solution
+**Nhận dạng.** `nextInt()` và `nextLine()` dừng ở hai vị trí khác nhau.
 
 **Giải.**
 
-1. nextInt đọc 18; nextLine đầu tiên tiêu thụ phần cuối dòng.
-2. nextLine tiếp theo đọc toàn bộ tên Lan.
+1. Sau số 18 vẫn còn cuối dòng. Lệnh `nextLine()` đầu tiên đọc hết phần đó.
+2. Lệnh `nextLine()` tiếp theo lấy chữ Lan. Lệnh in thêm một khoảng trắng giữa tuổi và tên.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Che lệnh đọc bỏ cuối dòng. Khi đó tên sẽ nhận chuỗi rỗng.
 
 **Đáp số.** `18 Lan`.
 :::
@@ -235,21 +277,19 @@ System.out.print(age + " " + name);
 :::example Ví dụ 5 — Định dạng tiền và phần trăm {level=2 dang=D5}
 In mã số 12 với độ rộng 4, giá 7,5 với hai số lẻ và tỷ lệ 10%.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 System.out.printf(Locale.ROOT, "%4d %.2f %d%%", 12, 7.5, 10);
 ```
 
-:::solution 
-**Nhận dạng.** Định dạng thay cách hiển thị, không thay công thức hoặc giá trị.
+:::solution
+**Nhận dạng.** Ghép từng phần của mẫu với từng giá trị.
 
 **Giải.**
 
-1. %4d đặt hai dấu cách trước số 12 để đủ độ rộng tối thiểu 4.
-2. %.2f in 7.50; %% in ký hiệu phần trăm.
+1. `%4d` cần ít nhất bốn chỗ nên thêm hai khoảng trắng trước 12. `%.2f` in 7,50 với dấu chấm.
+2. `%d` nhận 10. Cặp `%%` tạo đúng một dấu phần trăm.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Có ba giá trị cần điền vì `%%` không tiêu thụ thêm giá trị.
 
 **Đáp số.** `  12 7.50 10%` (có hai dấu cách đầu).
 :::
@@ -258,23 +298,21 @@ System.out.printf(Locale.ROOT, "%4d %.2f %d%%", 12, 7.5, 10);
 :::example Ví dụ 6 — Token sai kiểu {level=2 dang=D6}
 Scanner nhận abc tại vị trí cần int; cách kiểm sẽ xử lý thế nào?
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
 ```java
 Scanner in = new Scanner("abc");
 
 System.out.print(in.hasNextInt() ? Integer.toString(in.nextInt()) : "INVALID");
 ```
 
-:::solution 
-**Nhận dạng.** hasNextInt kiểm token trước khi gọi phương thức đọc số.
+:::solution
+**Nhận dạng.** Kiểm tra trước khi đọc.
 
 **Giải.**
 
-1. hasNextInt trả false.
-2. Nhánh INVALID được chọn; không coi abc là số 0.
+1. `abc` không thể đọc thành số nguyên nên `hasNextInt()` trả về `false`.
+2. Máy chỉ lấy phần sau dấu hai chấm. Nó không gọi `nextInt()` ở nhánh còn lại.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Chữ sai chưa được lấy ra khỏi bộ đọc. Muốn nhập tiếp cần xử lý nó.
 
 **Đáp số.** `INVALID`.
 :::
@@ -282,8 +320,6 @@ System.out.print(in.hasNextInt() ? Integer.toString(in.nextInt()) : "INVALID");
 :::
 :::example Ví dụ 7 — Tính tổng từ input hợp lệ {level=2 dang=D7}
 Mua 3 món giá 12.5; số lượng phải trong 0..100 và đơn giá không âm.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 Scanner in = new Scanner("3 12.5").useLocale(Locale.ROOT);
@@ -295,15 +331,15 @@ double p = in.nextDouble();
 System.out.printf(Locale.ROOT, "%.2f", n * p);
 ```
 
-:::solution 
-**Nhận dạng.** Đọc đúng kiểu rồi áp dụng công thức quantity*price.
+:::solution
+**Nhận dạng.** Đề đã cho hai số hợp lệ.
 
 **Giải.**
 
-1. Đọc 3 và 12.5 theo Locale.ROOT.
-2. 3*12.5=37.5; in hai chữ số sau dấu thập phân.
+1. `nextInt()` lấy 3, sau đó `nextDouble()` lấy 12,5.
+2. Nhân hai số được 37,5. Mẫu `%.2f` thêm số 0 ở cuối.
 
-**Kiểm tra.** Dự đoán theo quy tắc Java, sau đó biên dịch và chạy đúng đoạn mã trong bài để đối chiếu. Kết quả được kiểm bởi file verify của bài; không thay phép toán Java bằng mô phỏng JavaScript.
+**Kiểm tra.** Cộng giá của ba món bằng tay rồi đối chiếu. Nếu nhập tự do, dùng bản có kiểm tra ở trên.
 
 **Đáp số.** `37.50`.
 :::
@@ -314,8 +350,8 @@ System.out.printf(Locale.ROOT, "%.2f", n * p);
 
 :::warning Cách sai và cách đúng
 - **Sai:** Ép double sau phép chia nguyên để lấy lại phần lẻ. **Đúng:** Nâng kiểu ít nhất một toán hạng trước phép chia.
-- **Sai:** nextInt tự tiêu thụ toàn bộ dòng. **Đúng:** Nó đọc token; phải xử lý phần còn lại nếu sau đó dùng nextLine.
-- **Sai:** printf luôn xuống dòng. **Đúng:** Thêm %n khi output yêu cầu xuống dòng.
+- **Sai:** nextInt tự tiêu thụ toàn bộ dòng. **Đúng:** Nó chỉ đọc số. Hãy để ý phần còn lại của dòng trước khi gọi `nextLine()`.
+- **Sai:** printf luôn xuống dòng. **Đúng:** Thêm `%n` vào mẫu khi muốn xuống dòng.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -356,50 +392,50 @@ Dùng kiến thức này ở [[v1-3-3]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-9/4 trong Java với hai literal int bằng bao nhiêu?
+`9 / 4` cho bao nhiêu khi cả hai số là `int`?
 
 :::answer 2
-Chia nguyên cắt phần lẻ về 0. Muốn 2.25 phải nâng kiểu trước phép chia.
+Phép chia nguyên bỏ phần lẻ. Dùng `4.0` làm mẫu nếu cần 2,25.
 :::
 
 :::
 :::quiz Câu 2
--9%4 bằng bao nhiêu?
+`-9 % 4` bằng bao nhiêu?
 
 :::answer -1
-Thương -9/4 là -2; dư -9−(-2*4)=-1, cùng dấu với số bị chia.
+−9 trừ tích của −2 và 4 còn −1.
 :::
 
 :::
 :::quiz Câu 3
-nextLine ngay sau nextInt luôn đọc được tên ở dòng kế tiếp không?
+`nextLine()` ngay sau `nextInt()` luôn lấy được họ tên trên dòng kế không?
 
 :::answer Không
-Phần còn lại của dòng hiện tại có thể còn; cần quản lý đúng vị trí đọc.
+Có thể lần đọc đó mới lấy hết phần còn lại của dòng chứa số.
 :::
 
 :::
 :::quiz Câu 4
-%.2f yêu cầu loại dữ liệu nào?
+Mẫu `%.2f` dùng với loại số nào?
 
-:::answer Số dấu phẩy động tương thích
-Đưa int cho %f có thể gây lỗi định dạng; mẫu không tự đổi mọi kiểu.
+:::answer Số dấu phẩy động, chẳng hạn `double`
+Một số `double` phù hợp. Nếu đưa thẳng `int` vào, chương trình có thể báo lỗi.
 :::
 
 :::
 :::quiz Câu 5
-hasNextInt trả false cho abc có làm abc trở thành 0 không?
+`hasNextInt()` trả về sai có biến chữ abc thành 0 không?
 
 :::answer Không
-Nó kiểm khả năng đọc token; chương trình phải xử lý nhánh sai theo đặc tả.
+Nó chỉ kiểm tra khả năng đọc. Bạn phải chọn cách xử lý dữ liệu sai.
 :::
 
 :::
 :::quiz Câu 6
-Mua 2 món giá 8.25, dùng %.2f theo Locale.ROOT thì in gì?
+Hai món giá 8,25 mỗi món. In tổng với `%.2f` và `Locale.ROOT` sẽ thấy gì?
 
 :::answer 16.50
-2*8.25=16.5; mẫu %.2f hiển thị hai chữ số sau dấu chấm nên có thêm số 0 cuối.
+Tổng là 16,5 và mẫu yêu cầu hai chữ số thập phân.
 :::
 
 :::

@@ -15,16 +15,52 @@ next: [v1-2-5]
 
 # 2.4 Bảng vết và trạng thái (Trace Tables)
 
-:::note Phạm vi và lưu ý
-Trong chương này, mã giả và lập luận là nội dung chính. Đoạn Java đi kèm dùng đối chiếu kết quả sau khi học cú pháp ở chương 3–6; không cần thuộc Java để làm IPO hoặc bảng vết.
-:::
+## Thử ngay · Ví còn bao nhiêu sau khi mua đồ?
+
+Bạn có 80 nghìn, mua đồ hết 25 nghìn rồi được hoàn lại 5 nghìn. Dòng in đầu có tự đổi theo số tiền cuối không?
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        int wallet = 80;
+        wallet = wallet - 25;
+        System.out.println(wallet);
+        wallet = wallet + 5;
+        System.out.println(wallet);
+    }
+}
+```
+
+```text
+55
+60
+```
+
+| Sau việc nào? | `wallet` | Dòng vừa in |
+|---|---:|---|
+| Mở ví | 80 | Chưa in |
+| Mua đồ | 55 | Chưa in |
+| In lần đầu | 55 | 55 |
+| Hoàn tiền | 60 | Chưa in thêm |
+| In lần hai | 60 | 60 |
+
+**Thử sửa.** Đổi `wallet + 5` thành `wallet + 10`. Bạn đoán màn hình sẽ in gì?
+
+```text
+55
+65
+```
+
+Lần hoàn tiền đến sau lần in đầu. Vì vậy chỉ dòng thứ hai thay đổi. Bảng trên giữ lại các thời điểm mà khi chạy xong bạn không thể nhìn thấy chỉ bằng cách đọc giá trị cuối.
+
 :::summary Tóm tắt 1 phút
-Bảng vết (trace table) ghi trạng thái tại những thời điểm đã quy ước. Mỗi dòng phải phản ánh đúng một lần thực hiện câu lệnh hoặc một lượt lặp. Vế phải được tính từ trạng thái cũ rồi biến bên trái mới đổi. Vết cụ thể giúp kiểm thuật toán và tìm lỗi, nhưng không tự chứng minh mọi input.
+Mỗi lần máy đi qua một lệnh, hãy ghi số mới vào đúng cột. Giữ nguyên các cột chưa thay đổi. Bạn vừa lập bảng theo dõi quá trình chạy, còn gọi là bảng vết.
 :::
 :::goals Học xong làm được
-- Ghi bảng vết có nhãn bước, biến và output.
-- Theo dõi gán, nhánh, lặp và thứ tự đánh giá đơn giản.
-- Dùng vết để chỉ ra bước đầu tiên khác đặc tả.
+- Tính vế phải trước khi thay số cũ.
+- Theo dõi cả dòng đã in lẫn số còn trong biến.
+- Đếm số lần kiểm tra kể cả lần dừng vòng.
 :::
 :::recall Dùng lại kiến thức
 Mã giả và luồng ở [[v1-2-3]].
@@ -36,44 +72,52 @@ Bảng vết giống ảnh chụp sau mỗi nước cờ. Ghi đúng thời đi�
 Chỉ x đổi; y không bị tính lại từ quan hệ nào khác.
 :::
 
-## 1. Trạng thái và thời điểm ghi
+## 1. Chụp lại từng thời điểm
 
-:::definition Trạng thái và thời điểm ghi
-Trạng thái (state) là ánh xạ từ các biến đang tồn tại sang giá trị của chúng, cùng vị trí thực hiện và các hiệu ứng cần theo dõi. Bảng vết thường có cột bước, điều kiện, biến và output. Quy ước của bài: ghi sau câu lệnh; với điều kiện, ghi giá trị Boolean lúc kiểm. Chưa được gán ghi “chưa khởi tạo”, không tự cho là 0.
+:::definition Chụp lại từng thời điểm
+Số tiền hiện có và những gì đã in cho biết **trạng thái** (state) tại một thời điểm. Ghi những ảnh chụp ấy thành các hàng liên tiếp, ta được **bảng vết** (trace table).
+
+Thống nhất ngay từ đầu mỗi hàng ghi **sau** một lệnh. Ghi tên lệnh ở cột đầu để bạn khác có thể làm lại.
 :::
 :::figure v1-2-4-h2
 Không ghi kết quả vế trái trước khi đánh giá xong vế phải.
 :::
 
-## 2. Quy tắc cập nhật biến
+## 2. Cùng một tên ở hai phía của dấu bằng
 
-:::definition Quy tắc cập nhật biến
-Với x←E, tính E bằng trạng thái trước lệnh rồi thay giá trị x. Các biến khác không đổi nếu E không có hiệu ứng phụ. Ví dụ x=3; x=x+2 tạo 5 chứ không giải phương trình x=x+2. Gán liên tiếp tạo phụ thuộc: khi thực hiện b=a sau a=b, a cũ đã mất nếu không lưu.
+:::definition Cùng một tên ở hai phía của dấu bằng
+`wallet = wallet - 25` là lệnh gán (assignment). Dùng số 80 hiện có để tính 80 trừ 25. Tính xong mới ghi 55 thay cho 80. Dấu bằng trong câu lệnh này có nghĩa là lưu kết quả.
+
+Cẩn thận với `i++`. Biểu thức cho ra giá trị cũ, đồng thời tăng `i` lên một. Với `++i`, giá trị dùng được là giá trị đã tăng.
 :::
 
-## 3. Vết nhánh, lặp và output
+## 3. Khi nào cần thêm hàng?
 
-:::definition Vết nhánh, lặp và output
-Nhánh chỉ thực hiện phần được chọn. Vòng WHILE phải có dòng kiểm cuối trả false; thiếu nó dễ đếm thừa một lượt. Output là lịch sử những lần in, không tự đổi khi biến sau đó thay đổi. Nếu một lệnh ném ngoại lệ, không ghi các lệnh sau như đã chạy bình thường.
+:::definition Khi nào cần thêm hàng?
+Gặp `if`, ghi câu trả lời đúng hay sai và đi theo đúng nhánh đó. Gặp `while`, thêm một hàng cho mỗi lần kiểm tra, kể cả lần cuối khi điều kiện sai.
+
+Khi in, ghi riêng chữ thực sự xuất hiện ở cột kết quả. Đổi biến về sau không sửa được chữ đã in lúc trước.
 :::
 
-## 4. Vết là bằng chứng và giới hạn
+## 4. Dùng bảng để tìm lỗi
 
-:::definition Vết là bằng chứng và giới hạn
-Dùng ít nhất một ca thường, một biên và một ca gây lỗi dự kiến. Dự đoán trước khi chạy để compiler/runtime không thay mình suy nghĩ. Với thuật toán tổng quát, vết có thể gợi ra bất biến, nhưng số hữu hạn ca không thay một chứng minh trên mọi input.
+:::definition Dùng bảng để tìm lỗi
+Nếu bạn dự đoán ví còn 60 nhưng máy in khác, hãy so từ hàng đầu tiên. Hàng đầu lệch nhau giúp khoanh vùng lệnh cần xem lại.
+
+Một bảng chỉ cho biết chuyện xảy ra với những số đã chọn. Muốn kết luận cho mọi đầu vào, cần giải thích điều gì luôn đúng ở mỗi bước và khi nào chương trình dừng.
 :::
 
 ## Quy tắc và vì sao đúng
 
-:::theorem Thay giá trị theo một bước gán
-**Điều kiện.** Lệnh gán đơn x←E; E kết thúc bình thường, chỉ đọc biến và không có hiệu ứng phụ khác.
+:::theorem Khi nào chỉ cần đổi một ô?
+**Điều kiện.** Trong lệnh gán `x = E`, phần E chỉ đọc dữ liệu, không làm thay đổi biến nào và tính xong bình thường.
 
-**Kết luận.** Trạng thái mới giữ mọi biến khác và cập nhập x bằng giá trịE ở trạng thái cũ.
+**Kết luận.** Ô x nhận kết quả tính bằng số liệu ở hàng trước. Các ô biến khác giữ nguyên.
 
-**Nếu bỏ điều kiện.** Với i++ trongE, phép tính có hiệu ứng thay đổi i; phải theo dõi thêm cập nhật đó, không áp dụng giản lược “chỉx đổi”.
+**Nếu bỏ điều kiện.** Với `x = i++`, chính biểu thức bên phải còn làm tăng i. Bạn phải cập nhật cả hai cột.
 :::
 :::proof Giải thích quy tắc
-Phép gán đánh giá vế phải trước rồi ghi vế trái; trạng thái cũ cung cấp dữ liệu cho phép tính.
+Máy cần có kết quả trước khi lưu. Trong lúc tính, nếu các biến không bị thay đổi thì mọi giá trị cần dùng đều có sẵn ở hàng trước.
 :::
 :::figure v1-2-4-h3
 Có 3 lượt thân nhưng 4 lần kiểm, nếu thân kết thúc bình thường.
@@ -82,11 +126,11 @@ Có 3 lượt thân nhưng 4 lần kiểm, nếu thân kết thúc bình thườ
 ## Quy trình áp dụng
 
 :::strategy Các bước
-1. Ghi input và quy ước “sau lệnh” ở đầu bảng.
-2. Tạo cột cho từng biến, điều kiện và output cần quan sát.
-3. Mỗi bước chỉ thực hiện lệnh đang đến lượt.
-4. Khi có vòng lặp, ghi điều kiện true/false kể cả lần cuối.
-5. So expected và actual, khoanh bước đầu sai rồi giải thích nguyên nhân.
+1. Viết tên biến ở đầu từng cột.
+2. Ghi các giá trị ban đầu.
+3. Làm đúng một lệnh rồi ghi hàng mới.
+4. Thêm hàng khi kiểm tra điều kiện và ghi riêng phần đã in.
+5. So với màn hình, tìm hàng đầu tiên bị lệch.
 :::
 :::figure v1-2-4-h4
 Sửa ở nguồn gây sai, không chỉ thay output cuối cho giống ca mẫu.
@@ -94,10 +138,10 @@ Sửa ở nguồn gây sai, không chỉ thay output cuối cho giống ca mẫu
 
 ## Ví dụ giải mẫu theo dạng
 
-:::example Ví dụ 1 — Gán và cập nhật {level=2 dang=D1}
-a←4;b←a+3;a←b-2.
+Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+:::example Ví dụ 1 — Gán và cập nhật {level=2 dang=D1}
+Theo dõi hai biến qua ba lần gán sau.
 
 ```java
 int a = 4;
@@ -109,24 +153,22 @@ a = b - 2;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng gán và cập nhật: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Cập nhật lần lượt theo hàng.
 
 **Giải.**
 
-1. Sau1:a4, b chưa có. Sau2:a4, b7.
-2. Sau3:a5, b7 vìb không đổi.
+1. `a` nhận 4, nên `b` nhận 4 + 3 = 7.
+2. Lấy số 7 đang có ở `b` trừ 2 để ghi lại vào `a`.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Lệnh cuối chỉ đổi `a`, còn `b` vẫn là 7.
 
-**Đáp số.** a=5, b=7.
+**Đáp số.** `5 7`
 :::
 
 :::
 :::example Ví dụ 2 — Sai khi đổi chỗ {level=2 dang=D2}
-a=2, b=9; a=b; b=a.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Hai lệnh gán có đổi được chỗ của 2 và 9 không?
 
 ```java
 int a = 2,
@@ -139,24 +181,22 @@ b = a;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng sai khi đổi chỗ: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Có một lần ghi đè quá sớm.
 
 **Giải.**
 
-1. Saua=b, cảa, b đều 9.
-2. Lệnh b=a lấy 9 mới, không lấy 2 cũ.
+1. `a = b` chép 9 vào `a`, làm mất số 2.
+2. `b = a` đọc chính số 9 vừa ghi rồi chép ngược lại.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Không còn biến nào lưu số 2.
 
-**Đáp số.** 9,9; không đổi chỗ đúng.
+**Đáp số.** `9 9`, chưa đổi chỗ thành công.
 :::
 
 :::
 :::example Ví dụ 3 — Swap có biến tạm {level=2 dang=D3}
 Dùng temp để đổi 2 và 9.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
 
 ```java
 int a = 2,
@@ -171,24 +211,22 @@ b = temp;
 System.out.print(a + " " + b);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng swap có biến tạm: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Cần chỗ cất số sắp bị ghi đè.
 
 **Giải.**
 
-1. temp=2; a=9; b=2.
-2. Vết có thêm cột temp để chứng minh giá trị cũ không mất.
+1. `temp` giữ 2 trước khi `a` nhận 9.
+2. `b` nhận lại 2 từ `temp`.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** So với ban đầu, mỗi số đã sang đúng ô bên kia.
 
-**Đáp số.** a9, b2.
+**Đáp số.** `9 2`
 :::
 
 :::
 :::example Ví dụ 4 — Vết nhánh ở biên {level=2 dang=D4}
-x=5; nếu x>=5 thìy=1, ngược lại y=0.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Điểm đúng bằng 5. Chương trình sẽ chọn 1 hay 0?
 
 ```java
 int x = 5;
@@ -198,24 +236,22 @@ int y = x >= 5 ? 1 : 0;
 System.out.print(y);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng vết nhánh ở biên: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Số cần xét bằng đúng ngưỡng.
 
 **Giải.**
 
-1. 5>=5 đúng, chọn nhánh đầu.
-2. Không thực hiện nhánh else.
+1. Dấu `>=` chấp nhận cả trường hợp bằng 5.
+2. Điều kiện đúng nên dùng số ngay sau dấu hỏi.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Nếu bỏ dấu bằng thì cùng dữ liệu lại chọn 0.
 
-**Đáp số.** y=1.
+**Đáp số.** `y = 1`
 :::
 
 :::
 :::example Ví dụ 5 — Vết tổng lặp {level=2 dang=D5}
-sum=0;i=1; lặp i<=3:sum+=i;i++.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Tính tổng từ 1 đến 3. Điều kiện được kiểm tra mấy lần?
 
 ```java
 int sum = 0,
@@ -240,24 +276,22 @@ System.out.print(sum + " " + checks);
 | Lượt 3 |4|6|
 | Kiểm cuối |4|6|
 
-:::solution 
-**Nhận dạng.** Dạng vết tổng lặp: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Mỗi lần vào kiểm tra, `checks` tăng trước khi biết có cộng tiếp hay không.
 
 **Giải.**
 
-1. Sau lượt 1:(i2, sum1); lượt 2:(i3, sum3); lượt 3:(i4, sum6).
-2. Kiểm 4<=3 false rồi in6.
+1. Với `i` bằng 1, 2, 3, tổng lần lượt là 1, 3, 6.
+2. Với `i` bằng 4, máy đã tăng `checks` lên 4 rồi mới thoát bằng `break`.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Bảng có ba hàng làm phép cộng và thêm một hàng kiểm cuối.
 
-**Đáp số.** sum6;3 lượt,4 lần kiểm.
+**Đáp số.** In `6 4`. Có 3 lượt cộng và 4 lần kiểm.
 :::
 
 :::
 :::example Ví dụ 6 — Output không đổi theo biến {level=2 dang=D6}
-x=3;in x; x=8; in x.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Dự đoán hai dòng được in.
 
 ```java
 int x = 3;
@@ -269,24 +303,22 @@ x = 8;
 System.out.print(x);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng output không đổi theo biến: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Hai lệnh in ở hai thời điểm khác nhau.
 
 **Giải.**
 
-1. Lần in đầu ghi ký tự 3 tại thời điểm đó.
-2. Sau gán 8, lần in mới ghi8; không sửa ký tự 3 đãin.
+1. Lần đầu `x` là 3 nên máy in 3 rồi xuống hàng.
+2. Đổi `x` thành 8. Lần in sau đọc số mới.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Dòng đầu không bị ghi đè.
 
 **Đáp số.** Hai dòng 3 và 8.
 :::
 
 :::
 :::example Ví dụ 7 — Hiệu ứng hậu tố {level=3 dang=D7}
-i=2;x=i++; sau đó inx, i.
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+Dấu tăng đứng sau tên biến. Hai số in ra có bằng nhau không?
 
 ```java
 int i = 2;
@@ -296,17 +328,17 @@ int x = i++;
 System.out.print(x + " " + i);
 ```
 
-:::solution 
-**Nhận dạng.** Dạng hiệu ứng hậu tố: bắt đầu từ yêu cầu, không đoán từ output.
+:::solution
+**Nhận dạng.** Dấu tăng nằm sau tên biến.
 
 **Giải.**
 
-1. i++ trả giá trị cũ 2 cho phép gánx.
-2. Hiệu ứng cập nhập i thành 3.
+1. `i++` cho giá trị cũ là 2 để gán vào `x`.
+2. Kết thúc lệnh, `i` đã tăng lên 3.
 
-**Kiểm tra.** Tính tay từ dữ kiện rồi đối chiếu với chương trình Java21; giữ expected độc lập với actual.
+**Kiểm tra.** Đừng chép số mới của `i` vào cả hai cột.
 
-**Đáp số.** x2, i3.
+**Đáp số.** `2 3`
 :::
 
 :::
@@ -314,9 +346,9 @@ System.out.print(x + " " + i);
 ## Bẫy thường gặp và đối chiếu
 
 :::warning Cách sai và cách đúng
-- **Sai:** Biến chưa gán mặc định 0. **Đúng:** Biến cục bộ cần gán trước khi đọc trongJava.
+- **Sai:** Biến chưa gán mặc định 0. **Đúng:** Biến cục bộ cần gán trước khi đọc trong Java.
 - **Sai:** Một hàng ghi lẫn trước/sau. **Đúng:** Ghi rõ thời điểm và giữ nhất quán.
-- **Sai:** Chỉ ghi những lần điều kiện true. **Đúng:** Ghi cả lần false để xác nhận thoát.
+- **Sai:** Chỉ ghi những lần điều kiện đúng. **Đúng:** Ghi thêm lần điều kiện sai khiến máy thoát vòng.
 :::
 
 | Dễ nhầm | Cách phân biệt |
@@ -353,50 +385,50 @@ Dùng kiến thức này ở [[v1-2-5]].
 ## Tự kiểm tra
 
 :::quiz Câu 1
-a=3;a=a+4 thì a bằng?
+Ban đầu `a` là 3. Sau `a = a + 4`, giá trị mới là gì?
 
 :::answer 7
-Vế phải đọc 3 trước khi ghi7.
+Lấy số 3 ở hàng trước cộng 4.
 :::
 
 :::
 :::quiz Câu 2
-a=3;b=a;a=9 thì b?
+Chép số 3 từ `a` sang `b`, rồi đổi `a` thành 9. `b` bằng mấy?
 
 :::answer 3
-Gán int sao chép giá trị, không tạo công thức liên hệ.
+`b` đã giữ bản sao của số 3.
 :::
 
 :::
 :::quiz Câu 3
-while kiểm trước với 3 lượt bình thường có thường kiểm mấy lần?
+Vòng `while` chạy ba lượt rồi dừng vì điều kiện sai. Có mấy lần kiểm?
 
 :::answer 4
-Ba lần true, một lần false; không áp dụng khi break/exception thoát sớm.
+Ba lần đúng và một lần sai. Nếu thoát sớm bằng `break` thì cách đếm có thể khác.
 :::
 
 :::
 :::quiz Câu 4
-Có thể sửa output đã in bằng cách đổi biến không?
+Đổi biến có sửa được dòng đã in không?
 
 :::answer Không
-Output lưu hiệu ứng ở thời điểm in.
+Dòng đã in ghi lại số ở thời điểm cũ.
 :::
 
 :::
 :::quiz Câu 5
-i=4;x=++i cho gì?
+`i` đang bằng 4. Sau `x = ++i`, hai biến bằng mấy?
 
-:::answer x5, i5
-Tiền tố tăng trước rồi trả giá trị mới.
+:::answer Cả hai bằng 5
+Dấu tăng đứng trước nên máy tăng lên 5 rồi dùng số đó để gán.
 :::
 
 :::
 :::quiz Câu 6
-Một bảng vết đúng có chứng minh hết mọi input?
+Một bảng vết đủ chứng minh đúng cho mọi dữ liệu không?
 
 :::answer Không
-Nó chỉ kiểm một lần thực thi; dùng thêm bất biến và lập luận miền.
+Bạn mới lần theo một lần chạy cụ thể.
 :::
 
 :::
