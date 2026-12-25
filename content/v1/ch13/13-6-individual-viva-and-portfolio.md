@@ -59,120 +59,227 @@ b[0] = 2
 :::summary Bài này giúp bạn làm được gì?
 Vấn đáp không cần bạn học thuộc một bài nói. Bạn cần hiểu mã mình nộp để dự đoán, giải thích từng bước và sửa một yêu cầu nhỏ. Dùng hợp đồng, bảng vết, hình tham chiếu và ca thử làm chỗ dựa khi trả lời.
 :::
+
 :::goals Sau bài này, bạn có thể
 - Nói một hàm nhận gì, làm gì và thay đổi gì.
 - Theo được tham số, mảng dùng chung và các frame đệ quy.
 - Sửa một phần nhỏ rồi chạy ca mới cùng ca cũ.
 - Viết hồ sơ học tập và phản tư AI trung thực về phần mình làm.
 :::
-:::recall Nhớ lại một chút
-Mô hình stack/heap ở [[v1-3-5]], truyền giá trị ở [[v1-6-2]], đệ quy ở [[v1-6-4]] và tìm lỗi ở [[v1-10-4]] là các công cụ để bạn tự giải thích.
-:::
+
 :::intuition Hiểu bằng một tình huống gần gũi
 Nếu chỉ nhớ một kết quả in ra, người hỏi đổi 3 thành 4 là bạn sẽ bí. Nếu biết biến nào giữ gì và lệnh nào sửa đối tượng nào, bạn có thể lần lại ngay. Hãy tập nói “ban đầu… sau lệnh này… nên kết quả…” bằng một dữ liệu nhỏ.
 :::
+
+## 1. Người hỏi muốn biết điều gì
+
+Buổi 59, vấn đáp cá nhân, **không AI**. Câu hỏi không khó, nhưng không trả lời được nếu chỉ chép code. Có bốn dạng:
+
+1. “Hàm này **làm gì**?”
+2. “Chạy với dữ liệu này **in ra gì**?”
+3. “**Đổi** chỗ này thì sao?”
+4. “**Sửa** cho nó làm thêm việc kia.”
+
+## 2. Dạng 1: giải thích một hàm
+
+Trả lời theo khung ba câu: **nhận gì và trả gì → làm bằng cách nào → trường hợp đặc biệt**.
+
+```java run
+public class Main {
+
+    static int indexOfMax(int[] a) {
+        if (a.length == 0) {
+            return -1;
+        }
+        int best = 0;
+        for (int i = 1; i < a.length; i++) {
+            if (a[i] > a[best]) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(indexOfMax(new int[] { 4, 9, 2, 9 }));
+    }
+}
+```
+
+```text
+1
+```
+
+| Trả lời yếu | Trả lời tốt |
+|---|---|
+| “Cho `best` bằng 0, rồi `for i` bằng 1, nếu `a[i]` lớn hơn `a[best]` thì `best` bằng `i`...” | “Hàm nhận mảng, trả **vị trí** số lớn nhất. Nó giữ vị trí tốt nhất đã gặp và so với từng ô sau. Mảng rỗng trả −1. Có hai số 9 thì trả vị trí đầu, vì dùng `>` chứ không phải `>=`.” |
+
+Cột trái đọc lại code. Cột phải nói **ý định** và lý do.
+
 :::figure v1-13-6-h1
 Nói hàm hứa gì, lần theo dữ liệu rồi kết luận. Đó là đường giải thích mà người nghe kiểm được.
 :::
 
-## 1. Giải thích mục đích trước khi đọc từng dòng
+## 3. Dạng 2: đoán kết quả
 
-:::definition Giải thích mục đích trước khi đọc từng dòng
-Trước hết nói hàm giải việc gì, nhận dữ liệu nào, điều kiện nào phải thỏa và trả gì. Nếu nó sửa mảng hoặc in thông báo, nói rõ cả việc đó. Sau đó chia mã thành kiểm điều kiện, xử lý và trả kết quả.
+Lấy giấy, vẽ hộp và mũi tên. Đừng tính nhẩm. Ba bẫy được hỏi nhiều nhất nằm trong đoạn này:
 
-Dùng một đầu vào cụ thể để theo biến. Đọc nguyên văn mã nguồn không giải thích được vì sao các bước đáp ứng yêu cầu. Người hỏi cần thấy bạn hiểu công việc của hàm, không chỉ nhận mặt cú pháp.
-:::
+```java run
+public class Main {
+
+    static void change(int n, int[] a, String s) {
+        n = 100;
+        a[0] = 100;
+        a = new int[] { 7, 7 };
+        a[1] = 100;
+        s = s + "!";
+    }
+
+    public static void main(String[] args) {
+        int n = 1;
+        int[] a = { 1, 2 };
+        String s = "hi";
+        change(n, a, s);
+        System.out.println(n + " " + a[0] + " " + a[1] + " " + s);
+    }
+}
+```
+
+```text
+1 100 2 hi
+```
+
+- `n`: bản sao số → bên ngoài vẫn 1.
+- `a[0] = 100`: đi theo mũi tên tới mảng thật → bên ngoài thấy 100.
+- `a = new ...`: chỉ xoay mũi tên riêng → `a[1]` bên ngoài vẫn 2.
+- `s`: chuỗi không đổi được, chỉ mũi tên riêng xoay sang chuỗi mới → vẫn `hi`.
+
 :::figure v1-13-6-h2
 Hai frame có hai ô tham chiếu nhưng cùng đến mảng; sửa ô mảng được cả hai nhìn thấy.
 :::
 
-## 2. Theo từng lời gọi và từng mũi tên
-
-:::definition Theo từng lời gọi và từng mũi tên
-Mỗi lời gọi có frame riêng cho tham số và biến cục bộ. Java sao chép giá trị đối số vào tham số; giá trị ấy có thể là một số hoặc một tham chiếu. Hai bản sao tham chiếu có thể cùng tới mảng, nên sửa ô mảng được nhìn qua cả hai. Gán lại tham số sang mảng mới thì không gán lại biến người gọi.
-
-String bất biến nên hàm đổi chữ thường trả chuỗi mới. Với đệ quy, hỏi điều kiện dừng là gì và mỗi lần gọi có tiến về nó không; khi return, các frame hoàn tất theo thứ tự ngược. Vẽ hình tại một thời điểm cụ thể thay vì vẽ tất cả biến lẫn vào nhau.
-:::
-
-## 3. Đoán kết quả trước rồi mới chạy
-
-:::definition Đoán kết quả trước rồi mới chạy
-Ghi dữ liệu, thứ tự lệnh, giá trị các biến quan trọng và kết quả bạn dự kiến. Nếu có ngoại lệ, phân biệt phần đã in trước lỗi với phần không bao giờ được chạy. Biên dịch được chưa nghĩa là tính đúng.
-
-Nếu chưa chắc, nói mình đang dự đoán điều gì và thử một ca nhỏ để phân biệt. Đó là cách làm có căn cứ; không cần đoán chắc một câu trả lời rồi bảo vệ nó bằng cảm giác.
-:::
-
-## 4. Sửa nhỏ theo đúng câu hỏi
-
-:::definition Sửa nhỏ theo đúng câu hỏi
-Người hỏi có thể muốn đổi biên điểm, thêm thống kê hoặc sửa lỗi bỏ ô cuối. Hãy nói điều thay đổi ảnh hưởng đầu vào/kết quả nào, rồi chọn một ca làm lộ khác biệt trước khi chỉnh.
-
-Sửa từng chút, biên dịch và chạy ca cho yêu cầu mới; sau đó chạy lại phần phải giữ nguyên. Không viết lại toàn bộ chương trình khi chỉ được hỏi đổi một điều kiện, vì bạn sẽ khó giải thích và kiểm hết.
-:::
-
-## 5. Kể lại quá trình học bằng bằng chứng
-
-:::definition Kể lại quá trình học bằng bằng chứng
-Hồ sơ học tập (portfolio) gồm yêu cầu/thiết kế, các mốc mã, bảng thử, nhật ký tìm lỗi/thay đổi, đóng góp và phần phản tư. Nêu rõ bạn từng tự thử gì, nhờ hỗ trợ gì, gợi ý nào sai và đã kiểm thế nào.
-
-Trong hoạt động cho phép AI, khai báo đúng phần được hỗ trợ; đừng nhận phần đồng đội hoặc công cụ thành do mình tự tạo hoàn toàn. Vấn đáp cá nhân ở S59 cấm AI, dù dự án trước đó cho phép có khai báo. Hồ sơ và phản tư sau buổi nộp theo hướng dẫn; các câu ở đây là luyện tự đặt.
-:::
-
-## Quy tắc và vì sao đúng
-
-:::theorem Chép tham chiếu không phải chép đối tượng
-**Khi nào dùng được?** Một tham chiếu được truyền vào hàm. Trong hàm có thể sửa đối tượng được trỏ tới hoặc gán lại biến tham số.
-
-**Điều bạn có thể kết luận.** Sửa đối tượng chung có thể được người gọi nhìn thấy. Gán tham số tới đối tượng khác chỉ đổi ô biến trong frame của hàm, không gán lại biến bên ngoài.
-
-**Thử bỏ một điều kiện xem sao.** Nếu nói “Java truyền tham chiếu nên hàm gán lại được biến caller”, bạn sẽ đoán sai khi hàm có p=new int[]{...}.
-:::
-:::proof Vì sao cách này đúng?
-Có hai ô biến khác nhau: một ở nơi gọi, một là tham số. Ban đầu chúng giữ hai bản sao của cùng giá trị tham chiếu nên cùng đi tới một đối tượng. Lệnh gán sau chỉ ghi vào ô được nêu ở vế trái; nó không tự ghi vào ô biến ở frame khác.
-:::
 :::figure v1-13-6-h3
 Đổi mũi tên của tham số p không tự đổi mũi tên a của người gọi.
 :::
 
-## Quy trình áp dụng
+Khi có exception, nói rõ phần nào **đã in** trước khi sập:
 
-:::strategy Làm theo thứ tự này
-1. Đọc mã đã nộp và viết một câu mục đích cho mỗi hàm/lớp mình phụ trách.
-2. Dùng dữ liệu nhỏ để dự đoán; vẽ frame hoặc mũi tên khi cần.
-3. Luyện giải thích một quyết định và một lỗi đã sửa bằng các ca thật.
-4. Khi cần đổi, chốt yêu cầu và ca thử trước, rồi chỉnh nhỏ và kiểm lại.
-5. Cập nhật hồ sơ sau buổi, giữ đúng nguồn đóng góp và việc dùng AI.
-:::
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 5, 0 };
+        for (int i = 0; i <= a.length; i++) {
+            System.out.println("10 / " + a[i] + " = " + 10 / a[i]);
+        }
+    }
+}
+```
+
+```text
+10 / 5 = 2
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+	at Main.main(Main.java:6)
+```
+
+In được dòng đầu, rồi dừng ở `10 / 0`. Lỗi `i <= a.length` cũng có nhưng chưa kịp lộ ra. Nói được cả hai điều này là điểm cộng.
+
+## 4. Dạng 3 và 4: đổi và sửa tại chỗ
+
+Đừng gõ ngay. Nói thành lời trước: **đổi gì → ảnh hưởng dữ liệu nào → thử bằng ca nào**.
+
+Yêu cầu: “Cho hàm đếm này đếm cả điểm bằng 5.”
+
+```java run
+public class Main {
+
+    static int countPass(int[] a) {
+        int count = 0;
+        for (int x : a) {
+            if (x >= 5) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countPass(new int[] { 4, 5, 6 }) + " mong 2");
+        System.out.println(countPass(new int[] { 5 }) + " mong 1");
+        System.out.println(countPass(new int[] { 4 }) + " mong 0");
+    }
+}
+```
+
+```text
+2 mong 2
+1 mong 1
+0 mong 0
+```
+
+“Em đổi `>` thành `>=`. Chỉ ảnh hưởng điểm đúng bằng 5. Em thử `{5}`: trước là 0, giờ là 1. Em chạy lại `{4}` để chắc không đếm nhầm điểm dưới 5.” Chỉ sửa **đúng một dấu**, đừng viết lại cả hàm.
+
 :::figure v1-13-6-h4
 Nêu yêu cầu thay đổi, sửa một chỗ, chạy ca mới rồi kiểm lại phần phải giữ.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## 5. Tự luyện với code của chính bạn
+
+Mở dự án, chọn ngẫu nhiên ba phương thức. Với mỗi cái:
+
+1. Che thân hàm, đọc tên và tham số, nói nó làm gì.
+2. Chọn một dữ liệu, viết bảng vết trên giấy.
+3. Tự đặt một câu “nếu đổi... thì sao?”, đoán, rồi chạy.
+4. Kể một lỗi từng gặp ở đó và cách tìm ra.
+
+**Hồ sơ học tập** (portfolio) nên có: thiết kế ban đầu, các mốc code, bảng ca thử, nhật ký lỗi, phần đóng góp của bạn, khai báo AI cho phần được phép, và vài dòng nhìn lại: “ban đầu tôi tưởng..., sau khi thử thấy..., nên lần sau tôi sẽ...”.
+
+## Chỗ dễ nhầm
+
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Gọi Java là truyền tham chiếu rồi cho rằng hàm gán lại được biến bên ngoài.
+  **Cách nên làm:** Java chép giá trị; vẽ hai ô biến để phân biệt với đối tượng chung.
+- **Cách dễ sai:** Mở AI trong viva vì dự án trước đó được phép.
+  **Cách nên làm:** Tuân quy định riêng: viva cá nhân không AI.
+- **Cách dễ sai:** Không chắc nhưng cố khẳng định một kết quả in ra.
+  **Cách nên làm:** Lần theo biến, nêu giả thuyết và cách thử nhỏ để kiểm.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Mutation / reassignment | Sửa đối tượng / sửa ô chứa tham chiếu. |
+| Giải thích / đọc mã nguồn | Lý do và trạng thái / lặp lại ký tự mã. |
+| Portfolio / ảnh thành tích | Hồ sơ quyết định/bằng chứng / chưa đủ cho tái hiện. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Hàm trả số mới có đổi biến cũ không? {level=1 dang=D1}
 x=7 được đưa vào twice; sau gọi, x và y là bao nhiêu?
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+public class Main {
 
-```java
-static int twice(int n) {
-    return n * 2;
+    static int twice(int n) {
+        return n * 2;
+    }
+
+    public static void main(String[] args) {
+        int x = 7;
+        int y = twice(x);
+        System.out.println(x);
+        System.out.print(y);
+    }
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-int x = 7;
-
-int y = twice(x);
-
-System.out.println(x);
-
-System.out.print(y);
+:::solution
+```text
+7
+14
 ```
 
-:::solution
 **Cùng đọc mã.** Tham số nhận bản sao số 7, còn return đưa kết quả mới về nơi gọi.
 
 1. n trong hàm nhận 7.
@@ -185,29 +292,33 @@ System.out.print(y);
 :::
 
 :::
+
 :::example Ví dụ 2 — Sửa mảng rồi cho tham số trỏ nơi khác {level=3 dang=D2}
 change nhận mảng [2,4], sửa ô 0 rồi tạo mảng mới cho tham số. Người gọi thấy gì?
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+import java.util.Arrays;
 
-```java
-static void change(int[] p) {
-    p[0] = 9;
-    p = new int[] { 1 };
+public class Main {
+
+    static void change(int[] p) {
+        p[0] = 9;
+        p = new int[] { 1 };
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 2, 4 };
+        change(a);
+        System.out.print(Arrays.toString(a));
+    }
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-int[] a = { 2, 4 };
-
-change(a);
-
-System.out.print(Arrays.toString(a));
+:::solution
+```text
+[9, 4]
 ```
 
-:::solution
 **Cùng đọc mã.** Có hai loại thay đổi khác nhau trong một hàm.
 
 1. p và a ban đầu cùng tới mảng đầu.
@@ -220,26 +331,30 @@ System.out.print(Arrays.toString(a));
 :::
 
 :::
+
 :::example Ví dụ 3 — Lần theo factorial(4) {level=3 dang=D3}
 Hàm có điều kiện dừng 0 và nhận miền 0..12. Tính kết quả từ các lời gọi.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+public class Main {
 
-```java
-static int factorial(int n) {
-    if (n < 0 || n > 12) throw new IllegalArgumentException();
-    if (n == 0) return 1;
-    return n * factorial(n - 1);
+    static int factorial(int n) {
+        if (n < 0 || n > 12) throw new IllegalArgumentException();
+        if (n == 0) return 1;
+        return n * factorial(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.print(factorial(4));
+    }
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-System.out.print(factorial(4));
+:::solution
+```text
+24
 ```
 
-:::solution
 **Cùng đọc mã.** Mỗi frame giữ n riêng và phải đợi lời gọi nhỏ hơn trả về.
 
 1. Các lời gọi đi 4,3,2,1,0.
@@ -252,22 +367,29 @@ System.out.print(factorial(4));
 :::
 
 :::
+
 :::example Ví dụ 4 — Có gì đã in trước khi lỗi? {level=1 dang=D4}
 Sau dòng start;, mã đọc ô 1 của mảng chỉ có [5], rồi định in end.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+```java run
+public class Main {
 
-```java
-System.out.print("start;");
-
-int[] a = { 5 };
-
-System.out.print(a[1]);
-
-System.out.print("end");
+    public static void main(String[] args) {
+        System.out.print("start;");
+        int[] a = { 5 };
+        System.out.print(a[1]);
+        System.out.print("end");
+    }
+}
 ```
 
 :::solution
+```text
+start;
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at Main.main(Main.java:6)
+```
+
 **Cùng đọc mã.** Ngoại lệ ngắt đường chạy bình thường tại lệnh sai.
 
 1. start; đã được in trước truy cập mảng.
@@ -280,22 +402,27 @@ System.out.print("end");
 :::
 
 :::
+
 :::example Ví dụ 5 — Đổi điều kiện tại điểm 5 {level=2 dang=D5}
 Yêu cầu mới đếm điểm từ 5 trở lên trong [4,5,6].
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+```java run
+public class Main {
 
-```java
-int[] a = { 4, 5, 6 };
-
-int count = 0;
-
-for (int x : a) if (x >= 5) count++;
-
-System.out.print(count);
+    public static void main(String[] args) {
+        int[] a = { 4, 5, 6 };
+        int count = 0;
+        for (int x : a) if (x >= 5) count++;
+        System.out.print(count);
+    }
+}
 ```
 
 :::solution
+```text
+2
+```
+
 **Cùng đọc mã.** Dữ liệu đúng tại biên giúp phân biệt >5 với>=5.
 
 1. 4 nhỏ hơn 5 nên bị bỏ.
@@ -308,13 +435,24 @@ System.out.print(count);
 :::
 
 :::
+
 :::example Ví dụ 6 — Tìm lần khớp đầu {level=2 dang=D6}
 Có hai phiên Java 20 và Java 30. findFirst trả ô nào?
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+import java.util.ArrayList;
 
-```java
-static class StudySession {
+public class Main {
+
+    public static void main(String[] args) {
+        StudyLog l = new StudyLog();
+        l.add(new StudySession("Java", 20));
+        l.add(new StudySession("Java", 30));
+        System.out.print(l.findFirst("Java"));
+    }
+}
+
+class StudySession {
 
     private final String topic;
     private final int minutes;
@@ -336,7 +474,7 @@ static class StudySession {
     }
 }
 
-static class StudyLog {
+class StudyLog {
 
     private final ArrayList<StudySession> sessions = new ArrayList<>();
 
@@ -373,19 +511,11 @@ static class StudyLog {
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-StudyLog l = new StudyLog();
-
-l.add(new StudySession("Java", 20));
-
-l.add(new StudySession("Java", 30));
-
-System.out.print(l.findFirst("Java"));
+:::solution
+```text
+0
 ```
 
-:::solution
 **Cùng đọc mã.** Tên hàm và hợp đồng nói phải lấy kết quả đầu tiên.
 
 1. Vòng duyệt bắt đầu tại ô 0.
@@ -398,8 +528,9 @@ System.out.print(l.findFirst("Java"));
 :::
 
 :::
+
 :::example Ví dụ 7 — Phản tư về một gợi ý AI sai {level=2 dang=D7}
-Trong dự án được phép dùng AI, công cụ gợi ý so tên bằng==. Bạn đã làm gì?
+Trong dự án được phép dùng AI, công cụ gợi ý so tên bằng ==. Bạn đã làm gì?
 
 ```text
 Bối cảnh: Project, hoạt động cho phép AI có khai báo.
@@ -413,7 +544,7 @@ Bài học: thêm ca phân biệt identity và equality.
 **Cùng đọc mã.** Phản tư cần một quyết định kỹ thuật cụ thể và cách kiểm lại.
 
 1. Nêu ca mình tự gặp: target là String mới có cùng chữ nhưng không tìm ra.
-2. Giải thích==so tham chiếu nên không đúng yêu cầu so nội dung.
+2. Giải thích ==so tham chiếu nên không đúng yêu cầu so nội dung.
 3. Bác gợi ý đó, kiểm equals với ca tương ứng và ghi nguồn.
 4. Nêu bài học: test bằng literal chưa đủ để kết luận mọi so sánh tên đúng.
 
@@ -424,50 +555,81 @@ Bài học: thêm ca phân biệt identity và equality.
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Dễ nhầm ở đâu?
-- **Cách dễ sai:** Gọi Java là truyền tham chiếu rồi cho rằng hàm gán lại được biến bên ngoài.
-  **Cách nên làm:** Java chép giá trị; vẽ hai ô biến để phân biệt với đối tượng chung.
-- **Cách dễ sai:** Mở AI trong viva vì dự án trước đó được phép.
-  **Cách nên làm:** Tuân quy định riêng: viva cá nhân không AI.
-- **Cách dễ sai:** Không chắc nhưng cố khẳng định một kết quả in ra.
-  **Cách nên làm:** Lần theo biến, nêu giả thuyết và cách thử nhỏ để kiểm.
+:::strategy Làm theo thứ tự này
+1. Đọc mã đã nộp và viết một câu mục đích cho mỗi hàm/lớp mình phụ trách.
+2. Dùng dữ liệu nhỏ để dự đoán; vẽ frame hoặc mũi tên khi cần.
+3. Luyện giải thích một quyết định và một lỗi đã sửa bằng các ca thật.
+4. Khi cần đổi, chốt yêu cầu và ca thử trước, rồi chỉnh nhỏ và kiểm lại.
+5. Cập nhật hồ sơ sau buổi, giữ đúng nguồn đóng góp và việc dùng AI.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Mutation / reassignment | Sửa đối tượng / sửa ô chứa tham chiếu. |
-| Giải thích / đọc mã nguồn | Lý do và trạng thái / lặp lại ký tự mã. |
-| Portfolio / ảnh thành tích | Hồ sơ quyết định/bằng chứng / chưa đủ cho tái hiện. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-13-7]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Trả lời miệng {level=2}
+Dùng khung ba câu giải thích hàm này, rồi trả lời: gọi `mystery("level")` và `mystery("")` ra gì?
+
+```java
+static boolean mystery(String s) {
+    int i = 0;
+    int j = s.length() - 1;
+    while (i < j) {
+        if (s.charAt(i) != s.charAt(j)) return false;
+        i++;
+        j--;
+    }
+    return true;
+}
+```
+
+:::solution
+Nhận chuỗi, trả `true` nếu đọc xuôi ngược như nhau. So cặp ký tự từ hai đầu đi vào giữa, gặp cặp khác nhau thì dừng ngay. Chuỗi rỗng và chuỗi một ký tự không vào vòng nên trả `true`.
+
+```java run
+public class Main {
+
+    static boolean mystery(String s) {
+        int i = 0;
+        int j = s.length() - 1;
+        while (i < j) {
+            if (s.charAt(i) != s.charAt(j)) return false;
+            i++;
+            j--;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(
+            mystery("level") + " " + mystery("") + " " + mystery("java")
+        );
+    }
+}
+```
+
+```text
+true true false
+```
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Đệ quy trên giấy {level=2}
+`f(5)` trả về bao nhiêu? Lúc sâu nhất có mấy khung `f`? Nếu gọi `f(-1)` thì sao?
 
-:::formulas Tra nhanh
-| Khi được hỏi | Khung trả lời |
-|---|---|
-| Phương thức làm gì | Hợp đồng, miền, kết quả, tác dụng phụ |
-| kết quả in ra là gì | Trace trước khi chạy |
-| Pass-by-value | Sao chép primitive hoặc giá trị tham chiếu |
-| Đệ quy | Base, giảm miền, frame, unwind |
-| Sửa nhỏ | Test mới + biên dịch + hồi quy |
-| Phản tư AI | Nỗ lực, hỗ trợ, quyết định, kiểm chứng, bài học |
+```java
+static int f(int n) {
+    if (n == 0) return 0;
+    return f(n - 1) + n;
+}
+```
+
+:::solution
+`f(5)` = 5 + 4 + 3 + 2 + 1 + 0 = 15. Sâu nhất có **6** khung: `f(5)` tới `f(0)`. `f(-1)` gọi −2, −3... không bao giờ gặp 0 nên tràn ngăn xếp. Sửa điều kiện thành `n <= 0`, hoặc ném `IllegalArgumentException` với số âm.
 :::
-
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| individual viva | vấn đáp cá nhân |
-| portfolio | hồ sơ học tập |
-| reflection | phản tư |
-| mutation | thay đổi đối tượng |
-| reassignment | gán lại |
-| unwinding | tháo ngăn xếp lời gọi |
+:::
 
 ## Tự kiểm tra
 
@@ -506,6 +668,50 @@ Chỉ giữ mã nguồn cuối có đủ kể quá trình học không?
 :::answer Chưa
 Chưa. Cần cả yêu cầu, thiết kế, ca thử, nhật ký và phản tư theo phần hồ sơ giảng viên yêu cầu.
 :::
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Khi được hỏi | Khung trả lời |
+|---|---|
+| Phương thức làm gì | Hợp đồng, miền, kết quả, tác dụng phụ |
+| kết quả in ra là gì | Trace trước khi chạy |
+| Pass-by-value | Sao chép primitive hoặc giá trị tham chiếu |
+| Đệ quy | Base, giảm miền, frame, unwind |
+| Sửa nhỏ | Test mới + biên dịch + hồi quy |
+| Phản tư AI | Nỗ lực, hỗ trợ, quyết định, kiểm chứng, bài học |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| individual viva | vấn đáp cá nhân |
+| portfolio | hồ sơ học tập |
+| reflection | phản tư |
+| mutation | thay đổi đối tượng |
+| reassignment | gán lại |
+| unwinding | tháo ngăn xếp lời gọi |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Chép tham chiếu không phải chép đối tượng
+**Khi nào dùng được?** Một tham chiếu được truyền vào hàm. Trong hàm có thể sửa đối tượng được trỏ tới hoặc gán lại biến tham số.
+
+**Điều bạn có thể kết luận.** Sửa đối tượng chung có thể được người gọi nhìn thấy. Gán tham số tới đối tượng khác chỉ đổi ô biến trong frame của hàm, không gán lại biến bên ngoài.
+
+**Thử bỏ một điều kiện xem sao.** Nếu nói “Java truyền tham chiếu nên hàm gán lại được biến caller”, bạn sẽ đoán sai khi hàm có p=new int[]{...}.
+:::
+
+:::proof Vì sao cách này đúng?
+Có hai ô biến khác nhau: một ở nơi gọi, một là tham số. Ban đầu chúng giữ hai bản sao của cùng giá trị tham chiếu nên cùng đi tới một đối tượng. Lệnh gán sau chỉ ghi vào ô được nêu ở vế trái; nó không tự ghi vào ô biến ở frame khác.
+:::
+:::
+
+:::recall Nhớ lại một chút
+Mô hình stack/heap ở [[v1-3-5]], truyền giá trị ở [[v1-6-2]], đệ quy ở [[v1-6-4]] và tìm lỗi ở [[v1-10-4]] là các công cụ để bạn tự giải thích.
 :::
 
 ## Nguồn đối chiếu

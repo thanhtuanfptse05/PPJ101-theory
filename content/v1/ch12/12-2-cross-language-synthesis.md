@@ -54,102 +54,160 @@ Thoi gian demo: 0 giay
 :::summary Bài này giúp bạn làm được gì?
 Một bài trình bày dễ hiểu không cần nhồi hết cú pháp lên slide. Chọn một ý chính, chạy một ví dụ nhỏ rồi giải thích người nghe vừa thấy gì. Sau đó so những điều chuyển được giữa các ngôn ngữ với những điều bắt buộc phải kiểm lại.
 :::
+
 :::goals Sau bài này, bạn có thể
 - Chuẩn bị bài nói khoảng 5 phút có ví dụ chạy và phần hỏi đáp.
 - So sánh các ngôn ngữ theo cùng câu hỏi và biết nêu giới hạn.
 - Ghi lại góp ý để sửa báo cáo, nguồn và việc phân công dự án.
 :::
-:::recall Nhớ lại một chút
-Bảng Java–Python ở [[v1-12-1]] là nguyên liệu cho bài nói, không phải thứ cần đọc nguyên văn. Cách phân tích bài toán ở [[v1-2-1]]/[[v1-2-3]] giúp bạn giải thích cùng một ý tưởng bằng nhiều cách viết.
-:::
+
 :::intuition Hiểu bằng một tình huống gần gũi
 Bạn có thể nói “hai ngôn ngữ chia số khác nhau” rất lâu mà người nghe chưa hiểu. Nhưng cho họ đoán -7 chia 3, chạy hai đoạn rồi chỉ ra -2 với -3 sẽ giúp câu chuyện rõ ngay.
 :::
+
+## 1. Năm phút chỉ đủ cho một ý
+
+Buổi 53, mỗi nhóm trình bày khoảng 5 phút. Lỗi thường gặp nhất là cố đọc hết bảng 15 hàng. Người nghe không nhớ gì. Hãy chọn **một câu** muốn người nghe mang về, rồi mọi thứ phục vụ câu đó.
+
+Ví dụ: “**Vòng lặp Java và Python gần như giống nhau, nhưng phép chia số âm thì không.**”
+
+| Phần | Thời gian | Nội dung |
+|---|---|---|
+| Mở | 30 giây | Python là gì, ai dùng, câu ý chính |
+| Phân loại | 1 phút | kiểu tĩnh/động, cách chạy: chỉ 3 dòng |
+| Code song song | 2 phút | một bài, hai ngôn ngữ, **chạy thật** |
+| Chỗ khác nhau | 1 phút | một khác biệt bất ngờ |
+| Kết | 30 giây | nhắc lại ý chính, nguồn |
+
 :::figure v1-12-2-h1
 Bối cảnh, mã chạy và kết luận cần phục vụ cùng một ý chính; không phải đọc toàn bộ bảng cú pháp.
 :::
 
-## 1. Chọn một điều muốn người nghe nhớ
+## 2. Một ví dụ mẫu đủ để trình bày
 
-:::definition Chọn một điều muốn người nghe nhớ
-Ví dụ, ý chính của nhóm là: “cách giải bài toán dùng lại được, nhưng phép chia và kiểu số phải kiểm lại”. Mọi phần trong bài nói nên phục vụ ý đó. Nói ngắn về lịch sử/mục đích, giới thiệu cách phân loại, chọn một cặp mã, chạy và tổng hợp.
+Đề nhỏ: “Chia đều 7 viên kẹo cho 2 bạn, rồi thử với −7.” Trước khi chạy, **mời người nghe đoán**.
 
-Khoảng 5 phút là thời lượng workshop nêu trong buổi 53; tập nói theo lịch cụ thể giảng viên đưa. Mỗi thành viên biết phần mình và biết nó nối với phần trước ra sao. Kịch bản để giúp bạn nói rõ, không phải để học thuộc một đoạn văn khó hiểu.
-:::
+```java run
+public class Main {
+    public static void main(String[] args) {
+        int[] candies = {
+            7, - 7
+        };
+        for (int c : candies) {
+            System.out.println(c + ": moi ban " + c / 2 + ", du " + c % 2);
+        }
+    }
+}
+```
+
+```text
+7: moi ban 3, du 1
+-7: moi ban -3, du -1
+```
+
+```python run
+for c in [7, -7]:
+    print(f"{c}: moi ban {c // 2}, du {c % 2}")
+```
+
+```text
+7: moi ban 3, du 1
+-7: moi ban -4, du 1
+```
+
+Dòng đầu giống hệt, dòng sau khác. Đó là khoảnh khắc người nghe chú ý. Giải thích ngắn: Java cắt về phía 0, Python làm tròn xuống. Cả hai đều giữ đúng công thức `thương × số chia + dư = số bị chia`: (−3) × 2 + (−1) = −7 và (−4) × 2 + 1 = −7.
+
 :::figure v1-12-2-h2
 Giữ nguyên yêu cầu và ca thử, rồi mới đổi cách viết giữa các ngôn ngữ.
 :::
 
-## 2. Hỏi cùng câu hỏi ở mỗi ngôn ngữ
+## 3. So sánh công bằng
 
-:::definition Hỏi cùng câu hỏi ở mỗi ngôn ngữ
-Muốn so công bằng, hãy dùng cùng các cột: kiểu được kiểm lúc nào, mã chạy qua những bước nào, thường tổ chức theo cách nào và bộ nhớ động do ai quản lý. Đừng hỏi “ngôn ngữ nào tốt nhất” trước khi nêu việc cần làm.
+Dùng **cùng một bộ câu hỏi** cho mọi ngôn ngữ:
 
-Bảng dưới là phần tổng hợp ở mức khái niệm. C/GCC thường đi qua biên dịch, assembly và liên kết để tạo chương trình native; Java/HotSpot thường dùng bytecode và JVM; CPython có bytecode nội bộ; JavaScript được các engine hiện đại thông dịch và/hoặc JIT. Những mô tả này nói về cách cài đặt thường gặp, không là lời khẳng định mọi cách chạy đều giống nhau.
-:::
-| Ngôn ngữ / bản cài đặt thường gặp | Hệ kiểu | Thực thi thường gặp | Bộ nhớ động |
+| Câu hỏi | C (GCC) | Java (HotSpot) | Python (CPython) |
 |---|---|---|---|
-| Java 21 / HotSpot | Tĩnh | javac→bytecode, JVM thông dịch/JIT | GC |
-| Python 3 / CPython | Động | mã nguồn→bytecode nội bộ, môi trường thực thi thực thi | Tự động; chi tiết theo bản cài đặt |
-| C / GCC, mô hình native thường gặp | Tĩnh | biên dịch/assemble/link→native | Người viết quản lý cấp phát động thủ công |
-| JavaScript / engine hiện đại | Động | Engine thông dịch và/hoặc JIT | GC |
+| Kiểm kiểu | khi biên dịch | khi biên dịch | khi chạy |
+| Dịch ra | mã máy | bytecode, rồi JIT | bytecode nội bộ |
+| Tràn số nguyên có dấu | không xác định | quay vòng | không tràn |
+| Ra ngoài mảng | không kiểm, rất nguy hiểm | ném exception | ném exception |
+| Bộ nhớ động | tự `malloc`/`free` | bộ dọn rác | đếm tham chiếu + bộ dọn rác |
 
-JavaScript và Python hỗ trợ nhiều mô hình; C chủ yếu thủ tục/cấu trúc; Java tổ chức mã qua lớp cùng các cấu trúc mệnh lệnh. Bảng là mức khái niệm của workshop, không thêm C/JS vào phạm vi coding PE.
+Sửa những câu nói quá:
 
-## 3. Giữ ý tưởng, kiểm lại các chi tiết
+| Quá tuyệt đối | Kiểm được |
+|---|---|
+| Python chậm | Với đoạn lặp cộng 10 triệu số, bản Python của nhóm chạy lâu hơn bản Java X lần |
+| Python không có kiểu | Python kiểm kiểu khi chạy: `"a" + 1` báo `TypeError` |
+| Java an toàn hơn | Java bắt lỗi sai kiểu trước khi chạy |
 
-:::definition Giữ ý tưởng, kiểm lại các chi tiết
-Khi đổi ngôn ngữ, bạn vẫn cần biết đầu vào, đầu ra, chia việc nhỏ, chọn nhánh và lặp. Bạn vẫn cần một cách biết kết quả đúng. Những ý tưởng này dùng lại được.
-
-Nhưng cách viết khối lệnh, miền số, ép kiểu, phép chia, so sánh chuỗi, chỉ số âm hay cách giữ bộ nhớ có thể khác. Hãy lập bảng vết theo các giá trị đang có; nó giúp bạn giải thích thuật toán trước khi sa vào từ khóa.
-:::
-
-## 4. Chạy ví dụ để người nghe kiểm được
-
-:::definition Chạy ví dụ để người nghe kiểm được
-Chọn đoạn mã ngắn, ghi phiên bản, lệnh chạy, đầu vào và kết quả dự kiến. Cho người nghe đoán rồi chạy. Nếu cần một ảnh hoặc kết quả dự phòng khi máy lỗi, hãy nói rõ đó là bản đã chuẩn bị trước, không giả là vừa chạy.
-
-Nguồn nên dẫn tới đúng trang của khái niệm đang nói. Gợi ý AI chưa là bằng chứng: kiểm lại trong tài liệu chính thức và chạy ví dụ. Khi hoạt động cho phép AI, ghi cả việc hỗ trợ làm slide hoặc báo cáo chứ không chỉ mã.
-:::
-
-## 5. Biến câu hỏi thành việc sửa được
-
-:::definition Biến câu hỏi thành việc sửa được
-Khi được hỏi một chỗ chưa rõ, ghi lại chính câu hỏi và ví dụ cần kiểm. Nhóm có thể bổ sung ca biên, sửa lời phân loại quá mức hoặc đổi nguồn dẫn chưa phù hợp. Báo cáo cuối cần có lịch sử/mục đích, phân loại, bảng đối chiếu đủ hàng, mã đã thử, nguồn, khai báo AI và đóng góp cá nhân.
-
-Sau workshop là dự án nhóm. Chuyển cách làm có bằng chứng sang việc viết ứng dụng: chốt dữ liệu, trách nhiệm lớp và các mốc chức năng chạy được; đừng chỉ phân công ai làm slide nào.
-:::
-
-## Quy tắc và vì sao đúng
-
-:::theorem So cùng một việc rồi mới nhận xét khác nhau
-**Khi nào dùng được?** Hai phía làm cùng yêu cầu với cùng dữ liệu và tiêu chí. Nếu nói nhanh/chậm, nêu máy, bản phần mềm, thuật toán và cách đo.
-
-**Điều bạn có thể kết luận.** Bạn có thể giải thích điều đã thấy trong phạm vi thí nghiệm. Không tự mở rộng thành “ngôn ngữ này luôn tốt hơn” chỉ từ một ví dụ.
-
-**Thử bỏ một điều kiện xem sao.** So một vòng lặp Python với thư viện Java đã tối ưu trên dữ liệu khác không chứng minh Java luôn nhanh hơn Python. Một đoạn bị tối ưu bỏ hết cũng có thể không đo đúng việc đã nói.
-:::
-:::proof Vì sao cách này đúng?
-Kết quả chịu ảnh hưởng của nhiều thứ ngoài tên ngôn ngữ. Khi giữ cùng yêu cầu và dữ liệu, bạn giảm bớt những thứ đang thay đổi và biết rõ mình quan sát gì. Muốn kết luận rộng hơn thì phải có nhiều bằng chứng hơn.
-:::
 :::figure v1-12-2-h3
 Một lời khẳng định cần phạm vi rõ, nguồn đúng và ví dụ kiểm được.
 :::
 
-## Quy trình áp dụng
+## 4. Cái gì mang theo được sang ngôn ngữ mới
 
-:::strategy Làm theo thứ tự này
-1. Viết một câu về điều chính nhóm muốn giải thích.
-2. Chọn các phần nói và người phụ trách; bỏ chữ không giúp người nghe hiểu ví dụ.
-3. Tập chạy từ đầu với dữ liệu làm lộ điểm cần so.
-4. Ghi câu hỏi và kiểm lại bằng nguồn hoặc mã thay vì đoán cho xong.
-5. Sửa báo cáo, hoàn thiện nguồn/khai báo rồi dùng cách phân công ấy cho dự án.
-:::
+**Mang theo được**: phân tích IPO, chia nhỏ, vòng lặp, tìm lớn nhất, tìm tuần tự, bảng vết, ca biên, ý tưởng mũi tên.
+
+**Phải kiểm lại**: phép chia và phần dư, giới hạn số, so sánh chuỗi, chỉ số âm, dữ liệu có sửa được không.
+
+Chỉ số âm là một ví dụ thú vị. Python cho phép, nghĩa là đếm từ cuối. Java thì sập:
+
+```python run
+a = [10, 20, 30]
+print(a[-1])
+```
+
+```text
+30
+```
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 10, 20, 30 };
+        System.out.println(a[-1]);
+    }
+}
+```
+
+```text
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 3
+	at Main.main(Main.java:5)
+```
+
+## 5. Chuẩn bị cho phần hỏi đáp
+
+- Mỗi thành viên giải thích được **cả hai** đoạn code.
+- Ghi sẵn phiên bản, lệnh chạy, và ảnh kết quả phòng khi máy trục trặc. Dùng ảnh thì **nói rõ** là đã chạy từ trước.
+- Không biết thì nói: “Nhóm chưa thử, em đoán là..., có thể kiểm bằng cách...”. Tốt hơn bịa.
+- Nguồn dẫn tới **đúng trang** (docs.python.org, docs.oracle.com), không ghi “Internet”. Có dùng AI thì khai báo.
+
 :::figure v1-12-2-h4
 Câu hỏi hữu ích dẫn tới một sửa đổi trong báo cáo hoặc ca thử, không chỉ một slide dài thêm.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
+
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Một ví dụ chạy nhanh là bằng chứng ngôn ngữ luôn nhanh.
+  **Cách nên làm:** Nêu phạm vi, dữ liệu và cách đo; muốn so tốc độ cần thiết kế kiểm riêng.
+- **Cách dễ sai:** Đọc hết slide mà không giải thích đoạn mã.
+  **Cách nên làm:** Cho người nghe đoán, chạy và lần theo kết quả.
+- **Cách dễ sai:** Gặp câu hỏi chưa biết thì đoán chắc.
+  **Cách nên làm:** Ghi lại điều cần kiểm, tra nguồn hoặc thử mã rồi trả lời có căn cứ.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| điều khẳng định / bằng chứng | Điều khẳng định / căn cứ kiểm được. |
+| Nguyên lý / ký pháp | IPO, phân rã, hợp đồng / từ khóa, dấu và thụt lề. |
+| So sánh / xếp hạng | Khác theo tiêu chí / tốt nhất phụ thuộc bối cảnh. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Chia khoảng 5 phút thành các phần nhỏ {level=1 dang=D1}
 Nhóm cần có thời gian giới thiệu, đối chiếu, chạy mã và trả lời.
@@ -176,20 +234,26 @@ Nhóm cần có thời gian giới thiệu, đối chiếu, chạy mã và trả
 :::
 
 :::
+
 :::example Ví dụ 2 — Cho người nghe biết kết quả cần có trước {level=1 dang=D2}
 Ta dùng tổng 1..4 để minh họa một ý tưởng chung.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+```java run
+public class Main {
 
-```java
-int total = 0;
-
-for (int i = 1; i <= 4; i++) total += i;
-
-System.out.print(total);
+    public static void main(String[] args) {
+        int total = 0;
+        for (int i = 1; i <= 4; i++) total += i;
+        System.out.print(total);
+    }
+}
 ```
 
 :::solution
+```text
+10
+```
+
 **Cùng đọc mã.** Đừng chỉ chạy rồi coi số đang hiện là đáp án đúng.
 
 1. Cộng tay 1+2+3+4 để có kết quả dự kiến 10.
@@ -202,18 +266,26 @@ System.out.print(total);
 :::
 
 :::
+
 :::example Ví dụ 3 — Trả lời về phép chia âm {level=2 dang=D3}
 Người nghe hỏi -8/3 và -8%3 trong Java cho gì.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+```java run
+public class Main {
 
-```java
-System.out.println(-8 / 3);
-
-System.out.print(-8 % 3);
+    public static void main(String[] args) {
+        System.out.println(-8 / 3);
+        System.out.print(-8 % 3);
+    }
+}
 ```
 
 :::solution
+```text
+-2
+-2
+```
+
 **Cùng đọc mã.** Lần theo quy tắc chia int về 0, rồi tìm phần dư.
 
 1. Thương là -2, không phải -3.
@@ -226,6 +298,7 @@ System.out.print(-8 % 3);
 :::
 
 :::
+
 :::example Ví dụ 4 — Sửa một câu nói quá tuyệt đối {level=2 dang=D4}
 Slide đang ghi “Python không biên dịch, Java chỉ biên dịch”. Cần sửa thế nào?
 
@@ -248,6 +321,7 @@ Giới hạn: bytecode CPython không là hợp đồng ổn định giữa mọ
 :::
 
 :::
+
 :::example Ví dụ 5 — Chọn ngôn ngữ theo bối cảnh {level=2 dang=D5}
 Nhóm làm một đoạn xử lý dữ liệu nhỏ, chạy nội bộ. Cần cân nhắc gì?
 
@@ -271,6 +345,7 @@ Không kết luận: Python luôn nhanh hơn / luôn tốt hơn Java.
 :::
 
 :::
+
 :::example Ví dụ 6 — Góp ý để nhóm khác sửa được {level=2 dang=D6}
 Một nhóm chỉ nói ưu điểm của ngôn ngữ mà chưa nói điều gì có thể làm code sai.
 
@@ -293,6 +368,7 @@ FB02: chưa nêu implementation; đổi Python thành CPython khi nói bytecode.
 :::
 
 :::
+
 :::example Ví dụ 7 — Chuyển từ workshop sang dự án {level=2 dang=D7}
 Nhóm đã có bảng đối chiếu, giờ phải viết ứng dụng Java.
 
@@ -317,50 +393,59 @@ Mỗi mốc: source biên dịch + test + người chịu trách nhiệm.
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Dễ nhầm ở đâu?
-- **Cách dễ sai:** Một ví dụ chạy nhanh là bằng chứng ngôn ngữ luôn nhanh.
-  **Cách nên làm:** Nêu phạm vi, dữ liệu và cách đo; muốn so tốc độ cần thiết kế kiểm riêng.
-- **Cách dễ sai:** Đọc hết slide mà không giải thích đoạn mã.
-  **Cách nên làm:** Cho người nghe đoán, chạy và lần theo kết quả.
-- **Cách dễ sai:** Gặp câu hỏi chưa biết thì đoán chắc.
-  **Cách nên làm:** Ghi lại điều cần kiểm, tra nguồn hoặc thử mã rồi trả lời có căn cứ.
+:::strategy Làm theo thứ tự này
+1. Viết một câu về điều chính nhóm muốn giải thích.
+2. Chọn các phần nói và người phụ trách; bỏ chữ không giúp người nghe hiểu ví dụ.
+3. Tập chạy từ đầu với dữ liệu làm lộ điểm cần so.
+4. Ghi câu hỏi và kiểm lại bằng nguồn hoặc mã thay vì đoán cho xong.
+5. Sửa báo cáo, hoàn thiện nguồn/khai báo rồi dùng cách phân công ấy cho dự án.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| điều khẳng định / bằng chứng | Điều khẳng định / căn cứ kiểm được. |
-| Nguyên lý / ký pháp | IPO, phân rã, hợp đồng / từ khóa, dấu và thụt lề. |
-| So sánh / xếp hạng | Khác theo tiêu chí / tốt nhất phụ thuộc bối cảnh. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-13-1]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Viết câu ý chính {level=1}
+Viết ba câu ý chính khác nhau cho bài trình bày Java và Python. Mỗi câu phải chứng minh được bằng một đoạn code dưới 10 dòng.
+
+:::solution
+Ví dụ: (1) “`==` với chuỗi: Python so nội dung, Java so mũi tên.” (2) “Java phát hiện sai kiểu trước khi chạy, Python phải chạy tới mới biết.” (3) “Python không tràn số nguyên, Java thì có.” Câu “Python dễ hơn Java” không dùng được vì không chứng minh bằng code được.
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Chuẩn bị câu trả lời {level=2}
+Người nghe hỏi: “Nếu vòng lặp trong Python thụt lề sai thì sao?” Viết hai đoạn Python chỉ khác một chỗ thụt lề mà ra kết quả khác nhau.
 
-:::formulas Tra nhanh
-| Thành phần báo cáo | Cửa kiểm |
-|---|---|
-| Lịch sử/mục đích | Nguồn chính thức |
-| Phân loại | Các trục độc lập, nêu bản cài đặt |
-| Mapping | Đủ hàng, đoạn mã ngắn chạy thật |
-| Demo | dữ liệu đầu vào + kết quả dự kiến + kết quả thực tế + phiên bản |
-| Tổng hợp | Phần chuyển được và phần phải kiểm lại |
-| Bàn giao | Sources, khai báo việc dùng AI, đóng góp và việc tiếp theo |
+:::solution
+```python run
+total = 0
+for x in [1, 2, 3]:
+    total += x
+    print("trong vong", total)
+```
+
+```text
+trong vong 1
+trong vong 3
+trong vong 6
+```
+
+```python run
+total = 0
+for x in [1, 2, 3]:
+    total += x
+print("ngoai vong", total)
+```
+
+```text
+ngoai vong 6
+```
+
+Bốn dấu cách quyết định lệnh `print` thuộc vòng lặp hay không. Trong Java, việc đó do ngoặc nhọn quyết định, thụt lề chỉ để nhìn.
 :::
-
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| presentation | thuyết trình |
-| synthesis | tổng hợp |
-| central điều khẳng định | thông điệp chính |
-| bằng chứng | bằng chứng |
-| benchmark | đo so sánh hiệu năng |
-| peer góp ý | phản hồi chéo |
+:::
 
 ## Tự kiểm tra
 
@@ -399,6 +484,50 @@ Dùng AI hỗ trợ slide trong hoạt động được phép có cần khai bá
 :::answer Có nếu đã dùng trong hoạt động được phép
 Có. Việc hỗ trợ không chỉ tính ở phần mã; nguồn dẫn và trách nhiệm giải thích vẫn thuộc nhóm.
 :::
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Thành phần báo cáo | Cửa kiểm |
+|---|---|
+| Lịch sử/mục đích | Nguồn chính thức |
+| Phân loại | Các trục độc lập, nêu bản cài đặt |
+| Mapping | Đủ hàng, đoạn mã ngắn chạy thật |
+| Demo | dữ liệu đầu vào + kết quả dự kiến + kết quả thực tế + phiên bản |
+| Tổng hợp | Phần chuyển được và phần phải kiểm lại |
+| Bàn giao | Sources, khai báo việc dùng AI, đóng góp và việc tiếp theo |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| presentation | thuyết trình |
+| synthesis | tổng hợp |
+| central điều khẳng định | thông điệp chính |
+| bằng chứng | bằng chứng |
+| benchmark | đo so sánh hiệu năng |
+| peer góp ý | phản hồi chéo |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem So cùng một việc rồi mới nhận xét khác nhau
+**Khi nào dùng được?** Hai phía làm cùng yêu cầu với cùng dữ liệu và tiêu chí. Nếu nói nhanh/chậm, nêu máy, bản phần mềm, thuật toán và cách đo.
+
+**Điều bạn có thể kết luận.** Bạn có thể giải thích điều đã thấy trong phạm vi thí nghiệm. Không tự mở rộng thành “ngôn ngữ này luôn tốt hơn” chỉ từ một ví dụ.
+
+**Thử bỏ một điều kiện xem sao.** So một vòng lặp Python với thư viện Java đã tối ưu trên dữ liệu khác không chứng minh Java luôn nhanh hơn Python. Một đoạn bị tối ưu bỏ hết cũng có thể không đo đúng việc đã nói.
+:::
+
+:::proof Vì sao cách này đúng?
+Kết quả chịu ảnh hưởng của nhiều thứ ngoài tên ngôn ngữ. Khi giữ cùng yêu cầu và dữ liệu, bạn giảm bớt những thứ đang thay đổi và biết rõ mình quan sát gì. Muốn kết luận rộng hơn thì phải có nhiều bằng chứng hơn.
+:::
+:::
+
+:::recall Nhớ lại một chút
+Bảng Java–Python ở [[v1-12-1]] là nguyên liệu cho bài nói, không phải thứ cần đọc nguyên văn. Cách phân tích bài toán ở [[v1-2-1]]/[[v1-2-3]] giúp bạn giải thích cùng một ý tưởng bằng nhiều cách viết.
 :::
 
 ## Nguồn đối chiếu

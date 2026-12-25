@@ -4,6 +4,25 @@
 
 Mỗi bài có một mục **Thử ngay**. Hãy đoán màn hình sẽ in gì, xem từng bước, rồi thử đổi dòng được chỉ ra. Bạn có thể tải bản gốc hoặc bản sửa và chạy bằng `java Main.java` trên JDK 21. Tính năng đoán kết quả so chữ bạn nhập với kết quả đã chạy thử. Trình duyệt không chạy Java và không gửi câu trả lời đi đâu.
 
+## Mỗi bài có gì
+
+1. **Thử ngay**: một chương trình ngắn, đoán kết quả rồi đổi một dòng.
+2. **Lý thuyết**: mỗi mục có chương trình chạy được, kết quả thật và chỗ hay viết sai kèm thông báo lỗi của `javac`.
+3. **Chạy từng dòng**: nút trên mỗi chương trình, xem biến, các khung lời gọi và màn hình đổi sau từng dòng.
+4. **Đọc thêm code có lời giải** và **Bài tập tự viết code** có gợi ý, lời giải.
+5. Câu tự kiểm tra, bảng tra nhanh, thuật ngữ.
+
+## Thêm hoặc sửa ví dụ
+
+Viết chương trình đầy đủ trong khối ` ```java run `, đặt khối ` ```text ` ghi kết quả ngay sau. Có nhập bàn phím thì viết ` ```java run in="3|40" ` (mỗi dấu `|` là một dòng). Đoạn cố ý lỗi biên dịch dùng ` ```java bad `, đoạn Python dùng ` ```python run `. Sau đó chạy:
+
+```powershell
+npm run runs
+npm run build
+```
+
+`npm run runs` chạy thật các chương trình mới bằng JDK 21, ghi vết từng dòng vào `content/_runs/` và báo lỗi nếu kết quả khác bài. `npm run check:runs` chạy lại tất cả (vài phút).
+
 Khi cập nhật nội dung, giữ mục mở đầu trước khối tóm tắt, gồm một khối Java, kết quả gốc, câu hướng dẫn đổi một đoạn duy nhất trên một dòng và kết quả sau khi đổi. Dùng `npm run check:practice` để biên dịch và chạy cả hai bản cho 55 bài.
 
 Website học bằng tiếng Việt theo syllabus FPT University ID14752, phê duyệt27/11/2026. Nội dung Java21, thuật toán, mô hình máy, kiểm thử, lớp/ArrayList, workshop và dự án. Bài tập và hình được biên soạn mới; không phải đề kiểm tra chính thức.
@@ -32,6 +51,7 @@ Code được định dạng bằng `npm run format:code` (build cũng tự ch�
 
 - `content/_course.js`, `course-data.cjs`: danh mục, buổi, CLO, điểm và phạm vi đánh giá.
 - `content/v1/ch*/`: bàiMarkdown, kiểm chứng `.verify.js`, hình khai báo `.fig.js` vàSVG.
+- `content/_runs/`: kết quả và vết từng dòng của mọi chương trình mẫu, sinh tự động.
 - `content/_inventory/`: checklist từng bài và nguồn đối chiếu.
 - `content/_conventions.md`: quy ước Java21, mô hình bộ nhớ và thuật ngữ.
 - `tools/`, `site/`: bộ dựng website và tài nguyên tĩnh.

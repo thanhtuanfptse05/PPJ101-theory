@@ -51,215 +51,211 @@ Bạn chỉ đổi giá ở ô đầu, không thêm ô. Vì vậy length vẫn b
 :::summary Bài này giúp bạn làm gì?
 Mảng giúp bạn giữ nhiều giá trị cùng kiểu dưới một tên. Bài này chỉ cho bạn cách tạo mảng, đọc hoặc sửa từng ô và biết khi nào chỉ số không dùng được. Nhớ trước một điều: ô đầu mang số 0.
 :::
+
 :::goals Học xong, bạn tự làm được
 - Tạo mảng, đọc đúng ô đầu và ô cuối.
 - Biết các ô mảng mới đang chứa gì.
 - Phân biệt mảng rỗng với biến chưa trỏ tới mảng.
 :::
-:::recall Dùng lại kiến thức
-Ôn biến, kiểu và tham chiếu ở [[v1-3-1]], [[v1-3-5]]; vòng lặp for ở [[v1-5-2]].
-:::
+
 :::intuition Hình dung trước khi đọc tên gọi
 Vẽ ba ngăn kéo, ghi nhãn 0, 1, 2. Số 3 cho biết có ba ngăn; nó không phải nhãn của ngăn thứ tư. Một biến mảng giống tờ giấy cho bạn biết đang dùng chiếc tủ nào.
 :::
+
+## 1. Một tên cho cả dãy hộp
+
+Lưu điểm của 40 bạn bằng 40 biến `score1`, `score2`... thì không thể dùng vòng lặp. **Mảng** (array) là một dãy hộp **cùng kiểu**, nằm liền nhau, dùng chung một tên và phân biệt bằng số thứ tự.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] prices = { 12, 5, 8 };
+        System.out.println("Mon dau : " + prices[0]);
+        System.out.println("Mon cuoi: " + prices[2]);
+        prices[1] = 9;
+        System.out.println("Mon giua sau khi doi gia: " + prices[1]);
+        System.out.println("So mon: " + prices.length);
+    }
+}
+```
+
+```text
+Mon dau : 12
+Mon cuoi: 8
+Mon giua sau khi doi gia: 9
+So mon: 3
+```
+
+| Chỉ số | 0 | 1 | 2 |
+|---|---|---|---|
+| Giá trị | 12 | 5 → 9 | 8 |
+
+- `int[]` đọc là “mảng các số nguyên”.
+- Số trong ngoặc vuông là **chỉ số** (index), đếm **từ 0**.
+- `prices[1]` dùng được như một biến bình thường: đọc ra, hoặc ghi vào.
+- `prices.length` là số ô. **Không** có ngoặc tròn (khác với `s.length()` của chuỗi).
+
 :::figure v1-7-1-h1
 Nhìn ô 1 đổi thành 9; biến a vẫn chỉ cùng mảng A.
 :::
 
-## 1. Kiểu mảng, khai báo và cấp phát
+## 2. Hai cách tạo mảng
 
-:::definition Kiểu mảng, khai báo và cấp phát
-Bạn có thể viết int[] prices = {12, 5, 8}; để tạo một mảng (array): dãy ô có cùng kiểu phần tử. Mỗi ô là một phần tử (element). Khi chưa có dữ liệu, new int[3] tạo trước ba ô int. Riêng int[] prices; mới khai báo tên biến, chưa tạo mảng; nếu là biến cục bộ, bạn phải gán trước khi dùng. Trong sơ đồ bộ nhớ, biến giữ tham chiếu đến đối tượng mảng, còn các ô thuộc đối tượng đó.
+**Biết sẵn dữ liệu:** liệt kê trong ngoặc nhọn.
+
+**Chỉ biết số lượng:** dùng `new`, dữ liệu điền sau.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 7, 9, 4 };
+        int[] b = new int[3];
+        System.out.println(Arrays.toString(a));
+        System.out.println(Arrays.toString(b));
+        b[0] = 10;
+        b[2] = b[0] + 5;
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+```text
+[7, 9, 4]
+[0, 0, 0]
+[10, 0, 15]
+```
+
+`new int[3]` tạo ba ô, và Java tự điền giá trị mặc định:
+
+| Kiểu phần tử | Mặc định |
+|---|---|
+| `int`, `long`, `double` | `0`, `0`, `0.0` |
+| `boolean` | `false` |
+| `char` | ký tự mã 0 |
+| `String` và các đối tượng | `null` |
+
+Kích thước **cố định** sau khi tạo. Không thêm hay bớt ô được. Cần co giãn thì dùng `ArrayList` ở [[v1-8-4]].
+
+:::wrong In mảng trực tiếp
+`System.out.println(a);` không in các số mà ra thứ như `[I@1b6d3586`. Đó là tên kiểu và một mã nhận dạng. Dùng `Arrays.toString(a)` để xem nội dung (nhớ `import java.util.Arrays;`).
 :::
+
+## 3. Ô cuối là length − 1
+
+Mảng 3 ô có chỉ số 0, 1, 2. **Không có** ô số 3.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 7, 9, 4 };
+        System.out.println(a[a.length - 1]);
+        System.out.println(a[a.length]);
+    }
+}
+```
+
+```text
+4
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+	at Main.main(Main.java:6)
+```
+
+`ArrayIndexOutOfBoundsException` là lỗi bạn sẽ gặp nhiều nhất với mảng. Thông báo cho biết đủ: bạn đòi ô 3, mảng dài 3. Nguyên nhân thường là vòng lặp viết `i <= a.length` thay vì `i < a.length`.
+
 :::figure v1-7-1-h2
 Số ô bằng 3 nhưng ô cuối mang nhãn 2.
 :::
 
-## 2. Độ dài và truy cập
+## 4. Đi qua cả mảng
 
-:::definition Độ dài và truy cập
-Muốn đọc giá thứ hai, viết prices[1]. Số trong ngoặc vuông gọi là chỉ số (index). Với n ô, chỉ số hợp lệ là các số nguyên từ 0 đến n - 1. a.length đọc số ô, không có (). Bạn sửa ô bằng a[i] = value;. Số ô không đổi sau khi sửa. Nếu chỉ số âm hoặc bằng length, Java báo ArrayIndexOutOfBoundsException khi chạy.
-:::
+```java run
+public class Main {
 
-## 3. Giá trị khởi tạo mặc định
+    public static void main(String[] args) {
+        int[] scores = { 7, 9, 4 };
+        for (int i = 0; i < scores.length; i++) {
+            System.out.println("O " + i + " chua " + scores[i]);
+        }
+        for (int s : scores) {
+            System.out.print(s + " ");
+        }
+        System.out.println();
+    }
+}
+```
 
-:::definition Giá trị khởi tạo mặc định
-Một mảng int vừa tạo đã có số 0 trong từng ô. Ô boolean nhận false, ô char nhận đơn vị mã 0, ô tham chiếu nhận null. Do đó new String[2] chưa tạo hai chuỗi rỗng: nó tạo hai ô đang chứa null. Gọi phương thức trên một ô null gây NullPointerException. Quy tắc điền sẵn này dành cho phần tử mảng; đừng coi biến cục bộ chưa gán cũng tự nhận 0.
-:::
+```text
+O 0 chua 7
+O 1 chua 9
+O 2 chua 4
+7 9 4
+```
 
-## 4. Rỗng, null và độ dài không hợp lệ
+Vòng thứ nhất cho cả **vị trí** lẫn giá trị. Vòng thứ hai (for-each) chỉ cho giá trị, nhưng gọn và không thể ra ngoài mảng. Bài [[v1-7-2]] nói khi nào dùng cái nào.
 
-:::definition Rỗng, null và độ dài không hợp lệ
-new int[0] tạo được một mảng có 0 ô. Bạn đọc length được nhưng không được đọc a[0]. Còn int[] a = null; nghĩa là a chưa trỏ đến mảng nào, nên ngay cả a.length cũng gây lỗi. Độ dài âm như new int[-1] gây NegativeArraySizeException. Độ dài đã tạo không đổi; muốn số ô khác, bạn tạo mảng mới rồi chép dữ liệu.
-:::
+Nhập dữ liệu vào mảng, mẫu này gặp ở hầu hết bài thực hành:
 
-## 5. Kiểm tra và in mảng
+```java run in="4|7 9 4 10"
+import java.util.Arrays;
+import java.util.Scanner;
 
-:::definition Kiểm tra và in mảng
-In trực tiếp biến a thường không liệt kê các số như bạn muốn. Dùng Arrays.toString(a), hoặc tự duyệt và in từng ô. Khi vẽ bảng theo dõi, ghi riêng biến a và mảng A mà nó trỏ tới: a[1] = 9 chỉ sửa ô 1 trong A. Tên như prices hoặc scores giúp người đọc biết các số dùng làm gì.
-:::
+public class Main {
 
-## Cách làm này đúng khi nào?
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+        }
+        System.out.println("Da nhap " + Arrays.toString(a));
+    }
+}
+```
 
-:::theorem Cùng kiểm lại cách làm
-**Khi nào dùng được?** a khác null; i là số nguyên thỏa 0 <= i < a.length.
+```text
+Da nhap [7, 9, 4, 10]
+```
 
-**Điều bạn có thể tin vào.** a[i] đọc hoặc sửa đúng một ô đã tồn tại. Sửa ô không đổi độ dài.
+## 5. Mảng rỗng khác với null
 
-**Nếu làm sai điều kiện.** Mảng hai ô chỉ có chỉ số 0 và 1; a[2] vượt biên. Chỉ số đúng nhưng a là null thì vẫn chưa đọc được.
-:::
-:::proof Giải thích bằng những bước bạn vừa làm
-Vẽ n ô và đánh số từ 0. Ô cuối mang số n - 1. Chọn số ngoài dãy là chọn một ô không có; thay món đồ trong một ngăn có sẵn thì không làm tủ thêm ngăn.
-:::
-:::figure v1-7-1-h3
-Mảng rỗng cho phép đọc length; null không cho phép.
-:::
+```java run
+public class Main {
 
-## Khi tự làm bài, bắt đầu ở đâu?
+    public static void main(String[] args) {
+        int[] empty = new int[0];
+        int[] none = null;
+        System.out.println("empty co " + empty.length + " o");
+        System.out.println("none co " + none.length + " o");
+    }
+}
+```
 
-:::strategy Làm lần lượt, đừng đoán
-1. Chọn kiểu dữ liệu và số ô cần giữ.
-2. Tạo mảng rồi ghi các giá trị ban đầu ra giấy.
-3. Kiểm có mảng để đọc và chỉ số nằm trong dãy.
-4. Thực hiện từng lệnh, chỉ sửa đúng ô bị tác động.
-5. Thử thêm 0 ô, 1 ô và chỉ số bằng length.
-:::
+```text
+empty co 0 o
+Exception in thread "main" java.lang.NullPointerException: Cannot read the array length because "none" is null
+	at Main.main(Main.java:7)
+```
+
+- `new int[0]`: có một cái tủ, tủ không có ngăn nào. Hỏi số ngăn được, là 0.
+- `null`: không có tủ nào cả. Hỏi gì cũng sập.
+
+Muốn đọc phần tử đầu tiên cho an toàn, kiểm cả hai, **đúng thứ tự này**: `if (a != null && a.length > 0)`.
+
 :::figure v1-7-1-h4
 Hai điều kiện phải cùng đúng; dùng && để không đọc length của null.
 :::
 
-## Ví dụ giải mẫu theo dạng
-
-:::example Ví dụ 1 — Mảng số mặc định {level=1 dang=D1}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = new int[3];
-
-System.out.println(Arrays.toString(a));
-
-System.out.println(a.length);
-```
-
-:::solution
-new int[3] tạo ba ô int và điền 0 vào từng ô. Arrays.toString(a) vì vậy liệt kê ba số 0. a.length trả 3 vì đếm số ô, không đọc giá trị trong ô.
-
-**Kết quả để đối chiếu.** Chương trình in: `[0, 0, 0]` rồi `3`.
+:::figure v1-7-1-h3
+Mảng rỗng cho phép đọc length; null không cho phép.
 :::
 
-:::
-:::example Ví dụ 2 — Danh sách và cập nhật {level=2 dang=D2}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 8, 3, 6 };
-
-a[1] = a[0] - 2;
-
-System.out.print(Arrays.toString(a));
-```
-
-:::solution
-a[0] đang là 8. Máy tính vế phải trước: 8 - 2 = 6, rồi ghi 6 vào a[1], thay số 3 cũ. Hai ô còn lại không đổi.
-
-**Kết quả để đối chiếu.** Chương trình in: `[8, 6, 6]`.
-:::
-
-:::
-:::example Ví dụ 3 — Phần tử tham chiếu {level=2 dang=D3}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-String[] a = new String[2];
-
-boolean[] b = new boolean[2];
-
-System.out.println(Arrays.toString(a));
-
-System.out.print(Arrays.toString(b));
-```
-
-:::solution
-Các ô String chỉ giữ tham chiếu và ban đầu là null. Các ô boolean ban đầu là false. Bạn nhìn kiểu phần tử để biết giá trị mặc định, không dùng số 0 cho mọi cách in.
-
-**Kết quả để đối chiếu.** Chương trình in: `[null, null]` rồi `[false, false]`.
-:::
-
-:::
-:::example Ví dụ 4 — Mảng rỗng {level=2 dang=D4}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = {};
-
-int count = 0;
-
-for (int x : a) count++;
-
-System.out.println(a.length);
-
-System.out.print(count);
-```
-
-:::solution
-Mảng không có ô nên length là 0. Vòng for-each không có giá trị nào để đọc, vì vậy không chạy thân. count vẫn giữ 0 như lúc khởi tạo.
-
-**Kết quả để đối chiếu.** Chương trình in: `0` rồi `0`.
-:::
-
-:::
-:::example Ví dụ 5 — Lỗi biên phải {level=2 dang=D5}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 4, 7 };
-
-System.out.print(a[2]);
-```
-
-:::solution
-Hai ô mang nhãn 0 và 1. Chỉ số 2 không có ô tương ứng. Java báo lỗi ngay lúc đọc, trước khi có số nào để in.
-
-**Kết quả để đối chiếu.** Phát sinh `ArrayIndexOutOfBoundsException` trước khi hoàn tất thao tác.
-:::
-
-:::
-:::example Ví dụ 6 — Không có đối tượng {level=2 dang=D6}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = null;
-
-System.out.print(a.length);
-```
-
-:::solution
-Gán null không tạo một mảng. Vì chưa có đối tượng, Java không có trường length để đọc. Lỗi xảy ra trước khi println nhận được một số.
-
-**Kết quả để đối chiếu.** Phát sinh `NullPointerException` trước khi hoàn tất thao tác.
-:::
-
-:::
-:::example Ví dụ 7 — Cấp phát âm {level=2 dang=D7}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int n = -2;
-
-int[] a = new int[n];
-
-System.out.print(a.length);
-```
-
-:::solution
-n bằng -2, nhưng số ô không thể âm. new báo lỗi trước khi gán được mảng cho a. Lệnh in phía sau không được chạy.
-
-**Kết quả để đối chiếu.** Phát sinh `NegativeArraySizeException` trước khi hoàn tất thao tác.
-:::
-
-:::
-
-## Bẫy thường gặp và đối chiếu
+## Chỗ dễ nhầm
 
 :::warning Những chỗ người mới hay vấp
 - **Dễ viết nhầm:** Viết a.length() như với chuỗi. **Hãy sửa thế này:** Mảng dùng a.length; String mới dùng s.length().
@@ -273,32 +269,303 @@ n bằng -2, nhưng số ô không thể âm. new báo lỗi trước khi gán �
 | Rỗng / null | Có đối tượng 0 ô / không trỏ đối tượng. |
 | Độ dài / chỉ số cuối | n / n −1 nếu n>0. |
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-7-2]].
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
+
+:::example Ví dụ 1 — Mảng số mặc định {level=1 dang=D1}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = new int[3];
+        System.out.println(Arrays.toString(a));
+        System.out.println(a.length);
+    }
+}
+```
+
+:::solution
+```text
+[0, 0, 0]
+3
+```
+
+new int[3] tạo ba ô int và điền 0 vào từng ô. Arrays.toString(a) vì vậy liệt kê ba số 0. a.length trả 3 vì đếm số ô, không đọc giá trị trong ô.
+
+**Kết quả để đối chiếu.** Chương trình in: `[0, 0, 0]` rồi `3`.
 :::
 
-## Mở lại khi quên cú pháp
-
-:::formulas Mở lại khi bạn quên cú pháp
-| Muốn làm gì? | Viết thế nào? |
-|---|---|
-| Tạo n ô kiểu T | new T[n], n không âm |
-| Đếm số ô | a.length |
-| Đọc/sửa ô i | a khác null, 0 <= i < a.length |
-| Ô cuối | a[a.length - 1], chỉ khi có ít nhất một ô |
-| Xem dữ liệu | Arrays.toString(a) hoặc duyệt từng ô |
 :::
 
-## Thuật ngữ Anh–Việt
+:::example Ví dụ 2 — Danh sách và cập nhật {level=2 dang=D2}
+Chương trình in gì? Đoán trước khi mở lời giải.
 
-| English | Tiếng Việt |
-|---|---|
-| array | mảng |
-| element | phần tử |
-| index | chỉ số |
-| length | độ dài |
-| default value | giá trị mặc định |
-| allocation | cấp phát |
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 8, 3, 6 };
+        a[1] = a[0] - 2;
+        System.out.print(Arrays.toString(a));
+    }
+}
+```
+
+:::solution
+```text
+[8, 6, 6]
+```
+
+a[0] đang là 8. Máy tính vế phải trước: 8 - 2 = 6, rồi ghi 6 vào a[1], thay số 3 cũ. Hai ô còn lại không đổi.
+
+**Kết quả để đối chiếu.** Chương trình in: `[8, 6, 6]`.
+:::
+
+:::
+
+:::example Ví dụ 3 — Phần tử tham chiếu {level=2 dang=D3}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        String[] a = new String[2];
+        boolean[] b = new boolean[2];
+        System.out.println(Arrays.toString(a));
+        System.out.print(Arrays.toString(b));
+    }
+}
+```
+
+:::solution
+```text
+[null, null]
+[false, false]
+```
+
+Các ô String chỉ giữ tham chiếu và ban đầu là null. Các ô boolean ban đầu là false. Bạn nhìn kiểu phần tử để biết giá trị mặc định, không dùng số 0 cho mọi cách in.
+
+**Kết quả để đối chiếu.** Chương trình in: `[null, null]` rồi `[false, false]`.
+:::
+
+:::
+
+:::example Ví dụ 4 — Mảng rỗng {level=2 dang=D4}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = {};
+        int count = 0;
+        for (int x : a) count++;
+        System.out.println(a.length);
+        System.out.print(count);
+    }
+}
+```
+
+:::solution
+```text
+0
+0
+```
+
+Mảng không có ô nên length là 0. Vòng for-each không có giá trị nào để đọc, vì vậy không chạy thân. count vẫn giữ 0 như lúc khởi tạo.
+
+**Kết quả để đối chiếu.** Chương trình in: `0` rồi `0`.
+:::
+
+:::
+
+:::example Ví dụ 5 — Lỗi biên phải {level=2 dang=D5}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 4, 7 };
+        System.out.print(a[2]);
+    }
+}
+```
+
+:::solution
+```text
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2
+	at Main.main(Main.java:5)
+```
+
+Hai ô mang nhãn 0 và 1. Chỉ số 2 không có ô tương ứng. Java báo lỗi ngay lúc đọc, trước khi có số nào để in.
+
+**Kết quả để đối chiếu.** Phát sinh `ArrayIndexOutOfBoundsException` trước khi hoàn tất thao tác.
+:::
+
+:::
+
+:::example Ví dụ 6 — Không có đối tượng {level=2 dang=D6}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = null;
+        System.out.print(a.length);
+    }
+}
+```
+
+:::solution
+```text
+Exception in thread "main" java.lang.NullPointerException: Cannot read the array length because "a" is null
+	at Main.main(Main.java:5)
+```
+
+Gán null không tạo một mảng. Vì chưa có đối tượng, Java không có trường length để đọc. Lỗi xảy ra trước khi println nhận được một số.
+
+**Kết quả để đối chiếu.** Phát sinh `NullPointerException` trước khi hoàn tất thao tác.
+:::
+
+:::
+
+:::example Ví dụ 7 — Cấp phát âm {level=2 dang=D7}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int n = -2;
+        int[] a = new int[n];
+        System.out.print(a.length);
+    }
+}
+```
+
+:::solution
+```text
+Exception in thread "main" java.lang.NegativeArraySizeException: -2
+	at Main.main(Main.java:5)
+```
+
+n bằng -2, nhưng số ô không thể âm. new báo lỗi trước khi gán được mảng cho a. Lệnh in phía sau không được chạy.
+
+**Kết quả để đối chiếu.** Phát sinh `NegativeArraySizeException` trước khi hoàn tất thao tác.
+:::
+
+:::
+
+## Gặp bài mới thì bắt đầu từ đâu?
+
+:::strategy Làm lần lượt, đừng đoán
+1. Chọn kiểu dữ liệu và số ô cần giữ.
+2. Tạo mảng rồi ghi các giá trị ban đầu ra giấy.
+3. Kiểm có mảng để đọc và chỉ số nằm trong dãy.
+4. Thực hiện từng lệnh, chỉ sửa đúng ô bị tác động.
+5. Thử thêm 0 ô, 1 ô và chỉ số bằng length.
+:::
+
+## Bài tập tự viết code
+
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Bảy ngày trong tuần {level=1}
+Tạo mảng chứa tên 7 ngày. In ngày đầu, ngày cuối, và số ngày. Không viết thẳng số 6.
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        String[] days = { "T2", "T3", "T4", "T5", "T6", "T7", "CN" };
+        System.out.println(days[0]);
+        System.out.println(days[days.length - 1]);
+        System.out.println(days.length);
+    }
+}
+```
+
+```text
+T2
+CN
+7
+```
+:::
+:::
+
+:::exercise Bài 2. In ngược {level=2}
+Đọc `n` rồi `n` số nguyên, in chúng theo thứ tự ngược lại. Thử `3`, rồi `5 8 2`.
+
+:::hint
+Phải đọc hết vào mảng rồi mới in. Vòng in bắt đầu từ `n - 1`, giảm về 0.
+:::
+
+:::solution
+```java run in="3|5 8 2"
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+        }
+        for (int i = n - 1; i >= 0; i--) {
+            System.out.print(a[i] + " ");
+        }
+        System.out.println();
+    }
+}
+```
+
+```text
+2 8 5
+```
+
+Điều kiện phải là `i >= 0`. Viết `i > 0` thì mất phần tử đầu.
+:::
+:::
+
+:::exercise Bài 3. Dãy bình phương {level=2}
+Tạo mảng 6 ô, ô thứ `i` chứa `i * i`. In bằng `Arrays.toString`. Kết quả `[0, 1, 4, 9, 16, 25]`.
+
+:::solution
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = new int[6];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = i * i;
+        }
+        System.out.println(Arrays.toString(a));
+    }
+}
+```
+
+```text
+[0, 1, 4, 9, 16, 25]
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -343,6 +610,49 @@ a.length bằng 3 thì a[3] có dùng được không?
 :::answer Không
 Không. Các ô có chỉ số 0, 1, 2; đọc chỉ số 3 là vượt biên.
 :::
+:::
+
+## Bảng tra nhanh
+
+:::formulas Mở lại khi bạn quên cú pháp
+| Muốn làm gì? | Viết thế nào? |
+|---|---|
+| Tạo n ô kiểu T | new T[n], n không âm |
+| Đếm số ô | a.length |
+| Đọc/sửa ô i | a khác null, 0 <= i < a.length |
+| Ô cuối | a[a.length - 1], chỉ khi có ít nhất một ô |
+| Xem dữ liệu | Arrays.toString(a) hoặc duyệt từng ô |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| array | mảng |
+| element | phần tử |
+| index | chỉ số |
+| length | độ dài |
+| default value | giá trị mặc định |
+| allocation | cấp phát |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** a khác null; i là số nguyên thỏa 0 <= i < a.length.
+
+**Điều bạn có thể tin vào.** a[i] đọc hoặc sửa đúng một ô đã tồn tại. Sửa ô không đổi độ dài.
+
+**Nếu làm sai điều kiện.** Mảng hai ô chỉ có chỉ số 0 và 1; a[2] vượt biên. Chỉ số đúng nhưng a là null thì vẫn chưa đọc được.
+:::
+
+:::proof Giải thích bằng những bước bạn vừa làm
+Vẽ n ô và đánh số từ 0. Ô cuối mang số n - 1. Chọn số ngoài dãy là chọn một ô không có; thay món đồ trong một ngăn có sẵn thì không làm tủ thêm ngăn.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn biến, kiểu và tham chiếu ở [[v1-3-1]], [[v1-3-5]]; vòng lặp for ở [[v1-5-2]].
 :::
 
 ## Nguồn đối chiếu

@@ -15,6 +15,8 @@ const path = require('path');
 const { marked } = require('marked');
 const P = require('./preview.js');
 const { practice, renderPractice } = require('./practice.cjs');
+const { setRuns, usedRuns } = require('./code-highlight.cjs');
+const { load } = require('./run-java.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = path.join(ROOT, 'content');
@@ -62,8 +64,9 @@ function renderLesson(lesson) {
     return null;
   }
   const src = fs.readFileSync(file, 'utf8');
-  const [meta, body] = P.parseFrontMatter(src);
+  const [meta, body] = P.parseFrontMatter(src.replace(/\r/g, ''));
   const errors = [];
+  setRuns(load(lesson.id));
   const ctx = { dir: path.dirname(file), figNo: 0, exampleCount: 0, warnings: [] };
   let exercise;
   try {
@@ -76,6 +79,9 @@ function renderLesson(lesson) {
   const tree = P.parseBlocks(protectedSrc);
   let html = P.makeRenderer(ctx)(tree).replace('<p>PRACTICEHERE</p>', () =>
     renderPractice(exercise, s => marked.parse(P.resolveWikiLinks(s, id => id + '.html', ctx.warnings))));
+
+  // Vết chạy từng dòng cho nút “Chạy từng dòng” trong site.js
+  html += '<script type="application/json" id="runs">' + JSON.stringify(usedRuns()).replace(/</g, '\\u003c') + '</script>';
 
   if (!html.includes('<section class="practice">')) throw Error('Thiếu phần thực hành ' + lesson.id);
   // Tiêu đề h1 lấy riêng ra để đặt trong phần đầu trang

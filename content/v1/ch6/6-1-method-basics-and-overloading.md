@@ -61,103 +61,359 @@ Khi một phần việc cần dùng lại hoặc làm chương trình dễ đọ
 - Đọc được cách Java chọn một trong các phương thức cùng tên.
 :::
 
-:::recall Dùng lại kiến thức
-Phân rã việc lớn thành việc nhỏ đã có ở [[v1-2-2]]. Các kiểu int, double ở [[v1-3-1]] giúp bạn hiểu phương thức nhận/trả dữ liệu gì.
-:::
-
 :::intuition Bức tranh lớn
 Hãy coi cost là quầy tính tiền: bạn đưa số hộp, quầy trả tổng tiền. Người dùng quầy không cần chép lại công thức mỗi lần. Điều quan trọng là tên quầy, nó nhận gì và nó trả gì; thân phương thức là nơi thực hiện cách tính.
 :::
+
+## 1. Vì sao cần phương thức?
+
+Bạn cần in một đường kẻ ở ba chỗ. Chép lại lệnh in ba lần thì được, nhưng đổi ý thì phải sửa ba chỗ. **Phương thức** (method, hay gọi là hàm) là một đoạn code được **đặt tên**. Viết một lần, gọi bằng tên bao nhiêu lần cũng được.
+
+```java run
+public class Main {
+
+    static void line() {
+        System.out.println("----------");
+    }
+
+    public static void main(String[] args) {
+        line();
+        System.out.println("HOA DON");
+        line();
+    }
+}
+```
+
+```text
+----------
+HOA DON
+----------
+```
+
+Hai việc tách biệt:
+
+- **Khai báo** (viết ra cách làm): khối `static void line() { ... }`. Nó nằm trong lớp nhưng **ngoài** `main`. Chỉ khai báo thì chưa có gì chạy.
+- **Gọi** (bảo máy làm): `line();`. Lúc này máy mới nhảy vào thân phương thức, chạy xong thì quay về đúng chỗ vừa gọi.
+
+Bấm **Chạy từng dòng** để thấy máy nhảy lên rồi quay về.
+
+:::wrong Viết phương thức bên trong main
+```java bad
+public class Main {
+    static void unused() {
+    }
+    public static void main(String[] args) {
+        static void line() {
+            System.out.println("---");
+        }
+        line();
+    }
+}
+```
+
+```text
+Main.java:5: error: illegal start of expression
+        static void line() {
+        ^
+Main.java:8: error: invalid method declaration; return type required
+        line();
+        ^
+Main.java:10: error: class, interface, enum, or record expected
+}
+^
+3 errors
+```
+Java không cho phép lồng phương thức. Thông báo lỗi hơi khó hiểu (`illegal start of expression`), nên hễ thấy nó ở dòng khai báo phương thức thì đếm lại ngoặc nhọn của `main`.
+:::
+
+## 2. Tham số: đưa dữ liệu vào
+
+Phương thức hữu ích hơn khi nhận dữ liệu. Trong ngoặc tròn ghi kiểu và tên của thứ sẽ nhận:
+
+```java run
+public class Main {
+
+    static void greet(String name, int times) {
+        for (int i = 0; i < times; i++) {
+            System.out.println("Chao " + name);
+        }
+    }
+
+    public static void main(String[] args) {
+        greet("An", 2);
+        greet("Binh", 1);
+    }
+}
+```
+
+```text
+Chao An
+Chao An
+Chao Binh
+```
+
+- `String name, int times` là **tham số** (parameter): hộp trống chờ dữ liệu.
+- `"An", 2` là **đối số** (argument): giá trị thật bỏ vào lúc gọi.
+
+Bỏ vào theo **thứ tự**: giá trị thứ nhất vào hộp thứ nhất. Thiếu, thừa hoặc sai kiểu đều bị báo lỗi:
+
+```java bad
+public class Main {
+
+    static void greet(String name, int times) {
+        System.out.println(name + times);
+    }
+
+    public static void main(String[] args) {
+        greet(2, "An");
+    }
+}
+```
+
+```text
+Main.java:8: error: incompatible types: int cannot be converted to String
+        greet(2, "An");
+              ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+1 error
+```
+
+## 3. return: lấy kết quả ra
+
+Một phương thức có thể trả lại một giá trị cho nơi gọi. Khi đó thay `void` bằng **kiểu của kết quả**, và dùng `return`:
+
+```java run
+public class Main {
+
+    static int area(int w, int h) {
+        int s = w * h;
+        return s;
+    }
+
+    public static void main(String[] args) {
+        int room = area(4, 5);
+        System.out.println("Phong: " + room);
+        System.out.println("Hai phong: " + (area(4, 5) + area(3, 3)));
+    }
+}
+```
+
+```text
+Phong: 20
+Hai phong: 29
+```
+
+Hãy đọc `area(4, 5)` như một **chỗ giữ số**: máy chạy vào trong, tính ra 20, rồi thay cả cụm `area(4, 5)` bằng `20`. Vì vậy dùng nó được ở bất kỳ đâu cần một số `int`.
+
+`return` làm hai việc: đưa giá trị ra **và** kết thúc phương thức ngay lập tức. Lệnh viết sau `return` không bao giờ chạy.
 
 :::figure v1-6-1-h1
 square nhận 4, tính 4*4 và trả 16; main có thể tiếp tục dùng 16.
 :::
 
-## 1. Khai báo và lời gọi
+## 4. In ra và trả về là hai chuyện khác nhau
 
-:::definition Khai báo và lời gọi
-`static int square(int x){return x*x;}` đặt tên cho việc bình phương một số. int trước tên nói kết quả là số nguyên; int x là chỗ nhận dữ liệu; thân trong ngoặc nhọn nói cách tính. Gọi square(4) đưa 4 vào x và nhận 16 về. Trong Java, đặt phương thức trong lớp nhưng ngoài main; không khai báo một phương thức ngay bên trong phương thức khác.
-:::
+Đây là chỗ nhầm nhiều nhất khi mới học phương thức:
 
-:::figure v1-6-1-h2
-Nhìn tên cùng các kiểu trong ngoặc để phân biệt overload, không nhìn tên a, b.
-:::
+```java run
+public class Main {
 
-## 2. void, return và tác dụng phụ
+    static void printSquare(int x) {
+        System.out.println(x * x);
+    }
 
-:::definition void, return và tác dụng phụ
-Một phương thức có thể chỉ in lời chào và không gửi kết quả nào về: khi ấy dùng void. Ngược lại, phương thức trả int cần return một giá trị dùng được như int trên các đường kết thúc bình thường. In 16 lên màn hình không tự cho caller dùng con số 16 để cộng tiếp. Return 16 cho caller thì có thể dùng trong square(4)+1 dù phương thức chưa in gì.
-:::
+    static int square(int x) {
+        return x * x;
+    }
 
-## 3. Chữ ký và overloading
+    public static void main(String[] args) {
+        printSquare(3);
+        int total = square(3) + square(4);
+        System.out.println(total);
+    }
+}
+```
 
-:::definition Chữ ký và overloading
-Bạn có thể viết add(int, int) và add(int, int, int) để cộng hai hoặc ba số. Cùng tên nhưng khác danh sách kiểu/số tham số gọi là nạp chồng (overloading). Tên cùng danh sách kiểu tham số theo thứ tự tạo chữ ký (method signature) trong phạm vi cơ bản này. Đổi tên x thành y không tạo chữ ký mới; chỉ đổi kiểu trả về cũng không đủ để tạo overload.
-:::
+```text
+9
+25
+```
 
-## 4. Chọn overload lúc biên dịch
+`printSquare` cho **người** xem số 9. `square` đưa số 9 cho **chương trình** dùng tiếp. Thử cộng kết quả của phương thức `void` thì máy từ chối:
 
-:::definition Chọn overload lúc biên dịch
-Nếu có show(int) và show(double), gọi show(3) chọn int còn show(3.0) chọn double. Java chọn dựa vào kiểu của đối số lúc biên dịch. Trong cặp long/double khi gửi int, long là lựa chọn cụ thể hơn. Máy không tự thu hẹp double sang int để giúp lời gọi hợp lệ. Boxing, varargs hay null có quy tắc thêm và đôi khi gây nhập nhằng; đừng áp mẹo “chọn kiểu nhỏ nhất” cho mọi trường hợp.
-:::
+```java bad
+public class Main {
 
-## 5. Đặt tên và hợp đồng nhỏ
+    static void printSquare(int x) {
+        System.out.println(x * x);
+    }
 
-:::definition Đặt tên và hợp đồng nhỏ
-Tên như calculateTotal hoặc isValidScore giúp người đọc đoán việc phương thức làm. Dùng kiểu lowerCamelCase: từ đầu thường, đầu các từ sau viết hoa. Mỗi phương thức nên có một trách nhiệm rõ, nêu dữ liệu nhận, kết quả trả và việc khác như sửa dữ liệu/in ra nếu có. Các overload cùng tên nên làm cùng một ý nghĩa, không dùng một tên cho hai công việc không liên quan.
-:::
+    public static void main(String[] args) {
+        int total = printSquare(3) + 1;
+        System.out.println(total);
+    }
+}
+```
 
-## Điều cần nhớ khi viết mã
+```text
+Main.java:8: error: 'void' type not allowed here
+        int total = printSquare(3) + 1;
+                               ^
+1 error
+```
 
-:::theorem Chọn phương thức cùng tên bằng dữ liệu gửi vào
-**Cần thỏa những gì?** Các phương thức không generic trong ví dụ có cùng tên, khác chữ ký; lời gọi có một phương thức phù hợp cụ thể nhất theo quy tắc Java.
+Ngược lại, gọi `square(3);` một mình rồi thôi thì không có gì hiện ra: kết quả được trả về nhưng không ai nhận.
 
-**Khi đó điều gì xảy ra?** Java quyết định gọi bản nào dựa vào số lượng và kiểu đối số lúc biên dịch. Kiểu của biến nhận kết quả không tự giúp phân biệt hai phương thức chỉ khác kiểu trả về.
-
-**Nếu viết khác đi.** int f(int) và double f(int) trong cùng lớp vẫn trùng chữ ký f(int). Không thể giữ cả hai rồi hy vọng Java chọn nhờ biến nhận là int hay double.
-:::
-
-:::proof Giải thích quy tắc
-Trước khi chạy lời gọi, compiler cần biết chính xác thân phương thức nào sẽ chạy. Tên và các kiểu đầu vào là cách nhận diện trong trường hợp này; thay kiểu đầu ra không tạo thêm một danh sách đầu vào khác.
-:::
-
-:::figure v1-6-1-h3
-3 là int nên bản nhận int được chọn nếu có; việc chọn diễn ra trước lúc chạy.
-:::
-
-## Bắt tay vào bài mới
-
-:::strategy Các bước
-1. Nói phần việc bằng một câu ngắn, chẳng hạn tính tiền từ số hộp.
-2. Chọn tên dễ đoán, dữ liệu cần nhận và kết quả cần trả.
-3. Định nghĩa phương thức ngoài main rồi gọi bằng dữ liệu mẫu.
-4. Nếu có nhiều bản cùng tên, viết ra từng danh sách kiểu đầu vào để so.
-5. Thử kết quả return riêng; để main quyết định cần in gì.
+:::remember
+Đề nói “viết phương thức **tính / trả về**...” thì dùng `return`. Đề nói “viết phương thức **in**...” thì dùng `void` và `println`. Khi phân vân, chọn `return`: nơi gọi muốn in thì tự in.
 :::
 
 :::figure v1-6-1-h4
 Return đưa giá trị cho nơi gọi; println ghi chữ lên màn hình.
 :::
 
-## Cùng đọc và chạy thêm ví dụ
+## 5. Mọi đường đi đều phải có return
+
+```java bad
+public class Main {
+
+    static int max(int a, int b) {
+        if (a > b) {
+            return a;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(max(3, 5));
+    }
+}
+```
+
+```text
+Main.java:7: error: missing return statement
+    }
+    ^
+1 error
+```
+
+Nếu `a > b` sai thì phương thức kết thúc mà không trả gì. `missing return statement` chính là lời nhắc đó. Thêm `return b;` ở cuối là xong. Không cần `else`, vì trường hợp `a > b` đã thoát ra từ trước.
+
+## 6. Nạp chồng: cùng tên, khác tham số
+
+Java cho phép nhiều phương thức **cùng tên** nếu danh sách kiểu tham số khác nhau. Đây là **nạp chồng** (overloading).
+
+```java run
+public class Main {
+
+    static int add(int a, int b) {
+        return a + b;
+    }
+
+    static int add(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    static double add(double a, double b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(1, 2));
+        System.out.println(add(1, 2, 3));
+        System.out.println(add(1.5, 2));
+    }
+}
+```
+
+```text
+3
+6
+3.5
+```
+
+Máy chọn bản nào dựa vào **số lượng và kiểu** của đối số, quyết định ngay lúc biên dịch. Lời gọi cuối có một số thực nên chọn bản `double`, số 2 tự thành 2.0.
+
+`System.out.println` bạn dùng hằng ngày cũng được nạp chồng: có bản cho `int`, bản cho `String`, bản cho `boolean`...
+
+:::figure v1-6-1-h2
+Nhìn tên cùng các kiểu trong ngoặc để phân biệt overload, không nhìn tên a, b.
+:::
+
+Chỉ khác **kiểu trả về** hoặc chỉ khác **tên tham số** thì không được:
+
+```java bad
+public class Main {
+
+    static int half(int x) {
+        return x / 2;
+    }
+
+    static double half(int y) {
+        return y / 2.0;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(half(5));
+    }
+}
+```
+
+```text
+Main.java:7: error: method half(int) is already defined in class Main
+    static double half(int y) {
+                  ^
+1 error
+```
+
+Nhìn `half(5)`, máy không có cách nào biết bạn muốn bản nào.
+
+:::figure v1-6-1-h3
+3 là int nên bản nhận int được chọn nếu có; việc chọn diễn ra trước lúc chạy.
+:::
+
+Tên phương thức nên là **động từ**: `calculateTotal`, `printMenu`. Phương thức trả `boolean` thì đặt như câu hỏi: `isEven`, `hasTicket`.
+
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Dễ viết nhầm:** Đặt khai báo phương thức bên trong main. **Nên viết:** Đặt nó trong lớp, ngang cấp với main.
+- **Dễ viết nhầm:** Đổi tên x thành y để tạo overload. **Nên viết:** Phải khác kiểu, thứ tự kiểu hoặc số lượng tham số.
+- **Dễ viết nhầm:** In kết quả nhưng caller cần cộng tiếp nó. **Nên viết:** Return giá trị; main nhận rồi tự chọn có in hay không.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Parameter / argument | Biến nhận trong khai báo / biểu thức gửi khi gọi. |
+| Return / print | Đưa giá trị cho caller / ghi chữ ra console. |
+| Overload / khác return | Khác chữ ký hợp lệ / chỉ khác return không đủ. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Gọi phương thức void {level=1 dang=D1}
 Viết một lời chào dùng lại cho nhiều người.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void greet(String name) {
-    System.out.print("Hello " + name);
+```java run
+public class Main {
+
+    static void greet(String name) {
+        System.out.print("Hello " + name);
+    }
+
+    public static void main(String[] args) {
+        greet("Lan");
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-greet("Lan");
-```
 :::solution
+```text
+Hello Lan
+```
+
 **Đọc từng bước.**
 
 1. greet nhận chuỗi Lan vào name.
@@ -173,20 +429,25 @@ Lấy bình phương 4 rồi cộng thêm 1 trong main.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int square(int x) {
-    return x * x;
+```java run
+public class Main {
+
+    static int square(int x) {
+        return x * x;
+    }
+
+    public static void main(String[] args) {
+        int result = square(4) + 1;
+        System.out.print(result);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int result = square(4) + 1;
-
-System.out.print(result);
-```
 :::solution
+```text
+17
+```
+
 **Đọc từng bước.**
 
 1. square(4) tính 4*4 và return 16.
@@ -202,18 +463,24 @@ Gửi hai số 9 và 4 vào phương thức tìm số nhỏ hơn.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int min(int a, int b) {
-    return a < b ? a : b;
+```java run
+public class Main {
+
+    static int min(int a, int b) {
+        return a < b ? a : b;
+    }
+
+    public static void main(String[] args) {
+        System.out.print(min(9, 4));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(min(9, 4));
-```
 :::solution
+```text
+4
+```
+
 **Đọc từng bước.**
 
 1. Đối số đầu 9 vào a, đối số sau 4 vào b; vị trí phải giữ đúng.
@@ -229,26 +496,30 @@ Có hai phương thức show nhận hai kiểu khác nhau.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void show(int x) {
-    System.out.print("int");
-}
+```java run
+public class Main {
 
-static void show(double x) {
-    System.out.print("double");
+    static void show(int x) {
+        System.out.print("int");
+    }
+
+    static void show(double x) {
+        System.out.print("double");
+    }
+
+    public static void main(String[] args) {
+        show(3);
+        System.out.print(",");
+        show(3.0);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-show(3);
-
-System.out.print(",");
-
-show(3.0);
-```
 :::solution
+```text
+int,double
+```
+
 **Đọc từng bước.**
 
 1. Literal 3 có kiểu int nên show(3) in int.
@@ -264,22 +535,28 @@ Không có show(int); chỉ có bản long và double.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void show(long x) {
-    System.out.print("long");
-}
+```java run
+public class Main {
 
-static void show(double x) {
-    System.out.print("double");
+    static void show(long x) {
+        System.out.print("long");
+    }
+
+    static void show(double x) {
+        System.out.print("double");
+    }
+
+    public static void main(String[] args) {
+        show(3);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-show(3);
-```
 :::solution
+```text
+long
+```
+
 **Đọc từng bước.**
 
 1. Số 3 kiểu int có thể chuyển rộng sang cả long lẫn double.
@@ -295,24 +572,30 @@ Cùng tên add nhưng lần này ta gửi hai số, lần sau gửi ba số.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int add(int a, int b) {
-    return a + b;
-}
+```java run
+public class Main {
 
-static int add(int a, int b, int c) {
-    return a + b + c;
+    static int add(int a, int b) {
+        return a + b;
+    }
+
+    static int add(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(2, 5));
+        System.out.print(add(2, 5, 4));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.println(add(2, 5));
-
-System.out.print(add(2, 5, 4));
-```
 :::solution
+```text
+7
+11
+```
+
 **Đọc từng bước.**
 
 1. add(2,5) khớp bản hai tham số và trả 7.
@@ -328,22 +611,31 @@ Hai khai báo f nhận cùng một int nhưng trả hai kiểu khác nhau có đ
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int f(int x) {
-    return x;
-}
+```java bad
+public class Main {
 
-static double f(int x) {
-    return x;
+    static int f(int x) {
+        return x;
+    }
+
+    static double f(int x) {
+        return x;
+    }
+
+    public static void main(String[] args) {
+        System.out.print(f(1));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(f(1));
-```
 :::solution
+```text
+Main.java:7: error: method f(int) is already defined in class Main
+    static double f(int x) {
+                  ^
+1 error
+```
+
 **Đọc từng bước.**
 
 1. Cả hai đều có chữ ký f(int); kiểu trả int hay double không làm đầu vào khác đi.
@@ -354,46 +646,126 @@ System.out.print(f(1));
 
 :::
 
-## Những chỗ dễ viết sai
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Dễ viết nhầm:** Đặt khai báo phương thức bên trong main. **Nên viết:** Đặt nó trong lớp, ngang cấp với main.
-- **Dễ viết nhầm:** Đổi tên x thành y để tạo overload. **Nên viết:** Phải khác kiểu, thứ tự kiểu hoặc số lượng tham số.
-- **Dễ viết nhầm:** In kết quả nhưng caller cần cộng tiếp nó. **Nên viết:** Return giá trị; main nhận rồi tự chọn có in hay không.
+:::strategy Các bước
+1. Nói phần việc bằng một câu ngắn, chẳng hạn tính tiền từ số hộp.
+2. Chọn tên dễ đoán, dữ liệu cần nhận và kết quả cần trả.
+3. Định nghĩa phương thức ngoài main rồi gọi bằng dữ liệu mẫu.
+4. Nếu có nhiều bản cùng tên, viết ra từng danh sách kiểu đầu vào để so.
+5. Thử kết quả return riêng; để main quyết định cần in gì.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Parameter / argument | Biến nhận trong khai báo / biểu thức gửi khi gọi. |
-| Return / print | Đưa giá trị cho caller / ghi chữ ra console. |
-| Overload / khác return | Khác chữ ký hợp lệ / chỉ khác return không đủ. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Tiếp theo, [[v1-6-2]] sẽ cho bạn theo dõi xem biến ở main có đổi khi phương thức sửa tham số không.
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Chẵn hay lẻ {level=1}
+Viết `static boolean isEven(int n)`. Dùng nó để in các số chẵn từ 1 đến 10 trên một dòng.
+
+:::solution
+```java run
+public class Main {
+
+    static boolean isEven(int n) {
+        return n % 2 == 0;
+    }
+
+    public static void main(String[] args) {
+        for (int i = 1; i <= 10; i++) {
+            if (isEven(i)) {
+                System.out.print(i + " ");
+            }
+        }
+        System.out.println();
+    }
+}
+```
+
+```text
+2 4 6 8 10
+```
+
+`n % 2 == 0` đã là `true` hoặc `false`, nên trả thẳng. Không cần `if (...) return true; else return false;`.
+:::
 :::
 
-## Bảng nhớ nhanh
+:::exercise Bài 2. Đổi nhiệt độ {level=2}
+Viết `toF(double c)` trả về độ F theo công thức F = C × 9 / 5 + 32. In bảng cho 0, 10, 20, 30, 37 độ C.
 
-:::formulas Tra nhanh
-| Thành phần | Quy tắc |
-|---|---|
-| Khai báo | static ReturnType name(Type p){...} |
-| Gọi | name(argument) |
-| Chữ ký cơ bản | Tên + danh sách kiểu tham số theo thứ tự |
-| void | Không trả giá trị |
-| Overload | Chọn lúc biên dịch từ đối số |
+:::hint
+Tham số là `double` nên phép chia giữ phần lẻ.
 :::
 
-## Thuật ngữ Anh–Việt
+:::solution
+```java run
+import java.util.Locale;
+public class Main {
+    static double toF(double c) {
+        return c * 9 / 5 + 32;
+    }
+    public static void main(String[] args) {
+        int[] temps = {
+            0, 10, 20, 30, 37
+        };
+        for (int c : temps) {
+            System.out.printf(Locale.US, "%d C = %.1f F%n", c, toF(c));
+        }
+    }
+}
+```
 
-| English | Tiếng Việt |
-|---|---|
-| method | phương thức |
-| method signature | chữ ký phương thức |
-| parameter | tham số |
-| argument | đối số |
-| return value | giá trị trả về |
-| overloading | nạp chồng |
+```text
+0 C = 32.0 F
+10 C = 50.0 F
+20 C = 68.0 F
+30 C = 86.0 F
+37 C = 98.6 F
+```
+
+Nếu viết `9 / 5 * c` thì `9 / 5` bằng 1 và mọi kết quả đều sai.
+:::
+:::
+
+:::exercise Bài 3. Ba phương thức ghép lại {level=3}
+Viết `max(int a, int b)`, rồi viết `max(int a, int b, int c)` **bằng cách gọi lại** bản hai tham số. Viết thêm `middle(a, b, c)` trả số đứng giữa.
+
+:::hint
+Số lớn nhất trong ba số là `max(max(a, b), c)`. Số ở giữa bằng tổng ba số trừ đi lớn nhất và nhỏ nhất.
+:::
+
+:::solution
+```java run
+public class Main {
+
+    static int max(int a, int b) {
+        return a > b ? a : b;
+    }
+
+    static int max(int a, int b, int c) {
+        return max(max(a, b), c);
+    }
+
+    static int middle(int a, int b, int c) {
+        int min = -max(-a, -b, -c);
+        return a + b + c - max(a, b, c) - min;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(max(4, 9, 2));
+        System.out.println(middle(4, 9, 2));
+    }
+}
+```
+
+```text
+9
+4
+```
+
+Mẹo `min(a,b,c) = -max(-a,-b,-c)`: đổi dấu thì thứ tự đảo ngược.
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -443,6 +815,49 @@ Có f(long), f(double), gửi int 1 thì ví dụ này chọn gì?
 Bản long. Trong cặp kiểu nguyên thủy này, quy tắc chọn phương thức cụ thể hơn chọn long.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Thành phần | Quy tắc |
+|---|---|
+| Khai báo | static ReturnType name(Type p){...} |
+| Gọi | name(argument) |
+| Chữ ký cơ bản | Tên + danh sách kiểu tham số theo thứ tự |
+| void | Không trả giá trị |
+| Overload | Chọn lúc biên dịch từ đối số |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| method | phương thức |
+| method signature | chữ ký phương thức |
+| parameter | tham số |
+| argument | đối số |
+| return value | giá trị trả về |
+| overloading | nạp chồng |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Chọn phương thức cùng tên bằng dữ liệu gửi vào
+**Cần thỏa những gì?** Các phương thức không generic trong ví dụ có cùng tên, khác chữ ký; lời gọi có một phương thức phù hợp cụ thể nhất theo quy tắc Java.
+
+**Khi đó điều gì xảy ra?** Java quyết định gọi bản nào dựa vào số lượng và kiểu đối số lúc biên dịch. Kiểu của biến nhận kết quả không tự giúp phân biệt hai phương thức chỉ khác kiểu trả về.
+
+**Nếu viết khác đi.** int f(int) và double f(int) trong cùng lớp vẫn trùng chữ ký f(int). Không thể giữ cả hai rồi hy vọng Java chọn nhờ biến nhận là int hay double.
+:::
+
+:::proof Giải thích quy tắc
+Trước khi chạy lời gọi, compiler cần biết chính xác thân phương thức nào sẽ chạy. Tên và các kiểu đầu vào là cách nhận diện trong trường hợp này; thay kiểu đầu ra không tạo thêm một danh sách đầu vào khác.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Phân rã việc lớn thành việc nhỏ đã có ở [[v1-2-2]]. Các kiểu int, double ở [[v1-3-1]] giúp bạn hiểu phương thức nhận/trả dữ liệu gì.
 :::
 
 ## Nguồn đối chiếu

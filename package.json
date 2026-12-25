@@ -4,15 +4,17 @@
   "description": "Website lý thuyết môn học (HTML/CSS/JS tĩnh), build từ Markdown",
   "scripts": {
     "figures": "node tools/figures.js",
-    "verify": "node tools/verify.js && node scripts/check-practice.cjs",
+    "verify": "node tools/verify.js && node scripts/check-practice.cjs && node tools/run-java.cjs --check",
     "check:practice": "node scripts/check-practice.cjs",
     "preview": "node tools/preview.js",
     "format:code": "node tools/format-code.cjs",
     "check:code": "node tools/format-code.cjs --check && node scripts/check-code-display.cjs",
-    "build": "node tools/format-code.cjs && node tools/figures.js && node tools/build.js --strict",
-    "build:docs": "node tools/format-code.cjs && node tools/figures.js && node tools/build.js --out docs --strict",
+    "build": "node tools/format-code.cjs && node tools/run-java.cjs && node tools/figures.js && node tools/build.js --strict",
+    "build:docs": "node tools/format-code.cjs && node tools/run-java.cjs && node tools/figures.js && node tools/build.js --out docs --strict",
     "audit": "node scripts/audit.cjs",
-    "serve": "python -m http.server 8765 --directory dist"
+    "serve": "python -m http.server 8765 --directory dist",
+    "runs": "node tools/run-java.cjs",
+    "check:runs": "node tools/run-java.cjs --check"
   },
   "devDependencies": {
     "highlight.js": "^11.13.0",

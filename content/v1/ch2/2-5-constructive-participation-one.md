@@ -56,93 +56,180 @@ Dấu bằng cho phép đơn đúng 100 nghìn đi vào nhánh miễn phí. Khi 
 :::summary Tóm tắt 1 phút
 Ở CP1, bạn luyện cách giải thích bài của mình và kiểm tra bài của bạn khác. Một nhận xét có ích chỉ ra trường hợp cụ thể, điều lẽ ra phải xảy ra và điều thực sự xảy ra. Sau khi sửa, hãy chạy lại đúng trường hợp đó.
 :::
+
 :::goals Học xong làm được
 - Chuẩn bị bài để bạn cùng cặp có thể làm lại.
 - Chỉ ra một lỗi bằng số liệu cụ thể.
 - Lưu lại điều đã sửa và phần mình đã làm.
 :::
-:::recall Dùng lại kiến thức
-Ôn [[v1-2-1]], [[v1-2-2]], [[v1-2-3]], [[v1-2-4]].
-:::
+
 :::intuition Bức tranh lớn
 Người khác không thể kiểm một thuật toán chỉ qua lời “mình nghĩ là đúng”. Họ cần đề, input cụ thể, các trạng thái và expected. Checklist giúp biến cuộc trao đổi thành câu hỏi kiểm được: nhánh biên có đi đến đây không, đơn vị có khớp không?
 :::
+
+## 1. CP1 là buổi gì
+
+Buổi 9, bạn làm theo cặp trong khoảng 30–45 phút: phân tích một bài toán bằng công cụ của chương 2, rồi đổi bài với cặp khác để kiểm chéo. Trọng tâm là **cách nghĩ**, chưa phải code đẹp.
+
+Hồ sơ của một cặp gồm sáu phần:
+
+1. Yêu cầu, viết lại bằng lời của mình.
+2. Bảng IPO kèm đơn vị và ràng buộc.
+3. Danh sách các việc nhỏ.
+4. Mã giả hoặc lưu đồ.
+5. Bảng vết cho **một** bộ dữ liệu.
+6. Ít nhất ba ca thử có kết quả tính tay.
+
 :::figure v1-2-5-h1
 Nếu test kiểm bài khác với IPO thì hồ sơ không thể chứng minh yêu cầu ban đầu.
 :::
 
-## 1. Đưa bạn cùng cặp xem gì?
+## 2. Một hồ sơ mẫu
 
-:::definition Đưa bạn cùng cặp xem gì?
-Chuẩn bị yêu cầu bằng lời, bảng đầu vào – xử lý – đầu ra (IPO), cách chia việc, mã giả hoặc lưu đồ và bảng theo dõi từng bước. Kèm vài lần thử có kết quả tự tính. Đó là hồ sơ để người khác hiểu cách bạn làm.
-:::
-:::figure v1-2-5-h2
-Đổi vai giúp mỗi thành viên hiểu toàn bộ quy trình.
-:::
+**Đề luyện:** “Quán net tính 8 nghìn/giờ. Chơi từ 5 giờ trở lên giảm 10 nghìn. Cho số giờ (nguyên), in số tiền.”
 
-## 2. Hai người cùng làm thế nào?
+**IPO**
 
-:::definition Hai người cùng làm thế nào?
-Một người giải thích, người kia theo từng lệnh và tìm một trường hợp khiến kết quả sai. Đổi vai rồi trao bài với cặp khác để nhận xét chéo (peer review). Giảng viên có thể kiểm tra lại và quyết định điểm cuối.
-:::
+| | |
+|---|---|
+| Input | `hours`: số nguyên, giờ, ≥ 0 |
+| Process | tiền = hours × 8; nếu hours ≥ 5 thì trừ 10 |
+| Output | tiền, nghìn đồng; `hours` âm thì in `Sai` |
 
-## 3. Góp ý kiểu nào giúp sửa được bài?
+**Mã giả**
 
-:::definition Góp ý kiểu nào giúp sửa được bài?
-“Điều kiện chưa đúng” vẫn khiến người nghe phải đoán. Hãy viết “Đơn 100 nghìn phải miễn phí, máy thu 15 nghìn vì dấu lớn hơn bỏ sót trường hợp bằng”.
+```text
+ĐỌC hours
+NẾU hours < 0
+    IN "Sai"
+NGƯỢC LẠI
+    money ← hours * 8
+    NẾU hours >= 5
+        money ← money - 10
+    IN money
+```
 
-Đối chiếu từng mục trong danh sách yêu cầu (checklist) với đúng dòng, bảng hoặc dữ liệu. Chỉ đánh dấu đạt khi đã kiểm được.
-:::
+**Ca thử, tính tay trước**
 
-## 4. Sau khi nhận góp ý
+| hours | Mong đợi | Vì sao chọn |
+|---|---|---|
+| 2 | 16 | thường, chưa giảm |
+| 4 | 32 | ngay dưới mốc |
+| 5 | 30 | **đúng mốc** |
+| 0 | 0 | không chơi |
+| −1 | Sai | dữ liệu vô lý |
 
-:::definition Sau khi nhận góp ý
-Giữ lại bản cũ và trường hợp gây lỗi. Sửa phần liên quan, chạy lại dữ liệu cũ rồi thử thêm dữ liệu mới. Việc kiểm tra lại những phần trước đây đã đúng được gọi là kiểm thử hồi quy (regression testing).
+**Bảng vết với hours = 5**
 
-Ghi rõ mỗi thành viên đã làm gì. Cả hai cần biết giải thích vì sao nhóm chọn cách sửa đó.
-:::
+| Bước | hours | money | Điều kiện |
+|---|---|---|---|
+| đọc | 5 | | |
+| `hours < 0` | 5 | | sai |
+| `money ← hours * 8` | 5 | 40 | |
+| `hours >= 5` | 5 | 40 | đúng |
+| `money ← money - 10` | 5 | 30 | |
 
-## Quy tắc và vì sao đúng
+Kiểm bằng Java:
 
-:::theorem Kết luận nào có đủ căn cứ?
-**Điều kiện.** Cả nhóm xem cùng phiên bản, đối chiếu cùng yêu cầu và ghi lại dữ liệu hoặc dòng code liên quan.
+```java run
+public class Main {
 
-**Kết luận.** Bạn có thể xác nhận phần đã kiểm và chỉ ra chỗ cần sửa.
+    public static void main(String[] args) {
+        int[] tests = { 2, 4, 5, 0, -1 };
+        for (int hours : tests) {
+            if (hours < 0) {
+                System.out.println(hours + " gio: Sai");
+            } else {
+                int money = hours * 8;
+                if (hours >= 5) {
+                    money = money - 10;
+                }
+                System.out.println(hours + " gio: " + money);
+            }
+        }
+    }
+}
+```
 
-**Nếu bỏ điều kiện.** Chỉ thử mua hai vé thì chưa biết chương trình xử lý thế nào khi không mua vé nào.
-:::
-:::proof Giải thích quy tắc
-Hai dữ liệu có thể dẫn đến hai nhánh khác nhau. Đã đi qua một nhánh không nói lên kết quả ở nhánh còn lại.
-:::
+```text
+2 gio: 16
+4 gio: 32
+5 gio: 30
+0 gio: 0
+-1 gio: Sai
+```
+
+Chơi 5 giờ (30) lại **rẻ hơn** chơi 4 giờ (32). Code không sai, đề là như vậy. Phát hiện điều lạ trong yêu cầu và ghi lại để hỏi chính là thứ CP1 muốn thấy.
+
 :::figure v1-2-5-h3
 Tiêu chí, ca kiểm và kết luận nối được với nhau.
 :::
 
-## Quy trình áp dụng
+## 3. Hai người chia việc thế nào
 
-:::strategy Các bước
-1. Đọc hướng dẫn của buổi học và chia vai.
-2. Chuẩn bị cách giải và các trường hợp cần thử.
-3. Đổi bài với cặp khác rồi ghi góp ý cụ thể.
-4. Sửa và kiểm lại cả ví dụ cũ lẫn ví dụ mới.
-5. Ghi đóng góp và tập giải thích quyết định của nhóm.
+- **Người giải thích** đọc mã giả từng dòng, nói vì sao có dòng đó.
+- **Người kiểm** đóng vai máy, cầm bút lập bảng vết, cố tìm dữ liệu làm nó sai.
+- Sau 10 phút **đổi vai**. Cả hai đều phải giải thích được toàn bộ.
+
+:::figure v1-2-5-h2
+Đổi vai giúp mỗi thành viên hiểu toàn bộ quy trình.
 :::
+
+## 4. Góp ý bài của cặp khác
+
+| Đừng viết | Hãy viết |
+|---|---|
+| “Sai điều kiện” | “hours = 5: mong 30, mã giả cho 40, vì viết `> 5` thay vì `>= 5`” |
+| “Thiếu test” | “Chưa có ca đúng mốc 5” |
+| “IPO chưa rõ” | “Chưa ghi hours là giờ hay phút” |
+
+Một góp ý tốt có đủ: **dữ liệu nào, mong gì, nhận gì, nghi chỗ nào**.
+
+Khi **nhận** góp ý: chạy lại đúng dữ liệu đó trước. Đúng là lỗi thì sửa, rồi chạy lại **tất cả** ca cũ (kiểm thử hồi quy). Không đồng ý thì trả lời bằng câu trong đề, không bằng “mình nghĩ thế”.
+
+## 5. Kết luận vừa đủ
+
+Năm ca đều đúng thì viết: “Đã thử 5 ca gồm cả mốc 5 và dữ liệu âm, đều khớp với tính tay.” Đừng viết “chương trình đúng hoàn toàn”: bạn mới thử năm giá trị.
+
 :::figure v1-2-5-h4
 Giữ bằng chứng trước/sau thay vì chỉ nộp file cuối.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+:::warning Cách sai và cách đúng
+- **Sai:** Chỉ ghi những gì đã nhập. **Đúng:** Ghi riêng đáp án tự tính và kết quả thực tế.
+- **Sai:** Chỉ nhận xét chung là bài tốt hay chưa tốt. **Đúng:** Gắn vị trí, dữ kiện và hướng sửa.
+- **Sai:** Điểm bạn khác cho là điểm cuối. **Đúng:** Giảng viên kiểm tra và quyết định điểm.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Tự kiểm / kiểm tra chéo | Nhóm gốc kiểm / nhóm khác đặt câu hỏi. |
+| Hồi quy / ca mới | Giữ ca cũ để tránh tái lỗi / thêm ca lộ lỗi khác. |
+| Đóng góp / sở hữu file | Công việc và khả năng giải thích / chỉ người giữ file. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — IPO cho tiền vé {level=2 dang=D1}
 Giá 20 nghìn, n nguyên 0..50. Hoàn thiện một hàng test n=3.
 
-```java
-System.out.print(20 * 3);
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print(20 * 3);
+    }
+}
 ```
 
 :::solution
+```text
+60
+```
+
 **Nhận dạng.** Thử một số nằm giữa hai giới hạn.
 
 **Giải.**
@@ -156,14 +243,24 @@ System.out.print(20 * 3);
 :::
 
 :::
+
 :::example Ví dụ 2 — Test biên bằng 0 {level=2 dang=D2}
 Bạn cùng nhóm thêm n=0 cho cùng bài.
 
-```java
-System.out.print(20 * 0);
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print(20 * 0);
+    }
+}
 ```
 
 :::solution
+```text
+0
+```
+
 **Nhận dạng.** Thử đúng đầu dưới của khoảng.
 
 **Giải.**
@@ -177,16 +274,25 @@ System.out.print(20 * 0);
 :::
 
 :::
+
 :::example Ví dụ 3 — Test ngoài miền {level=2 dang=D3}
 Nhập `n = -2` cần báo INVALID.
 
-```java
-int n = -2;
+```java run
+public class Main {
 
-System.out.print(n < 0 || n > 50 ? "INVALID" : Integer.toString(20 * n));
+    public static void main(String[] args) {
+        int n = -2;
+        System.out.print(n < 0 || n > 50 ? "INVALID" : Integer.toString(20 * n));
+    }
+}
 ```
 
 :::solution
+```text
+INVALID
+```
+
 **Nhận dạng.** Số âm nằm ngoài phạm vi bán vé.
 
 **Giải.**
@@ -200,21 +306,28 @@ System.out.print(n < 0 || n > 50 ? "INVALID" : Integer.toString(20 * n));
 :::
 
 :::
+
 :::example Ví dụ 4 — Review thiếu bước lưu giá trị {level=2 dang=D4}
 Đoạn này có đổi được chỗ của 1 và 7 không?
 
-```java
-int a = 1,
-    b = 7;
+```java run
+public class Main {
 
-a = b;
-
-b = a;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 1,
+            b = 7;
+        a = b;
+        b = a;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+7 7
+```
+
 **Nhận dạng.** Tìm thời điểm làm mất số 1.
 
 **Giải.**
@@ -228,35 +341,36 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 5 — Sửa và kiểm lại {level=2 dang=D5}
 Sửa bài đổi chỗ vừa kiểm tra.
 
-```java
-int a = 1,
-    b = 7;
+```java run
+public class Main {
 
-int t = a;
-
-a = b;
-
-b = t;
-
-System.out.println(a + " " + b);
-
-a = 4;
-
-b = 4;
-
-t = a;
-
-a = b;
-
-b = t;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 1,
+            b = 7;
+        int t = a;
+        a = b;
+        b = t;
+        System.out.println(a + " " + b);
+        a = 4;
+        b = 4;
+        t = a;
+        a = b;
+        b = t;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+7 1
+4 4
+```
+
 **Nhận dạng.** Thử cả hai số khác nhau và hai số giống nhau.
 
 **Giải.**
@@ -270,14 +384,24 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 6 — Review lỗi đơn vị {level=2 dang=D6}
 Chiều dài 250 cm, chiều rộng 4 m. Bạn ghi 1 000 m² có đúng không?
 
-```java
-System.out.print((250 / 100.0) * 4);
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print((250 / 100.0) * 4);
+    }
+}
 ```
 
 :::solution
+```text
+10.0
+```
+
 **Nhận dạng.** Kiểm cả lời giải trên giấy của người chấm.
 
 **Giải.**
@@ -291,6 +415,7 @@ System.out.print((250 / 100.0) * 4);
 :::
 
 :::
+
 :::example Ví dụ 7 — Ghi kết luận vừa đủ {level=2 dang=D7}
 Nhóm đã kiểm 3 ca thường/biên/sai, có thể ghi “chứng minh đúng mọi input” không?
 
@@ -309,45 +434,97 @@ Nhóm đã kiểm 3 ca thường/biên/sai, có thể ghi “chứng minh đúng
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Chỉ ghi những gì đã nhập. **Đúng:** Ghi riêng đáp án tự tính và kết quả thực tế.
-- **Sai:** Chỉ nhận xét chung là bài tốt hay chưa tốt. **Đúng:** Gắn vị trí, dữ kiện và hướng sửa.
-- **Sai:** Điểm bạn khác cho là điểm cuối. **Đúng:** Giảng viên kiểm tra và quyết định điểm.
+:::strategy Các bước
+1. Đọc hướng dẫn của buổi học và chia vai.
+2. Chuẩn bị cách giải và các trường hợp cần thử.
+3. Đổi bài với cặp khác rồi ghi góp ý cụ thể.
+4. Sửa và kiểm lại cả ví dụ cũ lẫn ví dụ mới.
+5. Ghi đóng góp và tập giải thích quyết định của nhóm.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Tự kiểm / kiểm tra chéo | Nhóm gốc kiểm / nhóm khác đặt câu hỏi. |
-| Hồi quy / ca mới | Giữ ca cũ để tránh tái lỗi / thêm ca lộ lỗi khác. |
-| Đóng góp / sở hữu file | Công việc và khả năng giải thích / chỉ người giữ file. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-3-1]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Kiểm bài của cặp khác {level=2}
+Đề: “Sách mượn quá 7 ngày bị phạt 2 nghìn cho mỗi ngày **quá hạn**.” Cặp bạn nộp mã giả dưới đây. Tìm một dữ liệu làm nó sai và viết góp ý.
+
+```text
+ĐỌC ngày
+NẾU ngày > 7
+    phạt ← ngày * 2
+NGƯỢC LẠI
+    phạt ← 0
+IN phạt
+```
+
+:::hint
+Mượn 8 ngày thì quá hạn mấy ngày?
 :::
 
-## Bảng quy tắc và công thức
+:::solution
+“ngày = 8: mong phạt 2 (quá 1 ngày), mã giả cho 16. Đang nhân cả 8 ngày thay vì số ngày quá hạn. Đề nghị: `phạt ← (ngày - 7) * 2`.”
 
-:::formulas Tra nhanh
-| Hồ sơ | Cần có |
-|---|---|
-| IPO | Input, output, miền, đơn vị |
-| Thuật toán | Bước rõ, kết thúc, giữ đặc tả |
-| Vết | Trạng thái theo thời điểm đã chốt |
-| Test | Input/expected/actual/lý do |
-| Review | Tiêu chí/kết luận/bằng chứng/người kiểm |
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] tests = { 5, 7, 8, 10 };
+        for (int days : tests) {
+            int fine = days > 7 ? (days - 7) * 2 : 0;
+            System.out.println(days + " ngay: phat " + fine);
+        }
+    }
+}
+```
+
+```text
+5 ngay: phat 0
+7 ngay: phat 0
+8 ngay: phat 2
+10 ngay: phat 6
+```
+:::
 :::
 
-## Thuật ngữ Anh–Việt
+:::exercise Bài 2. Làm trọn một hồ sơ {level=3}
+“Trường tặng sổ cho bạn có điểm từ 8, và tặng thêm bút nếu đồng thời không vắng buổi nào.” Làm đủ sáu phần. Hãy so với gợi ý bên dưới sau khi xong.
 
-| English | Tiếng Việt |
-|---|---|
-| constructive participation | tham gia xây dựng |
-| peer review | đánh giá chéo |
-| checklist | danh sách tiêu chí |
-| regression test | kiểm thử hồi quy |
-| contribution evidence | bằng chứng đóng góp |
+:::solution
+Input: điểm (0–10), số buổi vắng (≥ 0). Output: `So va but`, `So`, hoặc `Khong co`.
+
+Ca thử quan trọng: (8, 0) → sổ và bút; (8, 1) → sổ; (7.9, 0) → không có; (10, 0) → sổ và bút. Trường hợp (7.9, 0) bắt lỗi của bạn nào tặng bút chỉ vì không vắng.
+
+```java run
+public class Main {
+
+    static String gift(double score, int absent) {
+        if (score < 8) {
+            return "Khong co";
+        }
+        if (absent == 0) {
+            return "So va but";
+        }
+        return "So";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(gift(8, 0));
+        System.out.println(gift(8, 1));
+        System.out.println(gift(7.9, 0));
+    }
+}
+```
+
+```text
+So va but
+So
+Khong co
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -398,6 +575,48 @@ Có thể lấy chính số mà chương trình bị nghi sai vừa in làm đá
 Hãy tính riêng từ yêu cầu. Nếu chép kết quả của máy, bạn sẽ chép cả lỗi.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Hồ sơ | Cần có |
+|---|---|
+| IPO | Input, output, miền, đơn vị |
+| Thuật toán | Bước rõ, kết thúc, giữ đặc tả |
+| Vết | Trạng thái theo thời điểm đã chốt |
+| Test | Input/expected/actual/lý do |
+| Review | Tiêu chí/kết luận/bằng chứng/người kiểm |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| constructive participation | tham gia xây dựng |
+| peer review | đánh giá chéo |
+| checklist | danh sách tiêu chí |
+| regression test | kiểm thử hồi quy |
+| contribution evidence | bằng chứng đóng góp |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Kết luận nào có đủ căn cứ?
+**Điều kiện.** Cả nhóm xem cùng phiên bản, đối chiếu cùng yêu cầu và ghi lại dữ liệu hoặc dòng code liên quan.
+
+**Kết luận.** Bạn có thể xác nhận phần đã kiểm và chỉ ra chỗ cần sửa.
+
+**Nếu bỏ điều kiện.** Chỉ thử mua hai vé thì chưa biết chương trình xử lý thế nào khi không mua vé nào.
+:::
+
+:::proof Giải thích quy tắc
+Hai dữ liệu có thể dẫn đến hai nhánh khác nhau. Đã đi qua một nhánh không nói lên kết quả ở nhánh còn lại.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn [[v1-2-1]], [[v1-2-2]], [[v1-2-3]], [[v1-2-4]].
 :::
 
 ## Nguồn đối chiếu

@@ -60,255 +60,259 @@ if giúp chương trình làm việc này khi điều kiện đúng và làm vi�
 - Phát hiện ngoặc hoặc dấu chấm phẩy làm chương trình đi nhầm đường.
 :::
 
-:::recall Dùng lại kiến thức
-Các câu hỏi đúng/sai như money>=20 đã có ở [[v1-4-1]]. Nếu chưa rõ, đọc lại trước khi ghép chúng vào if.
-:::
-
 :::intuition Bức tranh lớn
 Hãy tưởng tượng người bán vé hỏi từng câu: “Dữ liệu có hợp lệ không?”, rồi “Đủ điều kiện hạngA chưa?”, rồi mới hỏi hạngB. Khi đã chọn được một hạng, họ không tiếp tục gán thêm các hạng khác. Chuỗi else-if hoạt động như vậy.
 :::
 
+## 1. if: chỉ làm khi điều kiện đúng
+
+```java
+if(điều kiện) {
+    // chỉ chạy khi điều kiện đúng
+}
+// luôn chạy
+```
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int temp = 38;
+        System.out.println("Nhiet do " + temp);
+        if (temp >= 37) {
+            System.out.println("Nen do lai sau 15 phut");
+        }
+        System.out.println("Xong");
+    }
+}
+```
+
+```text
+Nhiet do 38
+Nen do lai sau 15 phut
+Xong
+```
+
+Đổi 38 thành 36 thì dòng giữa biến mất, hai dòng kia vẫn in. Phần trong ngoặc nhọn là phần **có thể bị bỏ qua**.
+
+## 2. if-else: luôn chọn đúng một trong hai
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int money = 20;
+        int price = 35;
+        if (money >= price) {
+            System.out.println("Mua duoc, con " + (money - price));
+        } else {
+            System.out.println("Thieu " + (price - money));
+        }
+    }
+}
+```
+
+```text
+Thieu 15
+```
+
+`else` nghĩa là “còn lại”, không có điều kiện đi kèm. Không bao giờ cả hai nhánh cùng chạy, và cũng không bao giờ cả hai cùng bị bỏ.
+
 :::figure v1-4-2-h1
-Theo true tới nhánhA, theo false tới nhánhB; cả hai gặp lại ở lệnh sau if.
+Theo true tới nhánh A, theo false tới nhánh B; cả hai gặp lại ở lệnh sau if.
 :::
 
-## 1. if và if-else
+## 3. else if: chọn một trong nhiều
 
-:::definition if và if-else
-Với `if(P){A;} else {B;}`, P là câu hỏi đúng/sai. Nếu P đúng, máy làm A; nếu P sai, máy làm B. Phần else có thể bỏ nếu bạn không cần hành động khi sai. Hãy đọc thành lời: “nếu... thì..., còn không thì...”. Điều kiện phải có kiểu Boolean; bài học dùng boolean để không gặp chuyện giá trịBoolean có thể null.
+Xếp loại theo điểm: từ 8 trở lên là Giỏi, từ 6.5 là Khá, từ 5 là Trung bình, còn lại là Yếu.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        double score = 7.0;
+        if (score >= 8) {
+            System.out.println("Gioi");
+        } else if (score >= 6.5) {
+            System.out.println("Kha");
+        } else if (score >= 5) {
+            System.out.println("Trung binh");
+        } else {
+            System.out.println("Yeu");
+        }
+    }
+}
+```
+
+```text
+Kha
+```
+
+Máy hỏi từ trên xuống. Gặp câu trả lời đúng **đầu tiên** thì chạy nhánh đó và **bỏ qua tất cả phần dưới**.
+
+Vì sao nhánh Khá không cần viết `score >= 6.5 && score < 8`? Vì muốn tới được dòng đó thì `score >= 8` đã phải sai rồi. Phần `< 8` có sẵn.
+
+:::wrong Đặt sai thứ tự mốc
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        double score = 9.0;
+        if (score >= 5) {
+            System.out.println("Trung binh");
+        } else if (score >= 6.5) {
+            System.out.println("Kha");
+        } else if (score >= 8) {
+            System.out.println("Gioi");
+        }
+    }
+}
+```
+
+```text
+Trung binh
+```
+9 điểm mà chỉ được Trung bình. `9 >= 5` đúng ngay câu đầu nên máy không xét tiếp. Dùng `>=` thì xếp mốc **từ cao xuống thấp**, dùng `<` thì xếp từ thấp lên cao.
 :::
 
 :::figure v1-4-2-h2
 Điểm cao được hỏi trước; nếu đạtA thì không tiếp tục gánB.
 :::
 
-## 2. Chuỗi else-if và phân hoạch
+## 4. Nhiều if rời khác else if
 
-:::definition Chuỗi else-if và phân hoạch
-Điểm 9 thỏa cả “từ 5 trở lên” và “từ 8 trở lên”. Nếu cần một hạng duy nhất, dùng else-if: máy chọn nhánh đúng đầu tiên rồi dừng xét các nhánh còn lại. Vì thế phải đặt mốc 8 trước mốc 5. Các if đứng riêng lại đều được xét, nên có thể cùng chạy nhiều nhánh. Bạn cũng cần kiểm điểm ngoài 0..10 trước khi xếp hạng.
-:::
+Các `if` viết rời **đều được hỏi**, nên có thể nhiều nhánh cùng chạy. `else if` thì tối đa một nhánh.
 
-## 3. Lồng nhau và dangling else
+```java run
+public class Main {
 
-:::definition Lồng nhau và dangling else
-Bạn có thể hỏi “có giấy tờ không?” bên trong câu “đủ 18 tuổi không?”. Đó là if lồng nhau. else luôn ghép với if gần nhất còn chưa có else trong cấu trúc mã; thụt lề không thay quy tắc này. Viết ngoặc nhọn cho cả hai nhánh giúp người đọc và máy cùng hiểu đúng ý bạn.
-:::
+    public static void main(String[] args) {
+        int score = 9;
+        System.out.println("-- if roi --");
+        if (score >= 8) System.out.println("Gioi");
+        if (score >= 5) System.out.println("Dat");
+        System.out.println("-- else if --");
+        if (score >= 8) System.out.println("Gioi");
+        else if (score >= 5) System.out.println("Dat");
+    }
+}
+```
 
-## 4. Khối, dấu chấm phẩy và gán chắc chắn
+```text
+-- if roi --
+Gioi
+Dat
+-- else if --
+Gioi
+```
 
-:::definition Khối, dấu chấm phẩy và gán chắc chắn
-Dấu; ngay sau if làm thân if thành một câu lệnh rỗng. Khi đó khối nằm sau nó có thể chạy dù điều kiện sai. Nếu không có ngoặc nhọn, if chỉ giữ một câu lệnh kế tiếp. Ngoài ra, biến cục bộ phải nhận giá trị trên mọi đường có thể đi đến chỗ đọc nó; một if thiếu else có thể để biến chưa được gán.
-:::
+| Câu hỏi | Dùng |
+|---|---|
+| Các trường hợp loại trừ nhau, chỉ chọn một | `if / else if / else` |
+| Các việc độc lập, có thể cùng xảy ra (thêm phô mai, thêm trứng) | nhiều `if` rời |
 
-## Điều cần nhớ khi viết mã
+## 5. if lồng nhau
 
-:::theorem Một chuỗi if–else chọn một nhánh
-**Cần thỏa những gì?** Các điều kiện đều được tính bình thường, không có ngoại lệ; chuỗi có else ở cuối.
+Khi câu hỏi thứ hai chỉ có nghĩa sau khi câu thứ nhất đúng, đặt nó vào trong:
 
-**Khi đó điều gì xảy ra?** Máy chạy đúng một nhánh: nhánh đúng đầu tiên, hoặc else nếu các điều kiện trước đều sai.
+```java run
+public class Main {
 
-**Nếu viết khác đi.** Nếu bạn tách thành các if riêng, nhiều nhánh có thể cùng chạy. Nếu bỏ else cuối, cũng có trường hợp không nhánh nào chạy.
-:::
+    public static void main(String[] args) {
+        int age = 20;
+        boolean hasLicense = false;
+        if (age >= 18) {
+            if (hasLicense) {
+                System.out.println("Duoc lai xe");
+            } else {
+                System.out.println("Du tuoi nhung chua co bang");
+            }
+        } else {
+            System.out.println("Chua du tuoi");
+        }
+    }
+}
+```
 
-:::proof Giải thích quy tắc
-Khi tìm thấy điều kiện đúng, Java chạy phần của nhánh đó rồi chuyển tới sau toàn bộ chuỗi. Nếu chưa gặp điều kiện đúng nào, nó mới đi tới else cuối. Vì vậy thứ tự câu hỏi quyết định kết quả.
-:::
+```text
+Du tuoi nhung chua co bang
+```
+
+Lồng ở đây có ích vì mỗi trường hợp cần một thông báo riêng. Nếu chỉ cần biết được hay không thì gộp lại cho gọn: `if (age >= 18 && hasLicense)`.
 
 :::figure v1-4-2-h3
 Câu hỏi về giấy tờ chỉ xuất hiện sau khi đã đi vào nhánh đủ tuổi.
 :::
 
-## Bắt tay vào bài mới
+## 6. Ba lỗi máy không báo
 
-:::strategy Các bước
-1. Viết bảng đơn giản: điều kiện nào dẫn đến thông báo hay giá trị nào.
-2. Chặn dữ liệu ngoài phạm vi trước, chẳng hạn điểm âm hoặc lớn hơn 10.
-3. Sắp các câu hỏi để nhánh trước không “hứng hết” dữ liệu của nhánh sau.
-4. Thêm ngoặc nhọn, rồi tự đi theo đường chạy với một dữ liệu mẫu.
-5. Thử số nhỏ hơn mốc, bằng mốc và lớn hơn mốc.
+:::wrong Dấu chấm phẩy sau if
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int age = 10;
+        if (age >= 18);
+        {
+            System.out.println("Duoc vao");
+        }
+    }
+}
+```
+
+```text
+Duoc vao
+```
+Dấu `;` kết thúc câu `if` ngay tại đó với thân rỗng. Khối phía sau trở thành khối bình thường, **luôn chạy**. Trẻ 10 tuổi vẫn được vào.
+:::
+
+:::wrong Quên ngoặc nhọn
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int stock = 5;
+        if (stock == 0) System.out.println("Het hang");
+        System.out.println("Dong cua hang");
+    }
+}
+```
+
+```text
+Dong cua hang
+```
+Thụt lề đẹp nhưng Java không quan tâm thụt lề. Không có ngoặc nhọn thì `if` chỉ quản **một** câu lệnh ngay sau nó. Hãy luôn viết `{ }`, kể cả khi thân chỉ có một dòng.
+:::
+
+:::wrong Có đường đi mà biến chưa được gán
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        int score = 4;
+        String result;
+        if (score >= 5) {
+            result = "Dat";
+        }
+        System.out.println(result);
+    }
+}
+```
+
+```text
+Main.java:9: error: variable result might not have been initialized
+        System.out.println(result);
+                           ^
+1 error
+```
+Nếu điều kiện sai thì `result` chưa có giá trị nào. Java phát hiện khả năng đó và từ chối biên dịch. Thêm `else { result = "Truot"; }` là xong.
 :::
 
 :::figure v1-4-2-h4
 Khi output lạ, xem ngoặc và dấu chấm phẩy trước khi đổi công thức.
 :::
 
-## Cùng đọc và chạy thêm ví dụ
-
-:::example Ví dụ 1 — if một nhánh {level=1 dang=D1}
-x đang âm. Ta chỉ muốn đổi nó thành số dương khi cần.
-
-Các đoạn lệnh rời trong bài đặt bên trong `main`. Nếu cần `Scanner` hoặc `Objects`, thêm `import java.util.*;` trước dòng khai báo lớp.
-
-```java
-int x = -4;
-
-if (x < 0) {
-    x = -x;
-}
-
-System.out.print(x);
-```
-:::solution
-**Đọc từng bước.**
-
-1. x=-4 làm x<0 đúng, nên máy chạy x=-x.
-2. Dấu trừ của −4 cho 4; lệnh in sau if thấy x=4.
-
-**Đáp số.** 4.
-:::
-
-:::
-
-:::example Ví dụ 2 — Hai lựa chọn {level=1 dang=D2}
-Với 9, bạn sẽ in chẵn hay lẻ?
-
-```java
-int n = 9;
-
-if (n % 2 == 0) {
-    System.out.print("even");
-} else {
-    System.out.print("odd");
-}
-```
-:::solution
-**Đọc từng bước.**
-
-1. 9 chia 2 dư 1 nên n%2==0 sai.
-2. Máy bỏ nhánh even và chạy else để in odd.
-
-**Đáp số.** odd.
-:::
-
-:::
-
-:::example Ví dụ 3 — Xếp loại có miền {level=2 dang=D3}
-Điểm 8.0 nằm ở ngay mốc hạngA. Hãy xét lần lượt.
-
-```java
-double score = 8.0;
-
-if (score < 0 || score > 10) {
-    System.out.print("invalid");
-} else if (score >= 8) {
-    System.out.print("A");
-} else if (score >= 5) {
-    System.out.print("B");
-} else {
-    System.out.print("C");
-}
-```
-:::solution
-**Đọc từng bước.**
-
-1. 8.0 không nhỏ hơn 0 và không lớn hơn 10, nên không phải dữ liệu lỗi.
-2. 8.0>=8 đúng, máy inA và bỏ các nhánhB, C còn lại.
-
-**Đáp số.** A.
-:::
-
-:::
-
-:::example Ví dụ 4 — if độc lập khác else-if {level=2 dang=D4}
-So hai đoạn: một đoạn có hai if riêng, một đoạn dùng else-if.
-
-```java
-int x = 9;
-
-if (x >= 5) System.out.print("B");
-
-if (x >= 8) System.out.print("A");
-
-System.out.print("/");
-
-if (x >= 8) System.out.print("A");
-else if (x >= 5) System.out.print("B");
-```
-:::solution
-**Đọc từng bước.**
-
-1. x=9 làm cả x>=5 và x>=8 đều đúng. Hai if riêng lần lượt inB rồiA.
-2. Ở chuỗi sau dấu/, câu x>=8 đúng đầu tiên nên chỉ inA.
-
-**Đáp số.** BA/A.
-:::
-
-:::
-
-:::example Ví dụ 5 — Lồng kiểm tra giấy tờ {level=2 dang=D5}
-Một người 20 tuổi chưa có giấy tờ. Bạn cần thông báo đúng lý do.
-
-```java
-int age = 20;
-
-boolean hasId = false;
-
-if (age >= 18) {
-    if (hasId) {
-        System.out.print("allow");
-    } else {
-        System.out.print("need-id");
-    }
-} else {
-    System.out.print("too-young");
-}
-```
-:::solution
-**Đọc từng bước.**
-
-1. 20>=18 đúng, nên máy đi vào khối if ngoài.
-2. hasId=false nên máy đi vào else bên trong và in need-id. Nhánh too-young không chạy.
-
-**Đáp số.** need-id.
-:::
-
-:::
-
-:::example Ví dụ 6 — Dangling else {level=2 dang=D6}
-Đoạn không có ngoặc nhọn. Hãy xác định else thuộc if nào.
-
-```java
-int x = 1,
-    y = -2;
-
-if (x > 0) if (y > 0) System.out.print("both");
-else System.out.print("inner");
-```
-:::solution
-**Đọc từng bước.**
-
-1. x>0 đúng nên máy xét if(y>0).
-2. y=-2 khiến câu hỏi bên trong sai. else gắn với if(y>0), nên in inner.
-
-**Đáp số.** inner.
-:::
-
-:::
-
-:::example Ví dụ 7 — Dấu chấm phẩy thừa {level=3 dang=D7}
-Tại sao x âm mà vẫn in runs?
-
-```java
-int x = -1;
-
-if (x > 0);
-
-{
-    System.out.print("runs");
-}
-```
-:::solution
-**Đọc từng bước.**
-
-1. if(x>0); đã kết thúc bằng một thân rỗng. Điều kiện chỉ quyết định có làm “không việc gì” ấy hay không.
-2. Khối sau đứng riêng, vì vậy vẫn in runs. Bỏ dấu chấm phẩy thừa mới gắn khối đó vào if.
-
-**Đáp số.** runs, dù x âm.
-:::
-
-:::
-
-## Những chỗ dễ viết sai
+## Chỗ dễ nhầm
 
 :::warning Cách sai và cách đúng
 - **Dễ viết nhầm:** Dùng nhiều if riêng dù chỉ muốn một hạng. **Nên viết:** Dùng else-if và thử một số đủ cao để xem có bị in nhiều hạng không.
@@ -322,31 +326,356 @@ if (x > 0);
 | if đơn / if-else | Có thể bỏ qua hết / chọn một trong hai. |
 | Thụt lề / ngoặc | Giúp người đọc / quyết định khối cú pháp. |
 
-:::note Nhìn trước
-Khi lựa chọn dựa vào một mã như 1,2,3 thay vì khoảng số, thử đọc cách viết switch ở [[v1-4-3]].
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
+
+:::example Ví dụ 1 — if một nhánh {level=1 dang=D1}
+x đang âm. Ta chỉ muốn đổi nó thành số dương khi cần.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int x = -4;
+        if (x < 0) {
+            x = -x;
+        }
+        System.out.print(x);
+    }
+}
+```
+
+:::solution
+```text
+4
+```
+
+**Đọc từng bước.**
+
+1. x=-4 làm x<0 đúng, nên máy chạy x=-x.
+2. Dấu trừ của −4 cho 4; lệnh in sau if thấy x=4.
+
+**Đáp số.** 4.
 :::
 
-## Bảng nhớ nhanh
-
-:::formulas Tra nhanh
-| Cấu trúc | Hành vi |
-|---|---|
-| if(P){A;} | ChạyA khi P đúng |
-| if(P){A;}else{B;} | Chọn đúng 1 nhánh khi đánh giá bình thường |
-| else-if | Nhánh đúng đầu tiên thắng |
-| if(P); | Thân if là câu lệnh rỗng |
-| Test ngưỡng t nguyên | t −1, t, t+1 |
 :::
 
-## Thuật ngữ Anh–Việt
+:::example Ví dụ 2 — Hai lựa chọn {level=1 dang=D2}
+Với 9, bạn sẽ in chẵn hay lẻ?
 
-| English | Tiếng Việt |
-|---|---|
-| selection | lựa chọn |
-| branch | nhánh |
-| nested decision | quyết định lồng |
-| dangling else | else dễ gắn nhầm |
-| empty statement | câu lệnh rỗng |
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 9;
+        if (n % 2 == 0) {
+            System.out.print("even");
+        } else {
+            System.out.print("odd");
+        }
+    }
+}
+```
+
+:::solution
+```text
+odd
+```
+
+**Đọc từng bước.**
+
+1. 9 chia 2 dư 1 nên n%2==0 sai.
+2. Máy bỏ nhánh even và chạy else để in odd.
+
+**Đáp số.** odd.
+:::
+
+:::
+
+:::example Ví dụ 3 — Xếp loại có miền {level=2 dang=D3}
+Điểm 8.0 nằm ở ngay mốc hạngA. Hãy xét lần lượt.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        double score = 8.0;
+        if (score < 0 || score > 10) {
+            System.out.print("invalid");
+        } else if (score >= 8) {
+            System.out.print("A");
+        } else if (score >= 5) {
+            System.out.print("B");
+        } else {
+            System.out.print("C");
+        }
+    }
+}
+```
+
+:::solution
+```text
+A
+```
+
+**Đọc từng bước.**
+
+1. 8.0 không nhỏ hơn 0 và không lớn hơn 10, nên không phải dữ liệu lỗi.
+2. 8.0>=8 đúng, máy inA và bỏ các nhánh B, C còn lại.
+
+**Đáp số.** A.
+:::
+
+:::
+
+:::example Ví dụ 4 — if độc lập khác else-if {level=2 dang=D4}
+So hai đoạn: một đoạn có hai if riêng, một đoạn dùng else-if.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int x = 9;
+        if (x >= 5) System.out.print("B");
+        if (x >= 8) System.out.print("A");
+        System.out.print("/");
+        if (x >= 8) System.out.print("A");
+        else if (x >= 5) System.out.print("B");
+    }
+}
+```
+
+:::solution
+```text
+BA/A
+```
+
+**Đọc từng bước.**
+
+1. x=9 làm cả x>=5 và x>=8 đều đúng. Hai if riêng lần lượt inB rồiA.
+2. Ở chuỗi sau dấu/, câu x>=8 đúng đầu tiên nên chỉ inA.
+
+**Đáp số.** BA/A.
+:::
+
+:::
+
+:::example Ví dụ 5 — Lồng kiểm tra giấy tờ {level=2 dang=D5}
+Một người 20 tuổi chưa có giấy tờ. Bạn cần thông báo đúng lý do.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int age = 20;
+        boolean hasId = false;
+        if (age >= 18) {
+            if (hasId) {
+                System.out.print("allow");
+            } else {
+                System.out.print("need-id");
+            }
+        } else {
+            System.out.print("too-young");
+        }
+    }
+}
+```
+
+:::solution
+```text
+need-id
+```
+
+**Đọc từng bước.**
+
+1. 20>=18 đúng, nên máy đi vào khối if ngoài.
+2. hasId=false nên máy đi vào else bên trong và in need-id. Nhánh too-young không chạy.
+
+**Đáp số.** need-id.
+:::
+
+:::
+
+:::example Ví dụ 6 — Dangling else {level=2 dang=D6}
+Đoạn không có ngoặc nhọn. Hãy xác định else thuộc if nào.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int x = 1,
+            y = -2;
+        if (x > 0) if (y > 0) System.out.print("both");
+        else System.out.print("inner");
+    }
+}
+```
+
+:::solution
+```text
+inner
+```
+
+**Đọc từng bước.**
+
+1. x>0 đúng nên máy xét if(y>0).
+2. y=-2 khiến câu hỏi bên trong sai. else gắn với if(y>0), nên in inner.
+
+**Đáp số.** inner.
+:::
+
+:::
+
+:::example Ví dụ 7 — Dấu chấm phẩy thừa {level=3 dang=D7}
+Tại sao x âm mà vẫn in runs?
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int x = -1;
+        if (x > 0);
+        {
+            System.out.print("runs");
+        }
+    }
+}
+```
+
+:::solution
+```text
+runs
+```
+
+**Đọc từng bước.**
+
+1. if(x>0); đã kết thúc bằng một thân rỗng. Điều kiện chỉ quyết định có làm “không việc gì” ấy hay không.
+2. Khối sau đứng riêng, vì vậy vẫn in runs. Bỏ dấu chấm phẩy thừa mới gắn khối đó vào if.
+
+**Đáp số.** runs, dù x âm.
+:::
+
+:::
+
+## Gặp bài mới thì bắt đầu từ đâu?
+
+:::strategy Các bước
+1. Viết bảng đơn giản: điều kiện nào dẫn đến thông báo hay giá trị nào.
+2. Chặn dữ liệu ngoài phạm vi trước, chẳng hạn điểm âm hoặc lớn hơn 10.
+3. Sắp các câu hỏi để nhánh trước không “hứng hết” dữ liệu của nhánh sau.
+4. Thêm ngoặc nhọn, rồi tự đi theo đường chạy với một dữ liệu mẫu.
+5. Thử số nhỏ hơn mốc, bằng mốc và lớn hơn mốc.
+:::
+
+## Bài tập tự viết code
+
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Số lớn hơn {level=1}
+Cho hai số `a = 14`, `b = 9`. In số lớn hơn. Nếu bằng nhau in `Bang nhau`.
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int a = 14;
+        int b = 9;
+        if (a > b) {
+            System.out.println(a);
+        } else if (b > a) {
+            System.out.println(b);
+        } else {
+            System.out.println("Bang nhau");
+        }
+    }
+}
+```
+
+```text
+14
+```
+:::
+:::
+
+:::exercise Bài 2. Tiền điện bậc thang {level=2}
+50 số đầu giá 2 (nghìn) mỗi số, từ số 51 đến 100 giá 3, từ số 101 trở đi giá 4. Tính tiền cho `kwh = 120`. Tính tay trước: 50×2 + 50×3 + 20×4 = 330.
+
+:::hint
+Mỗi nhánh tính **phần vượt** của bậc mình rồi cộng phần cố định của các bậc dưới. Ví dụ trong bậc 2: `50 * 2 + (kwh - 50) * 3`.
+:::
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int kwh = 120;
+        int cost;
+        if (kwh <= 50) {
+            cost = kwh * 2;
+        } else if (kwh <= 100) {
+            cost = 50 * 2 + (kwh - 50) * 3;
+        } else {
+            cost = 50 * 2 + 50 * 3 + (kwh - 100) * 4;
+        }
+        System.out.println(cost);
+    }
+}
+```
+
+```text
+330
+```
+
+Hay sai nhất là viết `kwh * 4` cho bậc 3, tức tính cả 120 số theo giá cao nhất. Nhớ thử 50, 51, 100, 101 vì đó là chỗ đổi giá.
+:::
+:::
+
+:::exercise Bài 3. Máy tính bỏ túi {level=3}
+Đọc hai số nguyên và một phép tính (`+`, `-`, `*`, `/`). In kết quả. Chia cho 0 thì in `Khong chia duoc cho 0`, phép lạ thì in `Phep tinh sai`. Thử `10 0 /`.
+
+:::hint
+Đọc phép tính bằng `sc.next()` rồi so với `op.equals("+")`. Kiểm mẫu số bằng 0 **bên trong** nhánh chia.
+:::
+
+:::solution
+```java run in="10 0 /"
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        String op = sc.next();
+        if (op.equals("+")) {
+            System.out.println(a + b);
+        } else if (op.equals("-")) {
+            System.out.println(a - b);
+        } else if (op.equals("*")) {
+            System.out.println(a * b);
+        } else if (op.equals("/")) {
+            if (b == 0) {
+                System.out.println("Khong chia duoc cho 0");
+            } else {
+                System.out.println((double) a / b);
+            }
+        } else {
+            System.out.println("Phep tinh sai");
+        }
+    }
+}
+```
+
+```text
+Khong chia duoc cho 0
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -396,6 +725,48 @@ Không. Quy tắc cú pháp ghép else với if gần nhất chưa có else; mu�
 Kiểm phạm vi trước. Điểm âm là dữ liệu sai, khác với điểm thấp nhưng hợp lệ như 0.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Cấu trúc | Hành vi |
+|---|---|
+| if(P){A;} | ChạyA khi P đúng |
+| if(P){A;}else{B;} | Chọn đúng 1 nhánh khi đánh giá bình thường |
+| else-if | Nhánh đúng đầu tiên thắng |
+| if(P); | Thân if là câu lệnh rỗng |
+| Test ngưỡng t nguyên | t −1, t, t+1 |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| selection | lựa chọn |
+| branch | nhánh |
+| nested decision | quyết định lồng |
+| dangling else | else dễ gắn nhầm |
+| empty statement | câu lệnh rỗng |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Một chuỗi if–else chọn một nhánh
+**Cần thỏa những gì?** Các điều kiện đều được tính bình thường, không có ngoại lệ; chuỗi có else ở cuối.
+
+**Khi đó điều gì xảy ra?** Máy chạy đúng một nhánh: nhánh đúng đầu tiên, hoặc else nếu các điều kiện trước đều sai.
+
+**Nếu viết khác đi.** Nếu bạn tách thành các if riêng, nhiều nhánh có thể cùng chạy. Nếu bỏ else cuối, cũng có trường hợp không nhánh nào chạy.
+:::
+
+:::proof Giải thích quy tắc
+Khi tìm thấy điều kiện đúng, Java chạy phần của nhánh đó rồi chuyển tới sau toàn bộ chuỗi. Nếu chưa gặp điều kiện đúng nào, nó mới đi tới else cuối. Vì vậy thứ tự câu hỏi quyết định kết quả.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Các câu hỏi đúng/sai như money>=20 đã có ở [[v1-4-1]]. Nếu chưa rõ, đọc lại trước khi ghép chúng vào if.
 :::
 
 ## Nguồn đối chiếu

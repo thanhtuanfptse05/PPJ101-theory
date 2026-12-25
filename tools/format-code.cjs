@@ -126,12 +126,12 @@ async function main() {
     for (const lesson of course.lessons) {
         const file = path.join(ROOT, 'content', lesson.file);
         const original = fs.readFileSync(file, 'utf8');
-        const pattern = new RegExp('^' + FENCE + '([\\w+-]*)[^\\n]*\\n([\\s\\S]*?)\\n' + FENCE + '[ \\t]*$', 'gm');
+        const pattern = new RegExp('^' + FENCE + '([\\w+-]*)([^\\n]*)\\n([\\s\\S]*?)\\n' + FENCE + '[ \\t]*$', 'gm');
         let result = '', last = 0;
         for (const match of original.matchAll(pattern)) {
             report.blocks++;
             const language = match[1].toLowerCase();
-            let code = match[2];
+            let code = match[3];
             if (language === 'java') {
                 report.javaBlocks++;
                 const formatted = await formatJava(code);
@@ -139,7 +139,7 @@ async function main() {
                 report.preserved++;
                 code = formatted;
             }
-            result += original.slice(last, match.index) + FENCE + match[1] + '\n' + code + '\n' + FENCE;
+            result += original.slice(last, match.index) + FENCE + match[1] + match[2] + '\n' + code + '\n' + FENCE;
             last = match.index + match[0].length;
         }
         result += original.slice(last);

@@ -1,19 +1,21 @@
 // Kiểm độ phủ nội dung và liên kết thực, bổ sung cho verify hành vi Java.
 const fs=require('fs'),path=require('path'),vm=require('vm'),course=require('../content/_course.js');
-const root=path.join(__dirname,'..');let errors=[],examples=0,figures=0,quizzes=0,checks=0;
+const root=path.join(__dirname,'..');let errors=[],examples=0,figures=0,quizzes=0,checks=0,exercises=0,programs=0;
 const byId=new Map(course.lessons.map(l=>[l.id,l]));
 const fail=s=>errors.push(s);
 for(const l of course.lessons){
  const file=path.join(root,'content',l.file);if(!fs.existsSync(file)){fail(l.id+': thiếu bài');continue;}
  const s=fs.readFileSync(file,'utf8'),nE=(s.match(/^:::example /gm)||[]).length,nQ=(s.match(/^:::quiz /gm)||[]).length;
  examples+=nE;quizzes+=nQ;if(nE<7)fail(l.id+': ví dụ<7');if(nQ<5||nQ>6)fail(l.id+': sốquiz ngoài5–6');
- for(const kind of ['summary','goals','recall','definition','theorem','strategy','warning','formulas','answer'])if(!new RegExp('^:::'+kind+'[ \\n]','m').test(s))fail(l.id+': thiếu khối '+kind);
+ const nX=(s.match(/^:::exercise /gm)||[]).length;exercises+=nX;if(nX<1)fail(l.id+': thiếu bài tập tự viết code');
+ const runs=(s.match(/^```(?:java|python) run/gm)||[]).length;programs+=runs;
+ for(const kind of ['summary','goals','recall','theorem','strategy','warning','formulas','answer'])if(!new RegExp('^:::'+kind+'[ \\n]','m').test(s))fail(l.id+': thiếu khối '+kind);
  if(!/^## .*Thuật ngữ/m.test(s))fail(l.id+': thiếu thuật ngữ');
  if(!new RegExp('^id: '+l.id+'$','m').test(s))fail(l.id+': metadataid sai');
  for(const m of s.matchAll(/\[\[([^\]]*)\]\]/g)){
   const id=m[1].split('|')[0];if(!byId.has(id))fail(l.id+': wiki không hợp lệ '+m[0]);
  }
- const prose=s.replace(/```[\s\S]*?```/g,'');let cols=0;
+ const prose=s.replace(/^```[\s\S]*?^```/gm,'');let cols=0;
  const cells=line=>line.replace(/\\\|/g,'').split('|').length-2;
  for(const line of prose.split(/\r?\n/)){
   if(/^\|.*\|\s*$/.test(line)){const n=cells(line);if(!cols)cols=n;else if(n!==cols)fail(l.id+': bảng lệch cột '+line.slice(0,90));}
@@ -43,6 +45,6 @@ if(fs.existsSync(dist)){
  }
  const searchFile=path.join(dist,'assets','js','search-index.js');if(fs.existsSync(searchFile)){const ctx={window:{}};vm.runInNewContext(fs.readFileSync(searchFile,'utf8'),ctx);if(ctx.window.SITE_SEARCH.lessons.length!==course.lessons.length)fail('Searchindex thiếu bài');}
 }
-const report={lessons:course.lessons.length,examples,figures,quizzes,checks,sessions:course.sessions.length,pages,errors};
+const report={lessons:course.lessons.length,examples,exercises,programs,figures,quizzes,checks,sessions:course.sessions.length,pages,errors};
 fs.writeFileSync(path.join(root,'audit-results.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));if(errors.length)process.exitCode=1;

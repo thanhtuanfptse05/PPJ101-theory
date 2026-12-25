@@ -53,278 +53,224 @@ clone() tạo mảng int mới và chép các số sang. Sửa friendBag chỉ s
 :::summary Bài này giúp bạn làm gì?
 Bạn sẽ biết vì sao sửa một ô qua tham số có thể đổi mảng bên gọi, nhưng gán tham số sang mảng mới thì không. Java luôn truyền giá trị; với mảng, giá trị được chép là tham chiếu. Vẽ riêng biến và đối tượng sẽ giúp bạn nhìn rõ.
 :::
+
 :::goals Học xong, bạn tự làm được
 - Vẽ hai biến cùng trỏ đến một mảng.
 - Phân biệt sửa ô, gán lại tham số và trả mảng mới.
 - Đảo mảng và kiểm tác dụng phụ, mảng rỗng, một ô.
 :::
-:::recall Dùng lại kiến thức
-Ôn [[v1-7-3]].
-:::
+
 :::intuition Hình dung trước khi đọc tên gọi
 Bạn và bạn mình có hai tờ giấy ghi cùng địa chỉ nhà. Sửa đồ trong nhà thì cả hai thấy; người kia đổi địa chỉ trên tờ giấy của họ thì tờ của bạn không đổi. Hãy dùng hình dung đó để theo dõi tham chiếu.
 :::
+
+## 1. Gán mảng không tạo mảng mới
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 1, 2, 3 };
+        int[] b = a;
+        b[0] = 99;
+        System.out.println("a: " + Arrays.toString(a));
+        System.out.println("cung mot mang? " + (a == b));
+    }
+}
+```
+
+```text
+a: [99, 2, 3]
+cung mot mang? true
+```
+
+Biến mảng chỉ giữ **mũi tên** (xem [[v1-3-5]]). `b = a` chép mũi tên, nên có hai tên cho **một** mảng. Trong trình chạy từng dòng, cả hai cùng mang nhãn `#1`.
+
 :::figure v1-7-4-h1
 Sửa b[0] cập nhật ô của A; a vẫn nhìn cùng ô đó.
 :::
 
-## 1. Bí danh và sao chép tham chiếu
+So sánh hai mảng:
 
-:::definition Bí danh và sao chép tham chiếu
-b = a làm hai biến giữ cùng tham chiếu tới một mảng, gọi là bí danh (alias). Ghi b[0] = 9 thì a[0] cũng đọc 9. a == b hỏi có cùng đối tượng không; Arrays.equals(a, b) so nội dung mảng một chiều trong bài này.
-:::
+| Viết | Hỏi gì |
+|---|---|
+| `a == b` | có phải cùng một mảng? |
+| `Arrays.equals(a, b)` | nội dung có giống nhau? |
+
+`a.equals(b)` với mảng thì giống hệt `==`, không so nội dung.
+
+## 2. Đưa mảng vào phương thức
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static void clearFirst(int[] arr) {
+        arr[0] = 0;
+    }
+
+    static void makeNew(int[] arr) {
+        arr = new int[] { 7, 7, 7 };
+        System.out.println("  trong ham: " + Arrays.toString(arr));
+    }
+
+    public static void main(String[] args) {
+        int[] data = { 5, 6, 7 };
+        clearFirst(data);
+        System.out.println("sau clearFirst: " + Arrays.toString(data));
+        makeNew(data);
+        System.out.println("sau makeNew   : " + Arrays.toString(data));
+    }
+}
+```
+
+```text
+sau clearFirst: [0, 6, 7]
+  trong ham: [7, 7, 7]
+sau makeNew   : [0, 6, 7]
+```
+
+- `clearFirst` đi theo mũi tên tới mảng thật và sửa ô 0. Bên ngoài thấy ngay.
+- `makeNew` xoay mũi tên của riêng nó sang mảng mới. `data` vẫn chỉ mảng cũ.
+
 :::figure v1-7-4-h2
 Hai frame có hai biến riêng nhưng đối tượng heap chung.
 :::
 
-## 2. Truyền giá trị tham chiếu
-
-:::definition Truyền giá trị tham chiếu
-Gọi change(a) tạo biến p riêng trong khung lời gọi. p nhận bản sao tham chiếu a đang giữ, nên p và a ban đầu cùng trỏ mảng A. p[0] = 9 sửa A. Nhưng p = new int[]{9}; chỉ đổi riêng nơi p trỏ tới, không gán a. Đây là truyền theo giá trị (pass by value), không phải truyền biến của người gọi.
-:::
-
-## 3. Trả mảng và hợp đồng tác dụng phụ
-
-:::definition Trả mảng và hợp đồng tác dụng phụ
-Phương thức có thể sửa mảng nhận vào, hoặc tạo và trả mảng khác. Hợp đồng cần nói rõ có đổi đầu vào không. Nếu trả mảng mới, hãy giữ kết quả bằng một biến hoặc gán lại a. Nếu lớp đưa thẳng mảng nội bộ ra ngoài, người dùng có thể sửa trạng thái qua các ô; đó là vấn đề đóng gói.
-:::
-
-## 4. Sao chép dữ liệu
-
-:::definition Sao chép dữ liệu
-Với int[], clone hoặc Arrays.copyOf tạo các ô mới có cùng số ban đầu. Sửa bản sao không đổi bản gốc. Với mảng đối tượng, các ô mới chỉ nhận bản sao tham chiếu tới đối tượng cũ, gọi là sao chép nông (shallow copy). Nó chưa tạo bản sao từng đối tượng bên trong.
-:::
-
-## 5. Đảo tại chỗ và miền truy cập
-
-:::definition Đảo tại chỗ và miền truy cập
-Muốn đảo tại chỗ, đặt left = 0, right = n - 1. Khi left < right, dùng biến tạm đổi hai ô rồi tiến hai chỉ số vào trong. Sau mỗi lượt, các ô ngoài vùng giữa đã đúng chỗ. Mảng rỗng hoặc một ô không vào thân. Nếu không lưu giá trị cũ trước ghi đè, bạn có thể làm mất một số.
-:::
-
-## Cách làm này đúng khi nào?
-
-:::theorem Cùng kiểm lại cách làm
-**Khi nào dùng được?** a trỏ mảng A khác null; p là tham số và ở thao tác đang xét vẫn trỏ A.
-
-**Điều bạn có thể tin vào.** Ghi p[i] sửa ô trong A. Gán p sang B không đổi biến a bên gọi.
-
-**Nếu làm sai điều kiện.** Không được nghĩ p = new int[3] trong reset(a) sẽ khiến a nhận mảng mới.
-:::
-:::proof Giải thích bằng những bước bạn vừa làm
-Vẽ a trong khung main và p trong khung của phương thức. Hai biến riêng có thể cùng dẫn tới A. Ghi p[i] đi theo mũi tên tới đối tượng; gán p chỉ đổi mũi tên của p. Khi phương thức kết thúc, a vẫn giữ giá trị riêng của nó.
-:::
 :::figure v1-7-4-h3
 Theo mũi tên a ở hộp đầu; phép gán p không đụng biến a.
 :::
 
-## Khi tự làm bài, bắt đầu ở đâu?
+## 3. Ba cách tạo bản sao thật
 
-:::strategy Làm lần lượt, đừng đoán
-1. Đặt tên A, B cho đối tượng, tách khỏi tên biến a, p.
-2. Sau phép gán biến, vẽ mũi tên; chưa có thao tác tạo thì đừng vẽ thêm mảng.
-3. Khi gọi phương thức, tạo khung mới và chép giá trị tham số.
-4. Mỗi lệnh hỏi: sửa ô, đổi mũi tên hay tạo đối tượng?
-5. Kiểm qua mọi biến cùng trỏ đối tượng và thử rỗng, một ô.
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 1, 2, 3 };
+        int[] byLoop = new int[a.length];
+        for (int i = 0; i < a.length; i++) {
+            byLoop[i] = a[i];
+        }
+        int[] byClone = a.clone();
+        int[] bigger = Arrays.copyOf(a, 5);
+        a[0] = 99;
+        System.out.println("goc    " + Arrays.toString(a));
+        System.out.println("vong   " + Arrays.toString(byLoop));
+        System.out.println("clone  " + Arrays.toString(byClone));
+        System.out.println("copyOf " + Arrays.toString(bigger));
+    }
+}
+```
+
+```text
+goc    [99, 2, 3]
+vong   [1, 2, 3]
+clone  [1, 2, 3]
+copyOf [1, 2, 3, 0, 0]
+```
+
+`Arrays.copyOf(a, 5)` tạo mảng dài 5, chép 3 số đầu, phần còn lại là 0. Đây cũng là cách “nới rộng” mảng: tạo mảng lớn hơn rồi chép sang.
+
+Với mảng **đối tượng**, các cách trên chỉ chép mũi tên tới từng đối tượng (shallow copy). Hai mảng riêng, nhưng cùng trỏ tới những đối tượng cũ.
+
+## 4. Trả mảng về từ phương thức
+
+Kết quả là nhiều giá trị thì trả cả một mảng. Ví dụ lọc các số chẵn. Vì mảng không co giãn nên phải biết trước cần mấy ô: **đếm trước, chép sau**.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static int[] evens(int[] a) {
+        int count = 0;
+        for (int x : a) {
+            if (x % 2 == 0) count++;
+        }
+        int[] result = new int[count];
+        int pos = 0;
+        for (int x : a) {
+            if (x % 2 == 0) {
+                result[pos] = x;
+                pos++;
+            }
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        int[] data = { 3, 8, 5, 2, 6 };
+        System.out.println(Arrays.toString(evens(data)));
+        System.out.println("goc giu nguyen: " + Arrays.toString(data));
+    }
+}
+```
+
+```text
+[8, 2, 6]
+goc giu nguyen: [3, 8, 5, 2, 6]
+```
+
+`pos` là vị trí ghi tiếp theo trong `result`. Nó chỉ tăng khi có số được ghi, nên khác với chỉ số đang đọc.
+
+:::remember Nói rõ trong hợp đồng
+Người gọi cần biết phương thức **sửa mảng đưa vào** hay **trả mảng mới**. Đặt tên giúp ích: `sort(a)` gợi ý sửa tại chỗ, `sorted(a)` gợi ý trả bản mới.
 :::
+
+## 5. Đảo mảng tại chỗ
+
+Đổi ô đầu với ô cuối, rồi tiến dần vào giữa. Dừng khi hai tay gặp nhau.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static void reverse(int[] a) {
+        int left = 0;
+        int right = a.length - 1;
+        while (left < right) {
+            int temp = a[left];
+            a[left] = a[right];
+            a[right] = temp;
+            left++;
+            right--;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 1, 2, 3, 4, 5 };
+        reverse(a);
+        System.out.println(Arrays.toString(a));
+    }
+}
+```
+
+```text
+[5, 4, 3, 2, 1]
+```
+
+| Lượt | left | right | Mảng sau lượt |
+|---|---|---|---|
+| 1 | 0 | 4 | 5 2 3 4 1 |
+| 2 | 1 | 3 | 5 4 3 2 1 |
+| dừng | 2 | 2 | ô giữa giữ nguyên |
+
 :::figure v1-7-4-h4
 Sau mỗi lượt, hai ô ngoài vùng còn lại đã ở vị trí đích.
 :::
 
-## Ví dụ giải mẫu theo dạng
-
-:::example Ví dụ 1 — Bí danh sửa cùng ô {level=1 dang=D1}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 3, 7 };
-
-int[] b = a;
-
-b[0] = 8;
-
-System.out.println(a[0]);
-
-System.out.print(a == b);
-```
-
-:::solution
-a và b cùng trỏ [3, 7]. Ghi b[0] = 8 đổi ô 0 chung nên a[0] là 8. == trả true vì hai biến vẫn dẫn tới cùng một mảng.
-
-**Kết quả để đối chiếu.** Chương trình in: `8` rồi `true`.
+:::wrong Đổi chỗ mà chạy hết mảng
+Nếu viết `for (int i = 0; i < a.length; i++)` rồi đổi `a[i]` với `a[a.length - 1 - i]`, nửa đầu đảo đúng, nửa sau lại **đảo ngược trở về** như cũ. Chỉ chạy tới `a.length / 2`.
 :::
 
-:::
-:::example Ví dụ 2 — Sửa qua tham số {level=2 dang=D2}
-Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
-
-```java
-static void change(int[] p) {
-    p[0] = 12;
-}
-```
-
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 3 };
-
-change(a);
-
-System.out.print(a[0]);
-```
-
-:::solution
-p là biến mới nhưng trỏ đúng mảng a đang giữ. p[0] = 12 sửa ô chung; khi phương thức kết thúc, a đọc được 12.
-
-**Kết quả để đối chiếu.** Chương trình in: `12`.
-:::
-
-:::
-:::example Ví dụ 3 — Gán lại tham số {level=2 dang=D3}
-Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
-
-```java
-static void reset(int[] p) {
-    p = new int[] { 12 };
-}
-```
-
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 3 };
-
-reset(a);
-
-System.out.print(a[0]);
-```
-
-:::solution
-p ban đầu dẫn tới A chứa 3. new tạo B chứa 12 và gán riêng p trỏ B. Không lệnh nào gán a nên a vẫn đọc 3 trong A.
-
-**Kết quả để đối chiếu.** Chương trình in: `3`.
-:::
-
-:::
-:::example Ví dụ 4 — Sao chép int[] {level=2 dang=D4}
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 2, 5 };
-
-int[] b = a.clone();
-
-b[0] = 9;
-
-System.out.println(Arrays.toString(a));
-
-System.out.print(Arrays.toString(b));
-```
-
-:::solution
-clone tạo mảng B khác A. Chúng có các số bằng nhau lúc đầu, nhưng không phải cùng ô. Ghi b[0] chỉ đổi B, nên a còn [2, 5] và b thành [9, 5].
-
-**Kết quả để đối chiếu.** Chương trình in: `[2, 5]` rồi `[9, 5]`.
-:::
-
-:::
-:::example Ví dụ 5 — Trả mảng mới {level=2 dang=D5}
-Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
-
-```java
-static int[] doubled(int[] a) {
-    int[] r = new int[a.length];
-    for (int i = 0; i < a.length; i++) r[i] = 2 * a[i];
-    return r;
-}
-```
-
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 2, 5 };
-
-int[] b = doubled(a);
-
-System.out.println(Arrays.toString(a));
-
-System.out.print(Arrays.toString(b));
-```
-
-:::solution
-r là mảng mới. Mỗi ô r[i] nhận 2 * a[i]; không lệnh nào ghi a[i]. b giữ kết quả trả về nên b có [4, 10], còn a giữ [2, 5].
-
-**Kết quả để đối chiếu.** Chương trình in: `[2, 5]` rồi `[4, 10]`.
-:::
-
-:::
-:::example Ví dụ 6 — Đảo tại chỗ {level=2 dang=D6}
-Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
-
-```java
-static void reverse(int[] a) {
-    for (int l = 0, r = a.length - 1; l < r; l++, r--) {
-        int t = a[l];
-        a[l] = a[r];
-        a[r] = t;
-    }
-}
-```
-
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = { 2, 6, 8, 9 };
-
-reverse(a);
-
-System.out.print(Arrays.toString(a));
-```
-
-:::solution
-Lượt đầu đổi ô 0 và 3: được [9, 6, 8, 2]. Lượt sau đổi ô 1 và 2: được [9, 8, 6, 2]. Biến tạm giữ số cũ để không bị mất khi ghi đè.
-
-**Kết quả để đối chiếu.** Chương trình in: `[9, 8, 6, 2]`.
-:::
-
-:::
-:::example Ví dụ 7 — Mảng rỗng và một ô {level=2 dang=D7}
-Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
-
-```java
-static void reverse(int[] a) {
-    for (int l = 0, r = a.length - 1; l < r; l++, r--) {
-        int t = a[l];
-        a[l] = a[r];
-        a[r] = t;
-    }
-}
-```
-
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-int[] a = {},
-    b = { 7 };
-
-reverse(a);
-
-reverse(b);
-
-System.out.println(Arrays.toString(a));
-
-System.out.print(Arrays.toString(b));
-```
-
-:::solution
-Mảng rỗng có left = 0, right = -1 nên không vào vòng. Mảng một ô có cả hai bằng 0 cũng không vào. Hai mảng giữ nguyên mà không cần đọc chỉ số ngoài miền.
-
-**Kết quả để đối chiếu.** Chương trình in: `[]` rồi `[7]`.
-:::
-
-:::
-
-## Bẫy thường gặp và đối chiếu
+## Chỗ dễ nhầm
 
 :::warning Những chỗ người mới hay vấp
 - **Dễ viết nhầm:** Gọi tham số mảng là truyền tham chiếu. **Hãy sửa thế này:** Nói truyền giá trị; giá trị ở đây là một tham chiếu được chép.
@@ -338,33 +284,375 @@ Mảng rỗng có left = 0, right = -1 nên không vào vòng. Mảng một ô c
 | p[i]=x / p=new T[n] | Sửa đối tượng / đổi biến p. |
 | In-place / new result | Sửa dữ liệu đầu vào / trả đối tượng mới theo hợp đồng. |
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-8-1]].
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
+
+:::example Ví dụ 1 — Bí danh sửa cùng ô {level=1 dang=D1}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 3, 7 };
+        int[] b = a;
+        b[0] = 8;
+        System.out.println(a[0]);
+        System.out.print(a == b);
+    }
+}
+```
+
+:::solution
+```text
+8
+true
+```
+
+a và b cùng trỏ [3, 7]. Ghi b[0] = 8 đổi ô 0 chung nên a[0] là 8. == trả true vì hai biến vẫn dẫn tới cùng một mảng.
+
+**Kết quả để đối chiếu.** Chương trình in: `8` rồi `true`.
 :::
 
-## Mở lại khi quên cú pháp
-
-:::formulas Mở lại khi bạn quên cú pháp
-| Lệnh | Điều xảy ra |
-|---|---|
-| b = a | Chép giá trị tham chiếu |
-| change(a) | Tham số mới nhận bản sao giá trị |
-| p[i] = x | Sửa đối tượng p đang trỏ |
-| p = new int[n] | Chỉ gán riêng biến p |
-| a.clone() | Tạo mảng mới, sao giá trị từng ô |
-| Đảo tại chỗ | Đổi hai đầu khi left < right rồi tiến vào trong |
 :::
 
-## Thuật ngữ Anh–Việt
+:::example Ví dụ 2 — Sửa qua tham số {level=2 dang=D2}
+Chương trình in gì? Đoán trước khi mở lời giải.
 
-| English | Tiếng Việt |
-|---|---|
-| alias | bí danh |
-| pass by value | truyền theo giá trị |
-| in-place | tại chỗ |
-| shallow copy | sao chép nông |
-| side effect | tác dụng phụ |
-| stack frame | khung lời gọi |
+```java run
+public class Main {
+
+    static void change(int[] p) {
+        p[0] = 12;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 3 };
+        change(a);
+        System.out.print(a[0]);
+    }
+}
+```
+
+:::solution
+```text
+12
+```
+
+p là biến mới nhưng trỏ đúng mảng a đang giữ. p[0] = 12 sửa ô chung; khi phương thức kết thúc, a đọc được 12.
+
+**Kết quả để đối chiếu.** Chương trình in: `12`.
+:::
+
+:::
+
+:::example Ví dụ 3 — Gán lại tham số {level=2 dang=D3}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+public class Main {
+
+    static void reset(int[] p) {
+        p = new int[] { 12 };
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 3 };
+        reset(a);
+        System.out.print(a[0]);
+    }
+}
+```
+
+:::solution
+```text
+3
+```
+
+p ban đầu dẫn tới A chứa 3. new tạo B chứa 12 và gán riêng p trỏ B. Không lệnh nào gán a nên a vẫn đọc 3 trong A.
+
+**Kết quả để đối chiếu.** Chương trình in: `3`.
+:::
+
+:::
+
+:::example Ví dụ 4 — Sao chép int[] {level=2 dang=D4}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 2, 5 };
+        int[] b = a.clone();
+        b[0] = 9;
+        System.out.println(Arrays.toString(a));
+        System.out.print(Arrays.toString(b));
+    }
+}
+```
+
+:::solution
+```text
+[2, 5]
+[9, 5]
+```
+
+clone tạo mảng B khác A. Chúng có các số bằng nhau lúc đầu, nhưng không phải cùng ô. Ghi b[0] chỉ đổi B, nên a còn [2, 5] và b thành [9, 5].
+
+**Kết quả để đối chiếu.** Chương trình in: `[2, 5]` rồi `[9, 5]`.
+:::
+
+:::
+
+:::example Ví dụ 5 — Trả mảng mới {level=2 dang=D5}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static int[] doubled(int[] a) {
+        int[] r = new int[a.length];
+        for (int i = 0; i < a.length; i++) r[i] = 2 * a[i];
+        return r;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 2, 5 };
+        int[] b = doubled(a);
+        System.out.println(Arrays.toString(a));
+        System.out.print(Arrays.toString(b));
+    }
+}
+```
+
+:::solution
+```text
+[2, 5]
+[4, 10]
+```
+
+r là mảng mới. Mỗi ô r[i] nhận 2 * a[i]; không lệnh nào ghi a[i]. b giữ kết quả trả về nên b có [4, 10], còn a giữ [2, 5].
+
+**Kết quả để đối chiếu.** Chương trình in: `[2, 5]` rồi `[4, 10]`.
+:::
+
+:::
+
+:::example Ví dụ 6 — Đảo tại chỗ {level=2 dang=D6}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static void reverse(int[] a) {
+        for (int l = 0, r = a.length - 1; l < r; l++, r--) {
+            int t = a[l];
+            a[l] = a[r];
+            a[r] = t;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 2, 6, 8, 9 };
+        reverse(a);
+        System.out.print(Arrays.toString(a));
+    }
+}
+```
+
+:::solution
+```text
+[9, 8, 6, 2]
+```
+
+Lượt đầu đổi ô 0 và 3: được [9, 6, 8, 2]. Lượt sau đổi ô 1 và 2: được [9, 8, 6, 2]. Biến tạm giữ số cũ để không bị mất khi ghi đè.
+
+**Kết quả để đối chiếu.** Chương trình in: `[9, 8, 6, 2]`.
+:::
+
+:::
+
+:::example Ví dụ 7 — Mảng rỗng và một ô {level=2 dang=D7}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static void reverse(int[] a) {
+        for (int l = 0, r = a.length - 1; l < r; l++, r--) {
+            int t = a[l];
+            a[l] = a[r];
+            a[r] = t;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = {},
+            b = { 7 };
+        reverse(a);
+        reverse(b);
+        System.out.println(Arrays.toString(a));
+        System.out.print(Arrays.toString(b));
+    }
+}
+```
+
+:::solution
+```text
+[]
+[7]
+```
+
+Mảng rỗng có left = 0, right = -1 nên không vào vòng. Mảng một ô có cả hai bằng 0 cũng không vào. Hai mảng giữ nguyên mà không cần đọc chỉ số ngoài miền.
+
+**Kết quả để đối chiếu.** Chương trình in: `[]` rồi `[7]`.
+:::
+
+:::
+
+## Gặp bài mới thì bắt đầu từ đâu?
+
+:::strategy Làm lần lượt, đừng đoán
+1. Đặt tên A, B cho đối tượng, tách khỏi tên biến a, p.
+2. Sau phép gán biến, vẽ mũi tên; chưa có thao tác tạo thì đừng vẽ thêm mảng.
+3. Khi gọi phương thức, tạo khung mới và chép giá trị tham số.
+4. Mỗi lệnh hỏi: sửa ô, đổi mũi tên hay tạo đối tượng?
+5. Kiểm qua mọi biến cùng trỏ đối tượng và thử rỗng, một ô.
+:::
+
+## Bài tập tự viết code
+
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Đoán kết quả {level=1}
+```java
+static void f(int[] x) {
+    x[1] = 50;
+    x = new int[] { 9, 9 };
+    x[0] = 70;
+}
+
+// main
+int[] a = { 1, 2 };
+
+f(a);
+
+System.out.println(a[0] + " " + a[1]);
+```
+
+:::solution
+```java run
+public class Main {
+
+    static void f(int[] x) {
+        x[1] = 50;
+        x = new int[] { 9, 9 };
+        x[0] = 70;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 1, 2 };
+        f(a);
+        System.out.println(a[0] + " " + a[1]);
+    }
+}
+```
+
+```text
+1 50
+```
+
+`x[1] = 50` sửa mảng thật. Sau đó `x` chỉ sang mảng khác nên `x[0] = 70` không ảnh hưởng `a`.
+:::
+:::
+
+:::exercise Bài 2. Nối hai mảng {level=2}
+Viết `static int[] concat(int[] a, int[] b)`. `{1, 2}` và `{3, 4, 5}` cho `{1, 2, 3, 4, 5}`.
+
+:::hint
+Ô thứ `i` của `b` rơi vào vị trí nào trong mảng kết quả?
+:::
+
+:::solution
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static int[] concat(int[] a, int[] b) {
+        int[] r = new int[a.length + b.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = a[i];
+        }
+        for (int i = 0; i < b.length; i++) {
+            r[a.length + i] = b[i];
+        }
+        return r;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(
+            Arrays.toString(concat(new int[] { 1, 2 }, new int[] { 3, 4, 5 }))
+        );
+        System.out.println(Arrays.toString(concat(new int[0], new int[] { 7 })));
+    }
+}
+```
+
+```text
+[1, 2, 3, 4, 5]
+[7]
+```
+:::
+:::
+
+:::exercise Bài 3. Xoay mảng {level=3}
+Viết `rotateRight(int[] a)` đẩy mọi phần tử sang phải một ô, phần tử cuối quay về đầu, sửa tại chỗ. `{1, 2, 3, 4}` thành `{4, 1, 2, 3}`.
+
+:::hint
+Cất phần tử cuối vào biến tạm. Rồi dời từng ô, nhưng nên đi từ trái hay từ **phải** để không ghi đè số chưa kịp chép?
+:::
+
+:::solution
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static void rotateRight(int[] a) {
+        if (a.length < 2) return;
+        int last = a[a.length - 1];
+        for (int i = a.length - 1; i > 0; i--) {
+            a[i] = a[i - 1];
+        }
+        a[0] = last;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 1, 2, 3, 4 };
+        rotateRight(a);
+        System.out.println(Arrays.toString(a));
+    }
+}
+```
+
+```text
+[4, 1, 2, 3]
+```
+
+Đi từ trái sang thì `a[1] = a[0]` xóa mất số 2 trước khi nó được dời, và cả mảng thành số 1.
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -409,6 +697,50 @@ Hai mảng riêng cùng có [1, 2]. Vì sao Arrays.equals có thể true mà == 
 :::answer Không
 Một phép so nội dung các ô; phép kia hỏi cùng đối tượng. Hai câu hỏi khác nhau.
 :::
+:::
+
+## Bảng tra nhanh
+
+:::formulas Mở lại khi bạn quên cú pháp
+| Lệnh | Điều xảy ra |
+|---|---|
+| b = a | Chép giá trị tham chiếu |
+| change(a) | Tham số mới nhận bản sao giá trị |
+| p[i] = x | Sửa đối tượng p đang trỏ |
+| p = new int[n] | Chỉ gán riêng biến p |
+| a.clone() | Tạo mảng mới, sao giá trị từng ô |
+| Đảo tại chỗ | Đổi hai đầu khi left < right rồi tiến vào trong |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| alias | bí danh |
+| pass by value | truyền theo giá trị |
+| in-place | tại chỗ |
+| shallow copy | sao chép nông |
+| side effect | tác dụng phụ |
+| stack frame | khung lời gọi |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** a trỏ mảng A khác null; p là tham số và ở thao tác đang xét vẫn trỏ A.
+
+**Điều bạn có thể tin vào.** Ghi p[i] sửa ô trong A. Gán p sang B không đổi biến a bên gọi.
+
+**Nếu làm sai điều kiện.** Không được nghĩ p = new int[3] trong reset(a) sẽ khiến a nhận mảng mới.
+:::
+
+:::proof Giải thích bằng những bước bạn vừa làm
+Vẽ a trong khung main và p trong khung của phương thức. Hai biến riêng có thể cùng dẫn tới A. Ghi p[i] đi theo mũi tên tới đối tượng; gán p chỉ đổi mũi tên của p. Khi phương thức kết thúc, a vẫn giữ giá trị riêng của nó.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn [[v1-7-3]].
 :::
 
 ## Nguồn đối chiếu

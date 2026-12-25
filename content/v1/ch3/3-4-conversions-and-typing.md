@@ -49,108 +49,305 @@ Dấu chấm trong `2.0` làm phép chia ngay từ đầu đã giữ được ph
 :::summary Tóm tắt 1 phút
 Trước khi hỏi kết quả được lưu ở đâu, hãy xem hai số tham gia phép tính thuộc kiểu gì. Đổi kiểu quá muộn có thể làm mất phần lẻ. Còn nếu thứ bạn nhận được là chữ, hãy đọc nó thành số trước khi tính.
 :::
+
 :::goals Học xong làm được
 - Chọn chỗ cần đổi kiểu trước phép chia hoặc nhân.
 - Đổi chữ số thành số để tính rồi chuyển kết quả thành chữ.
 - Giải thích vì sao khai báo bằng `var` vẫn có thể bị báo sai kiểu.
 :::
-:::recall Dùng lại kiến thức
-Kiểu nguyên thủy [[v1-3-1]], toán tử [[v1-3-2]], chuỗi [[v1-3-3]].
-:::
+
 :::intuition Bức tranh lớn
 Hãy coi chuyển kiểu như đổi cách ghi một lượng. Đổi sang một “hộp” có miền lớn hơn không đồng nghĩa nó ghi chính xác từng giá trị cũ: double có miền rất rộng nhưng số bit độ chính xác hữu hạn. Thứ tự cũng quan trọng: làm tròn hoặc mất bit trước rồi đổi hộp không lấy lại được thông tin.
 :::
+
 :::figure v1-3-4-h1
 Miền biểu diễn rộng hơn không có nghĩa mọi số nguyên cũ đều biểu diễn chính xác.
 :::
 
-## 1. Khi nào Java tự đổi kiểu?
+## 1. Đổi sang kiểu rộng hơn: tự động
 
-:::definition Khi nào Java tự đổi kiểu?
-Bạn có thể đưa `int` sang `long` hoặc `double` mà không cần viết thêm lệnh ép kiểu. Đây là chuyển kiểu nới rộng (widening conversion). Một kiểu chứa được số lớn hơn vẫn có thể mất chi tiết, như khi đưa một số `long` rất lớn sang `double`.
+Đổ nước từ ly nhỏ sang ly lớn thì không lo tràn. Java cho phép tự động đổi theo chiều này:
 
-Khi tính, Java chọn kiểu dùng chung cho phép toán (numeric promotion). `byte` và `short` thường được đưa lên `int`. Khi một bên là `double`, phép chia số dùng `double`. Đó là lý do chỉ cần đổi số 2 ở đầu bài.
+`byte → short → int → long → float → double`
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int whole = 7;
+        double real = whole;
+        long big = whole;
+        System.out.println(real);
+        System.out.println(big);
+    }
+}
+```
+
+```text
+7.0
+7
+```
+
+`7` thành `7.0`, giá trị không đổi. Gọi là chuyển kiểu nới rộng (widening).
+
+## 2. Đổi sang kiểu hẹp hơn: phải tự nhận trách nhiệm
+
+Chiều ngược lại có thể mất dữ liệu nên Java bắt bạn viết rõ kiểu trong ngoặc. Đó là **ép kiểu** (cast):
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        double score = 8.9;
+        int cut = (int) score;
+        long rounded = Math.round(score);
+        System.out.println("Ep kieu: " + cut);
+        System.out.println("Lam tron: " + rounded);
+        System.out.println("So am: " + (int) -8.9);
+    }
+}
+```
+
+```text
+Ep kieu: 8
+Lam tron: 9
+So am: -8
+```
+
+`(int)` **cắt bỏ** phần lẻ, không làm tròn: 8.9 thành 8, −8.9 thành −8. Muốn làm tròn đúng nghĩa thì dùng `Math.round`.
+
+Ép về kiểu quá nhỏ cho ra số vô nghĩa:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 300;
+        byte b = (byte) n;
+        System.out.println(b);
+    }
+}
+```
+
+```text
+44
+```
+
+`byte` chỉ có 256 giá trị nên 300 quay vòng còn 300 − 256 = 44.
+
+## 3. Trong biểu thức, bên hẹp theo bên rộng
+
+Khi hai kiểu gặp nhau trong một phép tính, Java đổi bên hẹp sang bên rộng rồi mới tính. Quan trọng: việc này xét **từng phép tính một**, không xét cả dòng.
+
+```java run
+public class Main {
+    public static void main(String[] args) {
+        int total = 7;
+        int count = 2;
+        double a = total / count;
+        double b =(double) total / count;
+        double c =(double)(total / count);
+        double d = total * 1.0 / count;
+        System.out.println(a + " " + b + " " + c + " " + d);
+    }
+}
+```
+
+```text
+3.0 3.5 3.0 3.5
+```
+
+| Biểu thức | Máy làm | Kết quả |
+|---|---|---|
+| `total / count` | 7 / 2 = **3**, rồi đổi thành 3.0 | 3.0 |
+| `(double) total / count` | đổi 7 thành 7.0, rồi 7.0 / 2 | 3.5 |
+| `(double) (total / count)` | 7 / 2 = **3** trước, đổi sau | 3.0 |
+| `total * 1.0 / count` | 7.0 / 2 | 3.5 |
+
+:::remember
+Phần lẻ đã mất thì đổi kiểu sau đó không lấy lại được. Phải ép kiểu **trước** phép chia.
 :::
+
 :::figure v1-3-4-h2
 Phần lẻ bị mất ở phép chia int. Cast sau đó chỉ đổi số 3 thành 3.0; không khôi phục 3.5.
 :::
 
-## 2. Chủ động bỏ phần lẻ bằng cách nào?
+:::wrong Kiểu byte và short tự lên int
+```java bad
+public class Main {
 
-:::definition Chủ động bỏ phần lẻ bằng cách nào?
-Viết tên kiểu trong ngoặc trước giá trị muốn đổi, chẳng hạn `(int) -6.9`. Phép ép kiểu (cast) này bỏ phần lẻ về phía 0, nên được −6. Nếu muốn làm tròn, hãy xem `Math.round`.
+    public static void main(String[] args) {
+        byte a = 10;
+        byte b = 20;
+        byte sum = a + b;
+        System.out.println(sum);
+    }
+}
+```
 
-Khi đưa `double` sang `int`, số vượt hai đầu khoảng bị chặn ở đầu tương ứng, `NaN` thành 0. Ép `int` sang `byte` chỉ giữ 8 bit thấp nên có thể đổi dấu. Không ép trực tiếp `boolean` thành số.
+```text
+Main.java:6: error: incompatible types: possible lossy conversion from int to byte
+        byte sum = a + b;
+                     ^
+1 error
+```
+Cộng hai `byte` cho ra `int`. Muốn cất lại vào `byte` phải viết `(byte) (a + b)`. Đơn giản nhất: cứ dùng `int` cho số nguyên.
 :::
 
-## 3. Chữ số và mã của nó
+## 4. Chữ sang số và ngược lại
 
-:::definition Chữ số và mã của nó
-Ép một `char` sang `int` cho mã của ô chữ. Theo chiều ngược lại, `(char) n` giữ 16 bit thấp của số nguyên để tạo một đơn vị mã UTF-16.
+`"42"` là hai ký tự, không phải số 42. Không ép kiểu được, phải **phân tích** (parse):
 
-Với chữ số từ `'0'` đến `'9'`, dùng `c - '0'` để lấy giá trị số vì các mã này đứng liền nhau. Ký hiệu số Unicode khác có thể cần dùng các hàm của `Character`.
-:::
+```java run
+public class Main {
 
-## 4. Đọc một chuỗi thành số
+    public static void main(String[] args) {
+        String text = "42";
+        int n = Integer.parseInt(text);
+        double d = Double.parseDouble("3.5");
+        System.out.println(text + 1);
+        System.out.println(n + 1);
+        System.out.println(n * d);
+        String back = String.valueOf(n);
+        System.out.println(back.length());
+    }
+}
+```
 
-:::definition Đọc một chuỗi thành số
-`"42"` là hai ký tự. Dùng `Integer.parseInt("42")` để phân tích chữ thành số nguyên (parse). Chuỗi sai dạng hoặc số vượt giới hạn `int` gây `NumberFormatException`. Viết `(int) "42"` sẽ không biên dịch.
+```text
+421
+43
+147.0
+2
+```
 
-`Double.parseDouble` đọc số có phần lẻ và cũng nhận `NaN` hoặc `Infinity`. Kiểm tra số hữu hạn nếu đề yêu cầu. Khi cần chuyển ngược, `String.valueOf` tạo chữ từ giá trị, còn `printf` cho bạn chọn cách in.
-:::
+`text + 1` ghép chữ thành `421`. `n + 1` mới là phép cộng.
 
-## 5. Dùng var có được đổi kiểu tùy ý không?
+Chuỗi không phải số thì ném `NumberFormatException`:
 
-:::definition Dùng var có được đổi kiểu tùy ý không?
-`var n = 3;` để Java tự suy ra `n` có kiểu `int` khi dịch. Sau đó gán chữ vào `n` vẫn bị từ chối. Đây là kiểm tra kiểu tĩnh (static typing).
+```java run
+public class Main {
 
-Python kiểm tra kiểu khi chạy (dynamic typing). Cùng một tên có thể trỏ sang giá trị loại khác. Giá trị vẫn có kiểu, và cộng số với chữ có thể gây `TypeError`. Cả hai ngôn ngữ đều cần thử xem chương trình có làm đúng yêu cầu không.
-:::
+    public static void main(String[] args) {
+        int n = Integer.parseInt("12a");
+        System.out.println(n);
+    }
+}
+```
 
-## Quy tắc và vì sao đúng
+```text
+Exception in thread "main" java.lang.NumberFormatException: For input string: "12a"
+	... (các dòng bên trong thư viện Java)
+	at Main.main(Main.java:4)
+```
 
-:::theorem Muốn giữ phần lẻ, hãy đổi kiểu trước khi chia
-**Điều kiện.** Phép tính bên trong có kiểu do các giá trị tham gia quyết định. Việc chuyển kết quả xảy ra sau phép tính đó.
+`" 12"` có dấu cách, `"12.0"` có dấu chấm, `""` rỗng: tất cả đều bị `parseInt` từ chối. Nên `trim()` trước khi đổi.
 
-**Kết luận.** Phần lẻ bị bỏ hoặc phần vượt quá giới hạn số nguyên không thể lấy lại bằng cách đổi kiểu kết quả. Chọn kiểu đủ rộng trước phép tính.
-
-**Nếu bỏ điều kiện.** `(double) (7 / 2)` cho 3,0 còn `(double) 7 / 2` cho 3,5. Tương tự, đưa `50000 * 50000` vào `long` vẫn quá muộn.
-:::
-:::proof Giải thích quy tắc
-Máy chỉ nhận được kết quả của bước trước. Đổi kiểu giá trị này không yêu cầu máy quay lại thực hiện phép chia.
-:::
 :::figure v1-3-4-h3
 Đổi văn bản số thành giá trị cần parse; không thể thay bằng cast tham chiếu.
 :::
 
-## Quy trình áp dụng
+| Từ → sang | Cách |
+|---|---|
+| `int` → `double` | tự động |
+| `double` → `int` | `(int) x` hoặc `Math.round(x)` |
+| `String` → `int` | `Integer.parseInt(s)` |
+| `String` → `double` | `Double.parseDouble(s)` |
+| số → `String` | `String.valueOf(x)` hoặc `"" + x` |
+| `'7'` → `7` | `c - '0'` |
 
-:::strategy Các bước
-1. Ghi kiểu bên cạnh từng số.
-2. Khoanh phép tính sẽ chạy trước.
-3. Nếu cần phần lẻ hoặc số lớn, đổi một bên trước khi tính.
-4. Thử nhân ngược hoặc so với kết quả tính tay.
-:::
+## 5. Số thực chỉ gần đúng
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println(0.1 + 0.2);
+        System.out.println(0.1 + 0.2 == 0.3);
+        System.out.println(Math.abs(0.1 + 0.2 - 0.3) < 1e-9);
+    }
+}
+```
+
+```text
+0.30000000000000004
+false
+true
+```
+
+Máy lưu số thực ở hệ nhị phân, và 0.1 trong hệ nhị phân là số vô hạn tuần hoàn (giống 1/3 = 0.333...), nên phải làm tròn. **Đừng so hai số `double` bằng `==`**. Hãy hỏi chúng có đủ gần nhau không. Với tiền, dùng `long` và tính theo đồng.
+
+## 6. Java kiểm kiểu trước khi chạy
+
+`var` để Java tự đoán kiểu từ giá trị ban đầu, nhưng kiểu vẫn cố định:
+
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        var n = 3;
+        n = "ba";
+        System.out.println(n);
+    }
+}
+```
+
+```text
+Main.java:5: error: incompatible types: String cannot be converted to int
+        n = "ba";
+            ^
+1 error
+```
+
+Đây là **kiểu tĩnh** (static typing): kiểu gắn với **biến**, kiểm lúc biên dịch. Python dùng **kiểu động** (dynamic typing): kiểu gắn với **giá trị**, kiểm khi chạy, nên `n = 3` rồi `n = "ba"` là hợp lệ.
+
+| | Java (tĩnh) | Python (động) |
+|---|---|---|
+| Phát hiện sai kiểu | khi biên dịch | khi chạy tới dòng đó |
+| Khai báo kiểu | bắt buộc (hoặc `var`) | không |
+| Biến đổi kiểu được không | không | có |
+
 :::figure v1-3-4-h4
 Trục kiểu tĩnh/động nói về kiểm kiểu; nó không gắn nhãn chương trình đúng hoặc sai đặc tả.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+:::warning Cách sai và cách đúng
+- **Sai:** Cast sang int là làm tròn gần nhất. **Đúng:** Trong miền xét, nó cắt phần lẻ về 0.
+- **Sai:** Đổi sang kiểu có khoảng giá trị rộng hơn luôn giữ nguyên từng chữ số. **Đúng:** Khi đổi một số nguyên rất lớn sang `double`, kết quả có thể bị làm tròn.
+- **Sai:** Java var là kiểu động. **Đúng:** var suy kiểu tĩnh từ giá trị khởi tạo.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Cast / parse | Đổi kiểu một giá trị / phân tích văn bản. |
+| Truncate / round | Cắt phần lẻ / làm tròn theo quy tắc đã chọn. |
+| Static / dynamic typing | Nhiều ràng buộc kiểm trước chạy / nhiều phép tương thích kiểm khi thực hiện. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Nới int sang double {level=2 dang=D1}
 Gán int n=9 vào double x.
 
-```java
-int n = 9;
+```java run
+public class Main {
 
-double x = n;
-
-System.out.print(x);
+    public static void main(String[] args) {
+        int n = 9;
+        double x = n;
+        System.out.print(x);
+    }
+}
 ```
 
 :::solution
+```text
+9.0
+```
+
 **Nhận dạng.** Đưa một số nguyên nhỏ sang kiểu có phần lẻ.
 
 **Giải.**
@@ -164,14 +361,24 @@ System.out.print(x);
 :::
 
 :::
+
 :::example Ví dụ 2 — Thu hẹp double âm {level=2 dang=D2}
 Ép -6.9 sang int.
 
-```java
-System.out.print((int) -6.9);
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print((int) -6.9);
+    }
+}
 ```
 
 :::solution
+```text
+-6
+```
+
 **Nhận dạng.** Hãy nhìn hướng bỏ phần lẻ của số âm.
 
 **Giải.**
@@ -185,14 +392,24 @@ System.out.print((int) -6.9);
 :::
 
 :::
+
 :::example Ví dụ 3 — Thu hẹp sang byte {level=2 dang=D3}
 (byte)130 cho giá trị gì?
 
-```java
-System.out.print((byte) 130);
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print((byte) 130);
+    }
+}
 ```
 
 :::solution
+```text
+-126
+```
+
 **Nhận dạng.** 130 lớn hơn giới hạn trên của `byte` là 127.
 
 **Giải.**
@@ -206,16 +423,26 @@ System.out.print((byte) 130);
 :::
 
 :::
+
 :::example Ví dụ 4 — Đặt cast trước hoặc sau phép chia {level=2 dang=D4}
 So (double)(9/4) với (double)9/4.
 
-```java
-System.out.println((double) (9 / 4));
+```java run
+public class Main {
 
-System.out.print((double) 9 / 4);
+    public static void main(String[] args) {
+        System.out.println((double) (9 / 4));
+        System.out.print((double) 9 / 4);
+    }
+}
 ```
 
 :::solution
+```text
+2.0
+2.25
+```
+
 **Nhận dạng.** So lúc đổi kiểu với lúc chia.
 
 **Giải.**
@@ -229,16 +456,26 @@ System.out.print((double) 9 / 4);
 :::
 
 :::
+
 :::example Ví dụ 5 — char và trị số chữ số ASCII {level=2 dang=D5}
 Lấy mã của B và trị số của ký tự 8.
 
-```java
-System.out.println((int) 'B');
+```java run
+public class Main {
 
-System.out.print('8' - '0');
+    public static void main(String[] args) {
+        System.out.println((int) 'B');
+        System.out.print('8' - '0');
+    }
+}
 ```
 
 :::solution
+```text
+66
+8
+```
+
 **Nhận dạng.** Hai dòng đều tạo số nhưng câu hỏi khác nhau.
 
 **Giải.**
@@ -252,18 +489,26 @@ System.out.print('8' - '0');
 :::
 
 :::
+
 :::example Ví dụ 6 — Parse rồi đổi ngược về chuỗi {level=2 dang=D6}
 Đọc chuỗi "42", cộng 3, rồi tạo lại String.
 
-```java
-int x = Integer.parseInt("42");
+```java run
+public class Main {
 
-String s = String.valueOf(x + 3);
-
-System.out.print(s);
+    public static void main(String[] args) {
+        int x = Integer.parseInt("42");
+        String s = String.valueOf(x + 3);
+        System.out.print(s);
+    }
+}
 ```
 
 :::solution
+```text
+45
+```
+
 **Nhận dạng.** Đổi chữ thành số trước khi cộng.
 
 **Giải.**
@@ -277,14 +522,26 @@ System.out.print(s);
 :::
 
 :::
+
 :::example Ví dụ 7 — Parse văn bản không hợp lệ {level=2 dang=D7}
 Integer.parseInt("4.2") xảy ra điều gì?
 
-```java
-System.out.print(Integer.parseInt("4.2"));
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print(Integer.parseInt("4.2"));
+    }
+}
 ```
 
 :::solution
+```text
+Exception in thread "main" java.lang.NumberFormatException: For input string: "4.2"
+	... (các dòng bên trong thư viện Java)
+	at Main.main(Main.java:4)
+```
+
 **Nhận dạng.** Hàm đọc số nguyên gặp dấu chấm.
 
 **Giải.**
@@ -298,18 +555,26 @@ System.out.print(Integer.parseInt("4.2"));
 :::
 
 :::
+
 :::example Ví dụ 8 — Mất chính xác khi nới rộng {level=3 dang=D8}
 Chuyển 9007199254740993L sang double rồi về long.
 
-```java
-long n = 9007199254740993L;
+```java run
+public class Main {
 
-double d = n;
-
-System.out.print((long) d);
+    public static void main(String[] args) {
+        long n = 9007199254740993L;
+        double d = n;
+        System.out.print((long) d);
+    }
+}
 ```
 
 :::solution
+```text
+9007199254740992
+```
+
 **Nhận dạng.** Số lớn đến mức hai số nguyên kề nhau không còn được lưu phân biệt.
 
 **Giải.**
@@ -323,16 +588,28 @@ System.out.print((long) d);
 :::
 
 :::
+
 :::example Ví dụ 9 — var vẫn có kiểu tĩnh {level=2 dang=D9}
 Sau var n=3, có thể gán n="x" không?
 
-```java
-var n = 3;
+```java bad
+public class Main {
 
-n = "x";
+    public static void main(String[] args) {
+        var n = 3;
+        n = "x";
+    }
+}
 ```
 
 :::solution
+```text
+Main.java:5: error: incompatible types: String cannot be converted to int
+        n = "x";
+            ^
+1 error
+```
+
 **Nhận dạng.** `var` suy kiểu một lần ở chỗ khai báo.
 
 **Giải.**
@@ -347,48 +624,102 @@ n = "x";
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Cast sang int là làm tròn gần nhất. **Đúng:** Trong miền xét, nó cắt phần lẻ về 0.
-- **Sai:** Đổi sang kiểu có khoảng giá trị rộng hơn luôn giữ nguyên từng chữ số. **Đúng:** Khi đổi một số nguyên rất lớn sang `double`, kết quả có thể bị làm tròn.
-- **Sai:** Java var là kiểu động. **Đúng:** var suy kiểu tĩnh từ giá trị khởi tạo.
+:::strategy Các bước
+1. Ghi kiểu bên cạnh từng số.
+2. Khoanh phép tính sẽ chạy trước.
+3. Nếu cần phần lẻ hoặc số lớn, đổi một bên trước khi tính.
+4. Thử nhân ngược hoặc so với kết quả tính tay.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Cast / parse | Đổi kiểu một giá trị / phân tích văn bản. |
-| Truncate / round | Cắt phần lẻ / làm tròn theo quy tắc đã chọn. |
-| Static / dynamic typing | Nhiều ràng buộc kiểm trước chạy / nhiều phép tương thích kiểm khi thực hiện. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-3-5]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Phần trăm đúng {level=1}
+Làm đúng 17 trên 40 câu. In phần trăm với một chữ số lẻ. Kết quả là 42.5%.
+
+:::solution
+```java run
+import java.util.Locale;
+public class Main {
+    public static void main(String[] args) {
+        int right = 17;
+        int total = 40;
+        double percent = right * 100.0 / total;
+        System.out.printf(Locale.US, "%.1f%%%n", percent);
+    }
+}
+```
+
+```text
+42.5%
+```
+
+`right / total * 100` cho 0, vì `17 / 40` đã bằng 0.
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Đoán kết quả {level=2}
+Đoán từng dòng rồi mới chạy: `5 / 2`, `5 / 2.0`, `(int) 5.99`, `'A' + 1`, `(char) ('A' + 1)`, `"5" + 2`, `1 / 2 * 10.0`.
 
-:::formulas Tra nhanh
-| Thao tác | Quy tắc |
-|---|---|
-| (int)x | Cắt về 0 khi x trong miền; trường hợp ngoài miền/NaN theo JLS |
-| (byte)n | Giữ 8 bit thấp |
-| Numeric promotion | Xác định kiểu trước phép toán |
-| parseInt | String → int hoặc NumberFormatException |
-| String.valueOf | Giá trị → văn bản |
-| var | Suy luận kiểu tĩnh từ initializer |
+:::solution
+```java run
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(5 / 2);
+        System.out.println(5 / 2.0);
+        System.out.println((int) 5.99);
+        System.out.println('A' + 1);
+        System.out.println((char)('A' + 1));
+        System.out.println("5" + 2);
+        System.out.println(1 / 2 * 10.0);
+    }
+}
+```
+
+```text
+2
+2.5
+5
+66
+B
+52
+0.0
+```
+
+Dòng cuối ra 0.0: tính từ trái, `1 / 2` là 0 trước, rồi nhân 10.0. `'A' + 1` là 65 + 1 = 66 vì `char` được đổi lên `int`.
+:::
 :::
 
-## Thuật ngữ Anh–Việt
+:::exercise Bài 3. Cộng dữ liệu dạng chữ {level=2}
+Cho `String line = "12,7,30";`. Tính tổng ba số.
 
-| English | Tiếng Việt |
-|---|---|
-| widening conversion | chuyển kiểu nới rộng |
-| narrowing conversion | chuyển kiểu thu hẹp |
-| cast | ép kiểu |
-| parsing | phân tích văn bản |
-| static typing | kiểu tĩnh |
-| dynamic typing | kiểu động |
-| numeric promotion | thăng hạng số học |
+:::hint
+`line.split(",")` cho mảng `{"12", "7", "30"}`. Mỗi phần cần `Integer.parseInt`.
+:::
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        String line = "12,7,30";
+        int sum = 0;
+        for (String part : line.split(",")) {
+            sum += Integer.parseInt(part.trim());
+        }
+        System.out.println(sum);
+    }
+}
+```
+
+```text
+49
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -439,6 +770,51 @@ Kiểm tra kiểu khi dịch có loại được mọi lỗi tính sai không?
 Bạn vẫn có thể dùng phép cộng thay vì phép nhân mà cả hai bên đều đúng kiểu.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Thao tác | Quy tắc |
+|---|---|
+| (int)x | Cắt về 0 khi x trong miền; trường hợp ngoài miền/NaN theo JLS |
+| (byte)n | Giữ 8 bit thấp |
+| Numeric promotion | Xác định kiểu trước phép toán |
+| parseInt | String → int hoặc NumberFormatException |
+| String.valueOf | Giá trị → văn bản |
+| var | Suy luận kiểu tĩnh từ initializer |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| widening conversion | chuyển kiểu nới rộng |
+| narrowing conversion | chuyển kiểu thu hẹp |
+| cast | ép kiểu |
+| parsing | phân tích văn bản |
+| static typing | kiểu tĩnh |
+| dynamic typing | kiểu động |
+| numeric promotion | thăng hạng số học |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Muốn giữ phần lẻ, hãy đổi kiểu trước khi chia
+**Điều kiện.** Phép tính bên trong có kiểu do các giá trị tham gia quyết định. Việc chuyển kết quả xảy ra sau phép tính đó.
+
+**Kết luận.** Phần lẻ bị bỏ hoặc phần vượt quá giới hạn số nguyên không thể lấy lại bằng cách đổi kiểu kết quả. Chọn kiểu đủ rộng trước phép tính.
+
+**Nếu bỏ điều kiện.** `(double) (7 / 2)` cho 3,0 còn `(double) 7 / 2` cho 3,5. Tương tự, đưa `50000 * 50000` vào `long` vẫn quá muộn.
+:::
+
+:::proof Giải thích quy tắc
+Máy chỉ nhận được kết quả của bước trước. Đổi kiểu giá trị này không yêu cầu máy quay lại thực hiện phép chia.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Kiểu nguyên thủy [[v1-3-1]], toán tử [[v1-3-2]], chuỗi [[v1-3-3]].
 :::
 
 ## Nguồn đối chiếu

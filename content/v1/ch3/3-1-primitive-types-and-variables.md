@@ -54,132 +54,372 @@ Bị trừ điểm cũng không làm thay đổi số đã chép. Bạn thử t�
 :::summary Tóm tắt 1 phút
 Biến là chỗ giữ một giá trị để dùng lại bằng tên. Chọn kiểu để Java biết ô đó có thể giữ những gì. Khi gán một số từ ô này sang ô kia, hai ô giữ hai bản riêng.
 :::
+
 :::goals Học xong làm được
 - Khai báo biến và đặt tên theo ý nghĩa.
 - Chọn kiểu cho số đếm, số đo và câu trả lời đúng hoặc sai.
 - Nhận ra lúc một phép nhân cho kết quả quá lớn.
 :::
-:::recall Dùng lại kiến thức
-Token ở [[v1-1-4]]; phép gán và trạng thái ở [[v1-2-4]].
-:::
+
 :::intuition Bức tranh lớn
 Hãy hình dung một biến là ô có nhãn và quy tắc chứa dữ liệu. Ô kiểu int chỉ chứa giá trị nguyên trong miền cho phép, không chứa một chuỗi tùy ý. Khi chép một số từ ô a sang ô b, hai ô vẫn độc lập: cập nhật a sau đó không tự cập nhật b.
 :::
+
+## 1. Biến là chiếc hộp có tên
+
+Chương trình cần **nhớ** dữ liệu để dùng lại. Biến (variable) là một chiếc hộp trong bộ nhớ: có **tên** để gọi, có **kiểu** để biết chứa được gì, và bên trong có **giá trị**.
+
+```java
+int score = 8;
+```
+
+Đọc từ trái sang phải: tạo hộp chứa số nguyên (`int`), đặt tên `score`, bỏ số 8 vào.
+
+- **Khai báo** (declaration): `int score;` mới tạo hộp, chưa bỏ gì vào.
+- **Gán** (assignment): `score = 8;` bỏ giá trị vào hộp.
+- **Khởi tạo** (initialization): `int score = 8;` làm cả hai trong một dòng. Đây là cách nên dùng.
+
+Dấu `=` **không** có nghĩa là “bằng” như trong toán. Nó là mệnh lệnh: “tính vế phải, rồi cất vào hộp bên trái”. Vì vậy câu này hoàn toàn hợp lý:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int score = 8;
+        score = score + 3;
+        System.out.println(score);
+        score = 100;
+        System.out.println(score);
+    }
+}
+```
+
+```text
+11
+100
+```
+
+`score = score + 3`: lấy 8 ra, cộng 3 được 11, cất 11 vào đúng hộp đó. Số 8 cũ bị ghi đè, mất hẳn. Lần sau chỉ viết `score`, không viết lại `int`, vì hộp đã có rồi.
+
+:::wrong Khai báo hai lần cùng một tên
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        int score = 8;
+        int score = 10;
+        System.out.println(score);
+    }
+}
+```
+
+```text
+Main.java:5: error: variable score is already defined in method main(String[])
+        int score = 10;
+            ^
+1 error
+```
+`already defined` nghĩa là tên này đã được khai báo. Muốn đổi giá trị thì bỏ chữ `int` ở dòng hai.
+:::
+
 :::figure v1-3-1-h1
 Tên và kiểu không tự đổi khi gán một giá trị mới.
 :::
 
-## 1. Tạo một biến rồi dùng lại
+## 2. Chọn kiểu nào?
 
-:::definition Tạo một biến rồi dùng lại
-`int score;` báo cho Java tên và kiểu của biến (variable). Đó là **khai báo** (declaration). Lệnh `score = 8;` đặt giá trị vào biến. Viết `int score = 8;` để vừa khai báo vừa cho giá trị đầu tiên, gọi là **khởi tạo** (initialization).
+Khi mới học, bốn kiểu này đủ cho gần hết bài tập:
 
-Bạn có thể đổi số đang lưu, nhưng một ô đã khai báo là `int` không thể nhận văn bản.
-:::
+| Kiểu | Chứa | Ví dụ | Dùng cho |
+|---|---|---|---|
+| `int` | số nguyên | `42` | đếm, số lượng, tuổi |
+| `double` | số có phần lẻ | `3.14` | điểm trung bình, cân nặng |
+| `boolean` | đúng hoặc sai | `true` | trạng thái: đã trả tiền chưa? |
+| `String` | chuỗi chữ | `"An"` | tên, địa chỉ |
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int students = 45;
+        double average = 7.25;
+        boolean passed = true;
+        char grade = 'B';
+        String name = "Tuan";
+        System.out.println(name + " | si so " + students + " | TB " + average);
+        System.out.println("Dat: " + passed + " | hang " + grade);
+    }
+}
+```
+
+```text
+Tuan | si so 45 | TB 7.25
+Dat: true | hang B
+```
+
+Để ý dấu nháy: `'B'` nháy đơn là **một** ký tự (`char`), `"Tuan"` nháy kép là chuỗi (`String`).
+
+Java có đúng **tám kiểu nguyên thủy** (primitive type). Bảng để tra:
+
+| Kiểu | Kích thước | Khoảng giá trị |
+|---|---|---|
+| `byte` | 8 bit | −128 đến 127 |
+| `short` | 16 bit | −32 768 đến 32 767 |
+| `int` | 32 bit | khoảng −2,1 tỷ đến 2,1 tỷ |
+| `long` | 64 bit | khoảng ±9,2 tỷ tỷ |
+| `float` | 32 bit | số thực, đúng khoảng 7 chữ số |
+| `double` | 64 bit | số thực, đúng khoảng 15 chữ số |
+| `char` | 16 bit | một đơn vị ký tự, mã 0 đến 65 535 |
+| `boolean` | không quy định | `true`, `false` |
+
+`String` viết hoa chữ S và **không** nằm trong tám kiểu này. Nó là một lớp, học ở [[v1-3-3]].
+
 :::figure v1-3-1-h2
 String không có trong ba nhóm nguyên thủy này.
 :::
 
-## 2. Dùng kiểu nào để lưu dữ liệu?
+## 3. Java giữ kiểu rất chặt
 
-:::definition Dùng kiểu nào để lưu dữ liệu?
-Hãy bắt đầu với `int` cho số đếm, `double` cho số đo có phần lẻ và `boolean` cho câu trả lời đúng hoặc sai. Khi cần tra giới hạn, Java có tám kiểu nguyên thủy (primitive types).
+Hộp đã khai báo kiểu nào thì chỉ nhận giá trị kiểu đó:
 
-| Kiểu | Dùng để lưu | Giới hạn hoặc độ rộng |
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        int age = "hai muoi";
+        int price = 12.5;
+        System.out.println(age + price);
+    }
+}
+```
+
+```text
+Main.java:4: error: incompatible types: String cannot be converted to int
+        int age = "hai muoi";
+                  ^
+Main.java:5: error: incompatible types: possible lossy conversion from double to int
+        int price = 12.5;
+                    ^
+2 errors
+```
+
+Hai lỗi, hai lý do:
+
+- `String cannot be converted to int`: chữ không thể biến thành số.
+- `possible lossy conversion from double to int`: bỏ 12.5 vào hộp số nguyên sẽ mất phần .5, nên Java bắt bạn xác nhận.
+
+Đây là điểm mạnh: lỗi bị bắt **trước khi chạy**, không phải lúc khách đang dùng.
+
+Về cách viết số trực tiếp trong code (literal): số nguyên mặc định là `int`, số có dấu chấm mặc định là `double`. Số nguyên quá 2,1 tỷ phải thêm chữ `L`: `3000000000L`. Có thể thêm gạch dưới cho dễ đọc: `1_000_000`.
+
+## 4. Phải bỏ giá trị vào trước khi đọc
+
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        int total;
+        System.out.println(total);
+    }
+}
+```
+
+```text
+Main.java:5: error: variable total might not have been initialized
+        System.out.println(total);
+                           ^
+1 error
+```
+
+Biến khai báo trong `main` **không** tự có số 0. Đọc một hộp chưa bỏ gì vào là lỗi biên dịch. Cách tránh: luôn khởi tạo ngay khi khai báo.
+
+(Phần tử mảng và trường của đối tượng thì có giá trị mặc định. Bạn sẽ gặp ở chương 7 và 8.)
+
+## 5. Chép giá trị, không phải nối hai hộp
+
+Gán biến này cho biến kia là **chép giá trị tại thời điểm đó**. Sau đó hai hộp không liên quan gì nhau:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int a = 5;
+        int b = a;
+        a = 99;
+        System.out.println("a = " + a);
+        System.out.println("b = " + b);
+    }
+}
+```
+
+```text
+a = 99
+b = 5
+```
+
+| Sau dòng | a | b |
 |---|---|---|
-| `byte` | Số nguyên nhỏ | 8 bit, −128 đến 127 |
-| `short` | Số nguyên | 16 bit, −32 768 đến 32 767 |
-| `int` | Số nguyên thường dùng | 32 bit, −2 147 483 648 đến 2 147 483 647 |
-| `long` | Số nguyên lớn | 64 bit, −9 223 372 036 854 775 808 đến 9 223 372 036 854 775 807 |
-| `char` | Một đơn vị mã UTF-16 | 16 bit, 0 đến 65 535 |
-| `float` | Số gần đúng | 32 bit |
-| `double` | Số gần đúng | 64 bit |
-| `boolean` | Đúng hoặc sai | `true` hoặc `false` |
+| `int a = 5;` | 5 | chưa có |
+| `int b = a;` | 5 | 5 |
+| `a = 99;` | 99 | **5** |
 
-Bit là một chữ số 0 hoặc 1 mà máy dùng để biểu diễn dữ liệu. Hai giá trị của `boolean` không cho biết nó luôn chiếm bao nhiêu bit trong bộ nhớ. `String` là lớp dùng cho văn bản, thuộc nhóm tham chiếu.
-:::
+Hiểu điều này thì đổi chỗ hai biến không còn khó. Cần một hộp tạm, giống như đổi nước giữa hai ly phải có ly thứ ba:
 
-## 3. Cách viết số và chữ trong code
+```java run
+public class Main {
 
-:::definition Cách viết số và chữ trong code
-`8`, `8L`, `8.0` và `8.0F` là các giá trị viết trực tiếp (literal). Số nguyên thập phân bình thường dùng `int`. Thêm `L` để chỉ `long`. Số có dấu chấm mặc định là `double`, thêm `F` nếu muốn `float`. Dùng nháy đơn cho `'A'` và nháy kép cho `"An"`.
+    public static void main(String[] args) {
+        int x = 1;
+        int y = 2;
+        int temp = x;
+        x = y;
+        y = temp;
+        System.out.println(x + " " + y);
+    }
+}
+```
 
-Để tính tiền chính xác, có thể chọn đơn vị nhỏ nhất và lưu số nguyên. `BigDecimal` cũng dùng cho số thập phân chính xác, bạn chưa cần học sâu ở bài này.
-:::
+```text
+2 1
+```
 
-## 4. Tên nào giúp bạn đọc lại bài?
+Nếu viết thẳng `x = y; y = x;` thì cả hai đều thành 2, vì giá trị cũ của `x` đã bị ghi đè trước khi kịp cất.
 
-:::definition Tên nào giúp bạn đọc lại bài?
-`totalMinutes` gợi cả ý nghĩa lẫn đơn vị. Tên biến và phương thức thường bắt đầu bằng chữ thường, tên lớp bắt đầu bằng chữ hoa. Đó là quy ước giúp dễ đọc. Dùng từ khóa hoặc chỉ riêng `_` làm tên lại là lỗi trong Java 21.
-
-`final int MAX_ITEMS = 100;` đặt giới hạn một lần, không cho gán lại. Nếu `final` dùng với một mảng, bạn vẫn có thể sửa phần tử, chỉ không thể đổi biến sang mảng khác.
-:::
-
-## 5. Chưa gán thì có sẵn số 0 không?
-
-:::definition Chưa gán thì có sẵn số 0 không?
-Với biến khai báo trong `main`, bạn phải gán trước khi đọc. Trình dịch phải chắc rằng mọi đường chạy tới lần đọc đều đã gán giá trị (definite assignment). Xem thêm [[v1-6-2]].
-
-Biến của lớp hoặc đối tượng (field) và phần tử mảng được cấp giá trị mặc định. Số bắt đầu ở 0, `boolean` là `false`, `char` có mã 0 và tham chiếu là `null`.
-:::
-
-## 6. Tăng điểm và giới hạn của kiểu số
-
-:::definition Tăng điểm và giới hạn của kiểu số
-Khi đứng riêng, `score++` và `++score` đều tăng một. Khi lấy kết quả để dùng, dấu tăng phía sau cho giá trị cũ, phía trước cho giá trị mới. `+=` cộng rồi gán lại, có bước đổi về kiểu biến bên trái.
-
-Số quá lớn có thể **tràn** (overflow) mà không báo lỗi. Muốn nhân hai số lớn bằng `long`, hãy đổi ít nhất một số sang `long` trước khi nhân.
-:::
-
-## Quy tắc và vì sao đúng
-
-:::theorem Gán giá trị nguyên thủy tạo hai biến độc lập
-**Điều kiện.** a và b là biến nguyên thủy; a đã có giá trị và phép gán b=a hợp lệ về kiểu trong miền đang xét.
-
-**Kết luận.** b nhận bản sao giá trị hiện tại của a. Gán lại a sau đó không tự đổi b; phép gán không tạo quan hệ “b luôn bằng a”.
-
-**Nếu bỏ điều kiện.** Với hai biến tham chiếu cùng mảng, phép gán vẫn sao chép giá trị, nhưng hai giá trị tham chiếu cùng trỏ một đối tượng. Sửa phần tử qua a khi ấy có thể được quan sát qua b.
-:::
-:::proof Giải thích quy tắc
-Phép gán chép một giá trị ở thời điểm lệnh chạy. Giá trị nguyên thủy không chứa một đối tượng dùng chung, nên hai ô biến không có cơ chế cập nhật lẫn nhau.
-:::
 :::figure v1-3-1-h3
 b nhận bản sao của a tại lúc gán. Khi a đổi từ 4 sang 9, b vẫn là 4; đây không phải một công thức tự cập nhật.
 :::
 
-## Quy trình áp dụng
+## 6. Viết gọn: +=, ++, --
 
-:::strategy Các bước
-1. Xác định miền giá trị và đơn vị từ IPO.
-2. Chọn kiểu đủ miền và tên diễn đạt đúng vai trò.
-3. Khai báo, gán giá trị rồi mới đọc biến cục bộ.
-4. Vết từng phép cập nhật; tách giá trị biểu thức khỏi giá trị biến nếu có ++ hoặc --.
-5. Kiểm cả phép toán trung gian, các biên lớn và yêu cầu độ chính xác.
-:::
+| Viết gọn | Tương đương |
+|---|---|
+| `x += 5;` | `x = x + 5;` |
+| `x -= 5;` | `x = x - 5;` |
+| `x *= 2;` | `x = x * 2;` |
+| `x++;` | `x = x + 1;` |
+| `x--;` | `x = x - 1;` |
+
+Đứng riêng một dòng thì `x++` và `++x` giống nhau. Khác nhau khi nằm **trong** một biểu thức:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int a = 5;
+        int b = a++;
+        int c = 5;
+        int d = ++c;
+        System.out.println("a=" + a + " b=" + b);
+        System.out.println("c=" + c + " d=" + d);
+    }
+}
+```
+
+```text
+a=6 b=5
+c=6 d=6
+```
+
+- `a++`: đưa giá trị **cũ** (5) ra dùng, rồi mới tăng. Vậy `b = 5`.
+- `++c`: tăng **trước**, rồi đưa giá trị mới (6) ra. Vậy `d = 6`.
+
+Đề trắc nghiệm rất thích chỗ này. Khi tự viết code thì để `x++` riêng một dòng cho khỏi nhầm.
+
+## 7. Số quá lớn thì tràn
+
+`int` chỉ chứa tới 2 147 483 647. Cộng thêm 1 không báo lỗi mà **quay vòng** về số âm nhỏ nhất, như công tơ mét xe máy nhảy từ 99999 về 00000:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int max = 2_147_483_647;
+        System.out.println(max + 1);
+        int days = 1_000_000 * 3_000;
+        System.out.println(days);
+        long ok = 1_000_000L * 3_000;
+        System.out.println(ok);
+    }
+}
+```
+
+```text
+-2147483648
+-1294967296
+3000000000
+```
+
+Đây gọi là **tràn số** (overflow). Chỉ dùng `long` cho biến nhận là chưa đủ: `long x = 1_000_000 * 3_000;` vẫn sai, vì hai số `int` nhân với nhau đã tràn **trước** khi cất vào `long`. Phải thêm `L` vào một số trong phép nhân.
+
 :::figure v1-3-1-h4
 Phải xem phép tính trung gian, không chỉ kiểu biến nhận cuối.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## 8. Đặt tên và hằng số
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+Tên biến bắt đầu bằng chữ thường, các từ sau viết hoa chữ đầu: `totalPrice`, `studentCount`. Tên phải nói được bên trong chứa gì: `minutes` tốt hơn `m`. Không bắt đầu bằng chữ số, không có dấu cách, không trùng từ khóa như `class`, `int`.
+
+Giá trị không bao giờ đổi thì thêm `final` và viết HOA:
+
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        final double VAT = 0.1;
+        VAT = 0.08;
+        System.out.println(VAT);
+    }
+}
+```
+
+```text
+Main.java:5: error: cannot assign a value to final variable VAT
+        VAT = 0.08;
+        ^
+1 error
+```
+
+`final` khóa hộp sau lần gán đầu tiên. Nhờ vậy không ai vô tình đổi thuế suất giữa chương trình.
+
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Sai:** String là kiểu nguyên thủy thứ chín. **Đúng:** String là lớp và là kiểu tham chiếu.
+- **Sai:** Biến số khai báo trong `main` tự có sẵn số 0. **Đúng:** Bạn phải gán cho biến đó một giá trị trước khi đọc.
+- **Sai:** Cứ lưu kết quả vào `long` là tránh được tràn số. **Đúng:** Đổi một bên sang `long` trước khi nhân và kiểm xem tích có vừa kiểu này không.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Khai báo / khởi tạo | Giới thiệu biến / gán giá trị ban đầu. |
+| final / immutable | Không gán lại biến / đối tượng không đổi nội dung. |
+| int / long | 32 bit / 64 bit có dấu chấm phẩy cả hai đều có thể tràn. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Chọn kiểu và literal {level=2 dang=D1}
 Lưu số lượt 12, tổng lớn 3000000000, nhiệt độ 23,5 và cờ đã xong.
 
-```java
-int count = 12;
+```java run
+public class Main {
 
-long total = 3000000000L;
-
-double temp = 23.5;
-
-boolean done = true;
-
-System.out.print(count + " " + total + " " + temp + " " + done);
+    public static void main(String[] args) {
+        int count = 12;
+        long total = 3000000000L;
+        double temp = 23.5;
+        boolean done = true;
+        System.out.print(count + " " + total + " " + temp + " " + done);
+    }
+}
 ```
 
 :::solution
+```text
+12 3000000000 23.5 true
+```
+
 **Nhận dạng.** Chọn theo dữ liệu cần lưu.
 
 **Giải.**
@@ -193,20 +433,27 @@ System.out.print(count + " " + total + " " + temp + " " + done);
 :::
 
 :::
+
 :::example Ví dụ 2 — Khai báo rồi cập nhật {level=2 dang=D2}
 count ban đầu là 4, thêm 3 rồi giảm 1.
 
-```java
-int count = 4;
+```java run
+public class Main {
 
-count = count + 3;
-
-count--;
-
-System.out.print(count);
+    public static void main(String[] args) {
+        int count = 4;
+        count = count + 3;
+        count--;
+        System.out.print(count);
+    }
+}
 ```
 
 :::solution
+```text
+6
+```
+
 **Nhận dạng.** Cộng rồi giảm.
 
 **Giải.**
@@ -220,19 +467,27 @@ System.out.print(count);
 :::
 
 :::
+
 :::example Ví dụ 3 — Hai biến nguyên thủy {level=2 dang=D3}
 Thực hiện a=6, b=a rồi a=10.
 
-```java
-int a = 6,
-    b = a;
+```java run
+public class Main {
 
-a = 10;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 6,
+            b = a;
+        a = 10;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+10 6
+```
+
 **Nhận dạng.** Hai biến số giữ hai bản riêng.
 
 **Giải.**
@@ -246,16 +501,28 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 4 — Đọc biến cục bộ chưa gán {level=2 dang=D4}
 Biến cục bộ n chưa khởi tạo có tự được đọc như số 0 không?
 
-```java
-int n;
+```java bad
+public class Main {
 
-System.out.print(n);
+    public static void main(String[] args) {
+        int n;
+        System.out.print(n);
+    }
+}
 ```
 
 :::solution
+```text
+Main.java:5: error: variable n might not have been initialized
+        System.out.print(n);
+                         ^
+1 error
+```
+
 **Nhận dạng.** Tìm lần đầu đọc biến.
 
 **Giải.**
@@ -269,16 +536,28 @@ System.out.print(n);
 :::
 
 :::
+
 :::example Ví dụ 5 — Gán lại final {level=2 dang=D5}
 Khai báo final limit=5 rồi cố gán limit=6.
 
-```java
-final int limit = 5;
+```java bad
+public class Main {
 
-limit = 6;
+    public static void main(String[] args) {
+        final int limit = 5;
+        limit = 6;
+    }
+}
 ```
 
 :::solution
+```text
+Main.java:5: error: cannot assign a value to final variable limit
+        limit = 6;
+        ^
+1 error
+```
+
 **Nhận dạng.** Tìm dấu hiệu cấm gán lại.
 
 **Giải.**
@@ -292,16 +571,25 @@ limit = 6;
 :::
 
 :::
+
 :::example Ví dụ 6 — Tràn tại cực đại int {level=2 dang=D6}
 Cộng 1 vào Integer.MAX_VALUE.
 
-```java
-int x = Integer.MAX_VALUE;
+```java run
+public class Main {
 
-System.out.print(x + 1);
+    public static void main(String[] args) {
+        int x = Integer.MAX_VALUE;
+        System.out.print(x + 1);
+    }
+}
 ```
 
 :::solution
+```text
+-2147483648
+```
+
 **Nhận dạng.** Đang ở số lớn nhất có thể giữ.
 
 **Giải.**
@@ -315,20 +603,28 @@ System.out.print(x + 1);
 :::
 
 :::
+
 :::example Ví dụ 7 — Nâng kiểu trước phép nhân {level=3 dang=D7}
 So long a=50000*50000 với long b=50000L*50000.
 
-```java
-long a = 50000 * 50000;
+```java run
+public class Main {
 
-long b = 50000L * 50000;
-
-System.out.println(a);
-
-System.out.print(b);
+    public static void main(String[] args) {
+        long a = 50000 * 50000;
+        long b = 50000L * 50000;
+        System.out.println(a);
+        System.out.print(b);
+    }
+}
 ```
 
 :::solution
+```text
+-1794967296
+2500000000
+```
+
 **Nhận dạng.** Kiểu của phép nhân được chọn trước khi lưu kết quả.
 
 **Giải.**
@@ -343,48 +639,127 @@ System.out.print(b);
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** String là kiểu nguyên thủy thứ chín. **Đúng:** String là lớp và là kiểu tham chiếu.
-- **Sai:** Biến số khai báo trong `main` tự có sẵn số 0. **Đúng:** Bạn phải gán cho biến đó một giá trị trước khi đọc.
-- **Sai:** Cứ lưu kết quả vào `long` là tránh được tràn số. **Đúng:** Đổi một bên sang `long` trước khi nhân và kiểm xem tích có vừa kiểu này không.
+:::strategy Các bước
+1. Xác định miền giá trị và đơn vị từ IPO.
+2. Chọn kiểu đủ miền và tên diễn đạt đúng vai trò.
+3. Khai báo, gán giá trị rồi mới đọc biến cục bộ.
+4. Vết từng phép cập nhật; tách giá trị biểu thức khỏi giá trị biến nếu có ++ hoặc --.
+5. Kiểm cả phép toán trung gian, các biên lớn và yêu cầu độ chính xác.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Khai báo / khởi tạo | Giới thiệu biến / gán giá trị ban đầu. |
-| final / immutable | Không gán lại biến / đối tượng không đổi nội dung. |
-| int / long | 32 bit / 64 bit có dấu chấm phẩy cả hai đều có thể tràn. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-3-2]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Thẻ học sinh {level=1}
+Khai báo biến lưu họ tên, tuổi, chiều cao (mét), có phải đoàn viên không. In mỗi thứ một dòng.
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        String name = "Nguyen Van An";
+        int age = 19;
+        double height = 1.72;
+        boolean member = true;
+        System.out.println("Ten: " + name);
+        System.out.println("Tuoi: " + age);
+        System.out.println("Cao: " + height);
+        System.out.println("Doan vien: " + member);
+    }
+}
+```
+
+```text
+Ten: Nguyen Van An
+Tuoi: 19
+Cao: 1.72
+Doan vien: true
+```
+
+Chiều cao dùng `double` vì có phần lẻ. Dùng dấu chấm `1.72`, không dùng dấu phẩy.
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Đoán rồi kiểm {level=2}
+Không chạy máy, ghi giá trị cuối của `a`, `b`, `c`:
 
-:::formulas Tra nhanh
-| Nội dung | Quy tắc |
-|---|---|
-| byte, short, int, long | Số nguyên có dấu 8, 16, 32, 64 bit |
-| char | 0..65535; một đơn vị mã UTF-16 |
-| float, double | Số dấu phẩy động gần đúng 32, 64 bit |
-| boolean | true hoặc false |
-| Biến cục bộ | Gán trước khi đọc |
-| Cập nhật | Phân biệt giá trị của x++ và ++x khi dùng trong biểu thức |
+```java
+int a = 3;
+
+int b = a;
+
+a += 4;
+
+b = a++;
+
+int c = a - b;
+```
+
+:::hint
+Lập bảng ba cột, mỗi dòng code một hàng. Cẩn thận ở `b = a++`.
 :::
 
-## Thuật ngữ Anh–Việt
+:::solution
+| Sau dòng | a | b | c |
+|---|---|---|---|
+| `int a = 3;` | 3 | | |
+| `int b = a;` | 3 | 3 | |
+| `a += 4;` | 7 | 3 | |
+| `b = a++;` | 8 | 7 | |
+| `int c = a - b;` | 8 | 7 | 1 |
 
-| English | Tiếng Việt |
-|---|---|
-| primitive type | kiểu nguyên thủy |
-| variable | biến |
-| declaration | khai báo |
-| initialization | khởi tạo |
-| literal | giá trị viết trực tiếp |
-| overflow | tràn số |
-| definite assignment | chắc chắn đã gán |
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int a = 3;
+        int b = a;
+        a += 4;
+        b = a++;
+        int c = a - b;
+        System.out.println(a + " " + b + " " + c);
+    }
+}
+```
+
+```text
+8 7 1
+```
+:::
+:::
+
+:::exercise Bài 3. Giây trong một năm {level=2}
+Tính số mili giây trong 365 ngày. Nếu ra số âm hoặc số lạ thì giải thích và sửa.
+
+:::hint
+365 × 24 × 60 × 60 × 1000 là hơn 31 tỷ. `int` chứa được bao nhiêu?
+:::
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int wrong = 365 * 24 * 60 * 60 * 1000;
+        long right = 365L * 24 * 60 * 60 * 1000;
+        System.out.println(wrong);
+        System.out.println(right);
+    }
+}
+```
+
+```text
+1471228928
+31536000000
+```
+
+Chữ `L` đặt ở số **đầu tiên**. Java nhân từ trái sang phải, nên đặt `L` ở cuối thì phần đầu có thể đã tràn rồi.
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -435,6 +810,51 @@ Phép nhân đã diễn ra trước. Cần dùng `50000L` ngay trong phép tính
 Từ khóa `final` ngăn việc gán lại.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Nội dung | Quy tắc |
+|---|---|
+| byte, short, int, long | Số nguyên có dấu 8, 16, 32, 64 bit |
+| char | 0..65535; một đơn vị mã UTF-16 |
+| float, double | Số dấu phẩy động gần đúng 32, 64 bit |
+| boolean | true hoặc false |
+| Biến cục bộ | Gán trước khi đọc |
+| Cập nhật | Phân biệt giá trị của x++ và ++x khi dùng trong biểu thức |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| primitive type | kiểu nguyên thủy |
+| variable | biến |
+| declaration | khai báo |
+| initialization | khởi tạo |
+| literal | giá trị viết trực tiếp |
+| overflow | tràn số |
+| definite assignment | chắc chắn đã gán |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Gán giá trị nguyên thủy tạo hai biến độc lập
+**Điều kiện.** a và b là biến nguyên thủy; a đã có giá trị và phép gán b=a hợp lệ về kiểu trong miền đang xét.
+
+**Kết luận.** b nhận bản sao giá trị hiện tại của a. Gán lại a sau đó không tự đổi b; phép gán không tạo quan hệ “b luôn bằng a”.
+
+**Nếu bỏ điều kiện.** Với hai biến tham chiếu cùng mảng, phép gán vẫn sao chép giá trị, nhưng hai giá trị tham chiếu cùng trỏ một đối tượng. Sửa phần tử qua a khi ấy có thể được quan sát qua b.
+:::
+
+:::proof Giải thích quy tắc
+Phép gán chép một giá trị ở thời điểm lệnh chạy. Giá trị nguyên thủy không chứa một đối tượng dùng chung, nên hai ô biến không có cơ chế cập nhật lẫn nhau.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Token ở [[v1-1-4]]; phép gán và trạng thái ở [[v1-2-4]].
 :::
 
 ## Nguồn đối chiếu

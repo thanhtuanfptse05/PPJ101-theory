@@ -65,107 +65,297 @@ Mỗi lần gọi phương thức, các tham số và biến cục bộ của l�
 - Phân biệt đổi tham chiếu và sửa đối tượng được trỏ tới.
 :::
 
-:::recall Dùng lại kiến thức
-Ôn mô hình máy ở [[v1-3-5]] và cách khai báo/gọi phương thức ở [[v1-6-1]].
-:::
-
 :::intuition Bức tranh lớn
 Bạn đưa cho người khác một bản sao địa chỉ nhà. Họ có thể tới đúng căn nhà và sửa đồ bên trong. Nhưng nếu họ đổi địa chỉ ghi trên bản sao của họ, tờ địa chỉ bạn giữ không tự đổi. Tham chiếu tới đối tượng cũng cần đọc theo hai việc khác nhau như thế.
 :::
+
+## 1. Tham số là bản sao
+
+Khi gọi `f(n)`, máy lấy **giá trị** của `n`, chép vào hộp tham số của `f`. Từ đó hai hộp không liên quan nhau.
+
+```java run
+public class Main {
+
+    static void addOne(int x) {
+        x = x + 1;
+        System.out.println("  trong ham: x = " + x);
+    }
+
+    public static void main(String[] args) {
+        int n = 5;
+        addOne(n);
+        System.out.println("ngoai ham: n = " + n);
+    }
+}
+```
+
+```text
+  trong ham: x = 6
+ngoai ham: n = 5
+```
+
+Kể cả đặt trùng tên `n` cho tham số thì vẫn là hai hộp khác nhau, nằm trên hai khung khác nhau.
+
+Cơ chế này là **truyền theo giá trị** (pass by value). Java chỉ có đúng một kiểu truyền này.
 
 :::figure v1-6-2-h1
 n ở main và x ở inc là hai chỗ chứa; x tăng không tự làm n tăng.
 :::
 
-## 1. Pass-by-value
+## 2. Muốn nhận thay đổi thì phải trả về và gán lại
 
-:::definition Pass-by-value
-Gọi f(n) trước hết tính giá trị của n rồi sao chép vào tham số của f. Với int, đó là con số; với String hoặc mảng, đó là giá trị tham chiếu. Cơ chế này gọi là truyền theo giá trị (pass-by-value). Java không đưa nguyên biến của main cho phương thức gán lại. Vì thế không gọi cơ chế truyền mảng là “truyền tham chiếu”; nó vẫn sao chép một giá trị, chỉ khác giá trị ấy là tham chiếu.
-:::
+```java run
+public class Main {
+
+    static int addOne(int x) {
+        return x + 1;
+    }
+
+    public static void main(String[] args) {
+        int n = 5;
+        addOne(n);
+        System.out.println("Goi khong nhan : " + n);
+        n = addOne(n);
+        System.out.println("Goi va gan lai : " + n);
+    }
+}
+```
+
+```text
+Goi khong nhan : 5
+Goi va gan lai : 6
+```
+
+Dòng đầu tiên gọi xong thì số 6 bị vứt đi. Đây là lỗi rất khó thấy vì máy không báo gì. Kết quả trả về chỉ có tác dụng khi bạn **làm gì đó với nó**: gán, in, hoặc dùng trong phép tính.
+
+## 3. Phạm vi: biến sống ở đâu
+
+Phạm vi (scope) là vùng code nhìn thấy được một biến. Quy tắc: từ chỗ khai báo tới dấu `}` đóng khối chứa nó.
+
+```java bad
+public class Main {
+
+    static void work() {
+        int secret = 42;
+    }
+
+    public static void main(String[] args) {
+        work();
+        System.out.println(secret);
+    }
+}
+```
+
+```text
+Main.java:9: error: cannot find symbol
+        System.out.println(secret);
+                           ^
+  symbol:   variable secret
+  location: class Main
+1 error
+```
+
+`secret` chỉ tồn tại trong `work`. Phương thức này không thấy biến của phương thức kia. Muốn đưa dữ liệu qua lại thì dùng **tham số** (vào) và **return** (ra).
+
+Khối `if`, `for` cũng có phạm vi riêng:
+
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        int score = 8;
+        if (score >= 5) {
+            String msg = "Dat";
+        }
+        System.out.println(msg);
+    }
+}
+```
+
+```text
+Main.java:8: error: cannot find symbol
+        System.out.println(msg);
+                           ^
+  symbol:   variable msg
+  location: class Main
+1 error
+```
+
+Cần dùng `msg` sau `if` thì khai báo trước `if`.
 
 :::figure v1-6-2-h2
 Tên x xuất hiện ở hai khung không biến chúng thành một biến chung.
 :::
 
-## 2. Frame và thứ tự trả về
+## 4. Biến chung của lớp
 
-:::definition Frame và thứ tự trả về
-Mỗi lời gọi có thể hình dung một tờ ghi việc riêng: tham số đang nhận gì, biến cục bộ là gì và sẽ quay về dòng nào. Tờ đó gọi là khung lời gọi (stack frame). main chờ phương thức làm xong; return gửi kết quả về rồi khung của lần gọi ấy kết thúc. Hai phương thức cùng có biến x vẫn là hai biến khác nhau. Đây là mô hình để đọc mã, không khẳng định JIT đặt mọi biến ở một vị trí vật lý cố định.
-:::
+Biến khai báo ngoài mọi phương thức, có `static`, được mọi phương thức trong lớp nhìn thấy:
 
-## 3. Phạm vi lexical
+```java run
+public class Main {
 
-:::definition Phạm vi lexical
-Biến khai báo trong một khối chỉ dùng được từ chỗ khai báo tới cuối khối đó. Vùng mã có thể dùng tên biến gọi là phạm vi (scope). Phương thức này không tự đọc được local của phương thức khác. Một local có thể che field cùng tên; nhưng không được khai báo lại local cùng tên trong khối lồng khi phạm vi cũ còn chồng lên. Trước lúc đọc, biến local cũng phải được gán giá trị.
-:::
+    static int counter = 0;
 
-## 4. Return, kiểu và đường đi
+    static void click() {
+        counter++;
+    }
 
-:::definition Return, kiểu và đường đi
-return kèm giá trị kết thúc lời gọi hiện tại và gửi giá trị tương thích với kiểu trả về. Trong void dùng return; nếu muốn dừng sớm mà không gửi giá trị. Return không tự kết thúc mọi phương thức phía ngoài; caller còn có thể làm tiếp. Nếu main bỏ kết quả trả về thì biến main vẫn không đổi. Phương thức còn có thể trả một tham chiếu để caller dùng đối tượng đó.
-:::
+    public static void main(String[] args) {
+        click();
+        click();
+        int counter = 100;
+        System.out.println("bien rieng: " + counter);
+        System.out.println("bien chung: " + Main.counter);
+    }
+}
+```
 
-## 5. Aliasing và tác dụng phụ
+```text
+bien rieng: 100
+bien chung: 2
+```
 
-:::definition Aliasing và tác dụng phụ
-Nếu a và p cùng trỏ tới một mảng, p[0]=9 sửa chính ô dữ liệu mà a cũng nhìn thấy. Nhưng p=new int[]{5} chỉ chuyển biến p sang mảng khác; a vẫn trỏ mảng cũ. Nhiều tham chiếu chung một đích gọi là aliasing. String bất biến nên gán chuỗi mới qua tham số không sửa chữ của đối tượng cũ. Khi viết phương thức, nói rõ nó có sửa dữ liệu chung hay chỉ tạo kết quả mới.
-:::
+Khi biến riêng trùng tên, nó **che** biến chung (shadowing). Viết `Main.counter` để chỉ rõ biến chung.
 
-## Điều cần nhớ khi viết mã
+Đừng lạm dụng biến chung. Phương thức lén đọc và sửa biến chung thì rất khó đoán kết quả. Đa số trường hợp, tham số và `return` là đủ.
 
-:::theorem Gán lại tham số không gán lại biến của main
-**Cần thỏa những gì?** Đang xét phép gán vào tham số riêng của lời gọi, không phải sửa đối tượng chung; caller không tự gán kết quả và không có thao tác khác đổi biến ấy.
+## 5. Mảng: hàm sửa được bên trong
 
-**Khi đó điều gì xảy ra?** Biến của caller giữ giá trị cũ sau lời gọi. Tham số có thể đã đổi trong khung của nó, nhưng đó là chỗ chứa khác.
+Với mảng, thứ được chép là **mũi tên**, nên hàm đi tới đúng mảng thật:
 
-**Nếu viết khác đi.** p[0]=9 đi theo tham chiếu để sửa mảng chung nên caller có thể thấy thay đổi. Đó không phải cùng hành động với p=new int[]{9}.
-:::
+```java run
+import java.util.Arrays;
 
-:::proof Giải thích quy tắc
-Hai chỗ chứa có thể ban đầu giữ cùng một con số hoặc cùng một tham chiếu. Ghi vào chỗ chứa thứ hai không ghi vào chỗ thứ nhất. Nếu cả hai giữ địa chỉ của cùng đối tượng, đi theo địa chỉ để sửa dữ liệu lại là câu chuyện khác.
-:::
+public class Main {
+
+    static void doubleAll(int[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = arr[i] * 2;
+        }
+    }
+
+    static void replace(int[] arr) {
+        arr = new int[] { 0, 0, 0 };
+    }
+
+    public static void main(String[] args) {
+        int[] data = { 1, 2, 3 };
+        doubleAll(data);
+        System.out.println("Sau doubleAll: " + Arrays.toString(data));
+        replace(data);
+        System.out.println("Sau replace  : " + Arrays.toString(data));
+    }
+}
+```
+
+```text
+Sau doubleAll: [2, 4, 6]
+Sau replace  : [2, 4, 6]
+```
+
+- `arr[i] = ...` sửa **nội dung** mảng chung → `data` đổi.
+- `arr = new ...` chỉ xoay mũi tên riêng của hàm → `data` không đổi.
+
+`doubleAll` là `void` mà vẫn có tác dụng ra bên ngoài. Thay đổi kiểu này gọi là **tác dụng phụ** (side effect), nên ghi rõ trong chú thích để người gọi biết.
 
 :::figure v1-6-2-h3
 Sửa p[0] làm mảng chung đổi, nên a cũng đọc được số 9.
 :::
 
-## Bắt tay vào bài mới
-
-:::strategy Các bước
-1. Ghi giá trị ở main trước lời gọi.
-2. Tạo một khung mới và chép giá trị từng đối số sang tham số.
-3. Mỗi dòng gán: hỏi nó sửa biến riêng hay đi theo tham chiếu sửa dữ liệu?
-4. Khi gặp return, đưa kết quả về đúng chỗ lời gọi ở main.
-5. Kiểm riêng biến caller, dữ liệu chung và biến nhận kết quả.
-:::
+`String` cũng là mũi tên, nhưng chuỗi không sửa được nội dung, nên hàm không bao giờ làm đổi được chuỗi của nơi gọi. Muốn đổi thì phải trả về chuỗi mới.
 
 :::figure v1-6-2-h4
 Gán p sang mảng mới chỉ chuyển mũi tên p; a còn chỉ vào mảng cũ.
 :::
 
-## Cùng đọc và chạy thêm ví dụ
+| Đưa vào hàm | Hàm có làm đổi được dữ liệu bên ngoài? |
+|---|---|
+| `int`, `double`, `boolean`, `char` | không |
+| `String` | không |
+| mảng, đổi `arr[i]` | **có** |
+| mảng, gán `arr = ...` | không |
+
+## 6. Return sớm: loại trường hợp xấu trước
+
+`return` thoát ngay, nên có thể xử lý các trường hợp đặc biệt ở đầu hàm, phần chính khỏi phải lồng sâu:
+
+```java run
+public class Main {
+
+    static String ticket(int age) {
+        if (age < 0) {
+            return "Tuoi sai";
+        }
+        if (age < 6) {
+            return "Mien phi";
+        }
+        if (age < 18) {
+            return "Nua gia";
+        }
+        return "Nguyen gia";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(ticket(-1));
+        System.out.println(ticket(4));
+        System.out.println(ticket(17));
+        System.out.println(ticket(30));
+    }
+}
+```
+
+```text
+Tuoi sai
+Mien phi
+Nua gia
+Nguyen gia
+```
+
+Trong phương thức `void`, viết `return;` không kèm giá trị để thoát sớm.
+
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Dễ viết nhầm:** Nói truyền mảng là Java truyền theo tham chiếu. **Nên viết:** Nói Java sao chép giá trị tham chiếu; hai biến có thể cùng trỏ một mảng.
+- **Dễ viết nhầm:** Cho rằng gán tham số sang new sẽ kéo biến caller sang theo. **Nên viết:** Tách rõ đổi biến tham số với sửa ô dữ liệu của đối tượng chung.
+- **Dễ viết nhầm:** Thấy hai biến cùng tên thì coi là cùng biến. **Nên viết:** Vẽ mỗi lời gọi một khung riêng và đặt biến đúng khung.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Rebind / mutate | Gán lại tham chiếu cục bộ / sửa nội dung đối tượng. |
+| Scope / lifetime frame | Vùng mã thấy tên / khoảng thời gian lời gọi hoạt động. |
+| Return / gán ở caller | Tạo giá trị lời gọi / ghi giá trị vào biến caller. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Tăng bản sao {level=1 dang=D1}
 Gọi inc(n) rồi in n ở main. Có dòng nào gán lại n không?
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void inc(int x) {
-    x++;
+```java run
+public class Main {
+
+    static void inc(int x) {
+        x++;
+    }
+
+    public static void main(String[] args) {
+        int n = 4;
+        inc(n);
+        System.out.print(n);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int n = 4;
-
-inc(n);
-
-System.out.print(n);
-```
 :::solution
+```text
+4
+```
+
 **Đọc từng bước.**
 
 1. n=4 được sao chép vào x của inc. x++ thành 5 trong khung inc.
@@ -181,22 +371,26 @@ Lần này main gán lại n bằng kết quả inc(n).
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int inc(int x) {
-    return x + 1;
+```java run
+public class Main {
+
+    static int inc(int x) {
+        return x + 1;
+    }
+
+    public static void main(String[] args) {
+        int n = 4;
+        n = inc(n);
+        System.out.print(n);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int n = 4;
-
-n = inc(n);
-
-System.out.print(n);
-```
 :::solution
+```text
+5
+```
+
 **Đọc từng bước.**
 
 1. inc nhận 4 và return 5.
@@ -212,22 +406,28 @@ System.out.print(n);
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int g(int x) {
-    return x + 2;
-}
+```java run
+public class Main {
 
-static int f(int x) {
-    return 2 * x;
+    static int g(int x) {
+        return x + 2;
+    }
+
+    static int f(int x) {
+        return 2 * x;
+    }
+
+    public static void main(String[] args) {
+        System.out.print(f(g(3)));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(f(g(3)));
-```
 :::solution
+```text
+10
+```
+
 **Đọc từng bước.**
 
 1. Muốn gọi f, trước hết phải có đối số: g(3) trả 5.
@@ -243,22 +443,27 @@ Có field n=9 nhưng main lại khai báo local n=3.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int n = 9;
+```java run
+public class Main {
 
-static int readField() {
-    return n;
+    static int n = 9;
+
+    static int readField() {
+        return n;
+    }
+
+    public static void main(String[] args) {
+        int n = 3;
+        System.out.print(n + "," + readField());
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int n = 3;
-
-System.out.print(n + "," + readField());
-```
 :::solution
+```text
+3,9
+```
+
 **Đọc từng bước.**
 
 1. Tên n trong main trỏ tới local 3 nên phần đầu in 3.
@@ -274,23 +479,27 @@ Truyền mảng có một ô 2 vào change. Theo dõi hai kiểu gán trong đó
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void change(int[] p) {
-    p[0] = 9;
-    p = new int[] { 5 };
+```java run
+public class Main {
+
+    static void change(int[] p) {
+        p[0] = 9;
+        p = new int[] { 5 };
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 2 };
+        change(a);
+        System.out.print(a[0]);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int[] a = { 2 };
-
-change(a);
-
-System.out.print(a[0]);
-```
 :::solution
+```text
+9
+```
+
 **Đọc từng bước.**
 
 1. p nhận bản sao tham chiếu đang trỏ cùng mảng với a. p[0]=9 sửa mảng đó.
@@ -306,21 +515,27 @@ Hàm abs trả sớm khi gặp số âm.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int abs(int x) {
-    if (x < 0) return -x;
-    return x;
+```java run
+public class Main {
+
+    static int abs(int x) {
+        if (x < 0) return -x;
+        return x;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(abs(-6));
+        System.out.print(abs(4));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.println(abs(-6));
-
-System.out.print(abs(4));
-```
 :::solution
+```text
+6
+4
+```
+
 **Đọc từng bước.**
 
 1. Với −6, nhánh x<0 đúng và return−x gửi 6 về; dòng returnx phía sau không chạy trong lần này.
@@ -336,22 +551,26 @@ System.out.print(abs(4));
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void rename(String text) {
-    text = "changed";
+```java run
+public class Main {
+
+    static void rename(String text) {
+        text = "changed";
+    }
+
+    public static void main(String[] args) {
+        String s = "ok";
+        rename(s);
+        System.out.print(s);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-String s = "ok";
-
-rename(s);
-
-System.out.print(s);
-```
 :::solution
+```text
+ok
+```
+
 **Đọc từng bước.**
 
 1. text ban đầu giữ cùng tham chiếu với s, nhưng text="changed" chỉ gán lại text.
@@ -362,46 +581,138 @@ System.out.print(s);
 
 :::
 
-## Những chỗ dễ viết sai
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Dễ viết nhầm:** Nói truyền mảng là Java truyền theo tham chiếu. **Nên viết:** Nói Java sao chép giá trị tham chiếu; hai biến có thể cùng trỏ một mảng.
-- **Dễ viết nhầm:** Cho rằng gán tham số sang new sẽ kéo biến caller sang theo. **Nên viết:** Tách rõ đổi biến tham số với sửa ô dữ liệu của đối tượng chung.
-- **Dễ viết nhầm:** Thấy hai biến cùng tên thì coi là cùng biến. **Nên viết:** Vẽ mỗi lời gọi một khung riêng và đặt biến đúng khung.
+:::strategy Các bước
+1. Ghi giá trị ở main trước lời gọi.
+2. Tạo một khung mới và chép giá trị từng đối số sang tham số.
+3. Mỗi dòng gán: hỏi nó sửa biến riêng hay đi theo tham chiếu sửa dữ liệu?
+4. Khi gặp return, đưa kết quả về đúng chỗ lời gọi ở main.
+5. Kiểm riêng biến caller, dữ liệu chung và biến nhận kết quả.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Rebind / mutate | Gán lại tham chiếu cục bộ / sửa nội dung đối tượng. |
-| Scope / lifetime frame | Vùng mã thấy tên / khoảng thời gian lời gọi hoạt động. |
-| Return / gán ở caller | Tạo giá trị lời gọi / ghi giá trị vào biến caller. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Đã hiểu dữ liệu đi vào và trở ra, bạn có thể mô tả một phương thức rõ hơn bằng hợp đồng nhỏ ở [[v1-6-3]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Đoán kết quả {level=1}
+Không chạy máy, cho biết in ra gì:
+
+```java
+static int f(int a) {
+    a = a * 2;
+    return a + 1;
+}
+
+// trong main
+int a = 3;
+
+int b = f(a);
+
+System.out.println(a + " " + b);
+```
+
+:::solution
+```java run
+public class Main {
+
+    static int f(int a) {
+        a = a * 2;
+        return a + 1;
+    }
+
+    public static void main(String[] args) {
+        int a = 3;
+        int b = f(a);
+        System.out.println(a + " " + b);
+    }
+}
+```
+
+```text
+3 7
+```
+
+`a` trong `f` là bản sao. Nó thành 6, trả về 7. `a` trong `main` vẫn là 3.
+:::
 :::
 
-## Bảng nhớ nhanh
+:::exercise Bài 2. Chuẩn hóa tên {level=2}
+Viết `static String fixName(String s)`: bỏ khoảng trắng hai đầu, chữ đầu viết hoa, còn lại viết thường. `"  tUAN "` thành `"Tuan"`. Chuỗi rỗng thì trả lại chuỗi rỗng.
 
-:::formulas Tra nhanh
-| Hành động | Ảnh hưởng |
-|---|---|
-| p=x; gọi f(p) | Sao chép giá trị đối số |
-| parameter=newObj | Chỉ đổi biến callee |
-| parameter[index]=v | Có thể sửa đối tượng chung |
-| caller=f(caller) | Caller chủ động nhận kết quả |
-| return | Kết thúc một lời gọi hiện tại |
+:::hint
+Chuỗi không tự đổi, nên mỗi bước phải gán lại. Kiểm rỗng trước khi gọi `charAt(0)` hay `substring`.
 :::
 
-## Thuật ngữ Anh–Việt
+:::solution
+```java run
+public class Main {
 
-| English | Tiếng Việt |
-|---|---|
-| pass-by-value | truyền theo giá trị |
-| stack frame | khung lời gọi |
-| scope | phạm vi tên |
-| local variable | biến cục bộ |
-| aliasing | nhiều tham chiếu chung đích |
-| early return | trả về sớm |
+    static String fixName(String s) {
+        s = s.trim();
+        if (s.isEmpty()) {
+            return s;
+        }
+        return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
+    }
+
+    public static void main(String[] args) {
+        System.out.println("[" + fixName("  tUAN ") + "]");
+        System.out.println("[" + fixName("   ") + "]");
+    }
+}
+```
+
+```text
+[Tuan]
+[]
+```
+:::
+:::
+
+:::exercise Bài 3. Hai cách tăng điểm {level=3}
+Viết `addBonus(int[] scores, int bonus)` **sửa trực tiếp** mảng, tối đa 10 điểm. Viết `withBonus(...)` **trả về mảng mới**, giữ nguyên mảng cũ. In để chứng minh sự khác nhau.
+
+:::hint
+Bản thứ hai tạo `int[] result = new int[scores.length];` rồi ghi vào `result`. `Math.min(x, 10)` cho số nhỏ hơn trong hai số.
+:::
+
+:::solution
+```java run
+import java.util.Arrays;
+
+public class Main {
+
+    static void addBonus(int[] scores, int bonus) {
+        for (int i = 0; i < scores.length; i++) {
+            scores[i] = Math.min(scores[i] + bonus, 10);
+        }
+    }
+
+    static int[] withBonus(int[] scores, int bonus) {
+        int[] result = new int[scores.length];
+        for (int i = 0; i < scores.length; i++) {
+            result[i] = Math.min(scores[i] + bonus, 10);
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 5, 9, 7 };
+        int[] b = withBonus(a, 2);
+        System.out.println("a " + Arrays.toString(a) + ", b " + Arrays.toString(b));
+        addBonus(a, 2);
+        System.out.println("a " + Arrays.toString(a));
+    }
+}
+```
+
+```text
+a [5, 9, 7], b [7, 10, 9]
+a [7, 10, 9]
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -451,6 +762,49 @@ f(x)=2*x; f(3)+f(4) bằng mấy?
 Không trong lời gọi ấy. Caller nhận kết quả rồi mới tiếp tục phần việc của caller.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Hành động | Ảnh hưởng |
+|---|---|
+| p=x; gọi f(p) | Sao chép giá trị đối số |
+| parameter=newObj | Chỉ đổi biến callee |
+| parameter[index]=v | Có thể sửa đối tượng chung |
+| caller=f(caller) | Caller chủ động nhận kết quả |
+| return | Kết thúc một lời gọi hiện tại |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| pass-by-value | truyền theo giá trị |
+| stack frame | khung lời gọi |
+| scope | phạm vi tên |
+| local variable | biến cục bộ |
+| aliasing | nhiều tham chiếu chung đích |
+| early return | trả về sớm |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Gán lại tham số không gán lại biến của main
+**Cần thỏa những gì?** Đang xét phép gán vào tham số riêng của lời gọi, không phải sửa đối tượng chung; caller không tự gán kết quả và không có thao tác khác đổi biến ấy.
+
+**Khi đó điều gì xảy ra?** Biến của caller giữ giá trị cũ sau lời gọi. Tham số có thể đã đổi trong khung của nó, nhưng đó là chỗ chứa khác.
+
+**Nếu viết khác đi.** p[0]=9 đi theo tham chiếu để sửa mảng chung nên caller có thể thấy thay đổi. Đó không phải cùng hành động với p=new int[]{9}.
+:::
+
+:::proof Giải thích quy tắc
+Hai chỗ chứa có thể ban đầu giữ cùng một con số hoặc cùng một tham chiếu. Ghi vào chỗ chứa thứ hai không ghi vào chỗ thứ nhất. Nếu cả hai giữ địa chỉ của cùng đối tượng, đi theo địa chỉ để sửa dữ liệu lại là câu chuyện khác.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn mô hình máy ở [[v1-3-5]] và cách khai báo/gọi phương thức ở [[v1-6-1]].
 :::
 
 ## Nguồn đối chiếu

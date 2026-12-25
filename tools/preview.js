@@ -36,7 +36,7 @@ const KIND = {
   summary: 'Tóm tắt 1 phút', goals: 'Mục tiêu', recall: 'Ôn lại', intuition: 'Hình dung',
   definition: 'Hiểu khái niệm', theorem: 'Khi nào dùng được?', strategy: 'Cách làm', example: 'Ví dụ',
   warning: 'Dễ nhầm', proof: 'Vì sao đúng?', note: 'Ghi chú', mnemonic: 'Mẹo nhớ',
-  formulas: 'Công thức', quiz: 'Tự kiểm tra',
+  formulas: 'Công thức', quiz: 'Tự kiểm tra', exercise: 'Bài tập', remember: 'Ghi nhớ', wrong: 'Hay viết sai',
 };
 
 /* ---------------- Front-matter ---------------- */
@@ -158,6 +158,10 @@ function makeRenderer(ctx) {
         return `<details class="solution"><summary>Xem lời giải</summary><div class="solution-body">${body()}</div></details>`;
       case 'answer':
         return `<details class="answer"><summary>Xem đáp án</summary><div class="solution-body"><p class="answer-key">Đáp án: <b>${mdInline(n.title)}</b></p>${body()}</div></details>`;
+      case 'hint':
+        return `<details class="solution hint"><summary>${mdInline(n.title || 'Gợi ý')}</summary><div class="solution-body">${body()}</div></details>`;
+      case 'deep':
+        return `<details class="deep"><summary>${mdInline(n.title)}</summary><div class="deep-body">${body()}</div></details>`;
       case 'proof':
         return `<details class="box box-proof"><summary><span class="kind">${KIND.proof}</span> ${mdInline(n.title)}</summary><div class="box-body">${body()}</div></details>`;
       default: {

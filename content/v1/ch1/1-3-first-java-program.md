@@ -48,105 +48,275 @@ Lần này lệnh đầu đã đưa vị trí in xuống hàng mới trước kh
 :::summary Tóm tắt 1 phút
 Khi đọc chương trình, tìm `main` trước. Lần theo từng lệnh, để ý cả chỗ xuống dòng. Bạn có thể viết một hóa đơn nhiều dòng chỉ với `print` và `println`.
 :::
+
 :::goals Học xong làm được
 - Tạo và chạy một tệp Java từ đầu.
 - Đoán chính xác chữ, khoảng trắng và số dòng được in.
 - Tìm lỗi thiếu dấu nháy, dấu ngoặc hoặc dấu chấm phẩy.
 :::
-:::recall Dùng lại kiến thức
-Môi trường và lệnh compile/run ở [[v1-1-2]].
-:::
+
 :::intuition Bức tranh lớn
 Mã nguồn là hướng dẫn cho người đọc và compiler; .class chứa bytecode cho JVM. Output là thứ quan sát được trong một lần chạy với input cụ thể. Đừng nhầm file class với chữ được in ra console.
 :::
+
 :::figure v1-1-3-h1
 File class và kết quả văn bản là hai sản phẩm khác nhau.
 :::
 
-## 1. Bắt đầu đọc chương trình từ đâu?
+## 1. Bộ khung của mọi chương trình
 
-:::definition Bắt đầu đọc chương trình từ đâu?
-Trong tệp `Main.java`, dòng `public class Main` đặt tên lớp chứa chương trình. Hai dấu ngoặc nhọn đánh dấu phần nằm bên trong lớp. Ở bài này hãy tìm dòng `public static void main(String[] args)` rồi đọc các lệnh bên trong cặp ngoặc của nó.
-
-`public` cho phép gọi từ bên ngoài, `static` cho phép gọi mà chưa cần tạo đối tượng, `void` nghĩa là không trả về giá trị. `main` là tên điểm bắt đầu theo mẫu Java 21 này. `String[] args` nhận các từ bạn gõ thêm khi chạy. Bạn có thể giữ nguyên cả dòng khi mới học.
-:::
-```java
-public class Demo {
+```java run
+public class Main {
 
     public static void main(String[] args) {
-        System.out.println("Chao Java");
+        System.out.println("Xin chao");
     }
 }
 ```
+
+```text
+Xin chao
+```
+
+Từng dòng trong đó nghĩa là gì:
+
+| Dòng | Ý nghĩa |
+|---|---|
+| `public class Main {` | mở một lớp tên `Main`. Mọi code Java đều nằm trong một lớp |
+| `public static void main(String[] args) {` | cửa vào. Máy luôn bắt đầu chạy từ đây |
+| `System.out.println("Xin chao");` | lệnh thật sự làm việc |
+| `}` | đóng `main` |
+| `}` | đóng lớp |
+
+Dòng `main` có nhiều từ lạ. Tạm thời **chép y nguyên**, ý nghĩa sẽ rõ dần: `public` là ai cũng gọi được, `static` là không cần tạo đối tượng (chương 8), `void` là không trả kết quả (chương 6), `String[] args` là dữ liệu truyền từ dòng lệnh.
+
+Việc của bạn lúc này chỉ là viết các lệnh **bên trong** ngoặc nhọn của `main`.
+
 :::figure v1-1-3-h2
 Đọc các khung bao nhau: main nằm trong lớp Demo; lệnh println nằm trong thân main. Thụt lề giúp nhìn, ngoặc nhọn quyết định ranh giới.
 :::
 
-## 2. Dấu nào kết thúc một lệnh?
+## 2. Máy chạy từ trên xuống
 
-:::definition Dấu nào kết thúc một lệnh?
-Dấu `;` kết thúc một lệnh in (statement). Hai dấu `{` và `}` gom nhiều lệnh thành một khối (block). Hãy thụt vào bốn khoảng trắng khi bước vào một khối để thấy lệnh nào thuộc khối nào.
+```java run
+public class Main {
 
-Chữ sau `//` tới cuối dòng là ghi chú (comment). Ghi chú dài có thể nằm giữa `/*` và `*/`. Java bỏ qua những phần này khi thực hiện lệnh. Nếu `//` nằm trong chuỗi giữa hai dấu nháy, nó vẫn là nội dung sẽ in.
-:::
+    public static void main(String[] args) {
+        System.out.println("Buoc 1: dun nuoc");
+        System.out.println("Buoc 2: cho tra");
+        System.out.println("Buoc 3: rot ra ly");
+    }
+}
+```
 
-## 3. Muốn xuống dòng ở đâu?
+```text
+Buoc 1: dun nuoc
+Buoc 2: cho tra
+Buoc 3: rot ra ly
+```
 
-:::definition Muốn xuống dòng ở đâu?
-`print` in rồi đứng tại chỗ. `println` in rồi chuyển xuống dòng kế tiếp. `println()` không có chữ trong ngoặc vẫn chuyển dòng. Muốn có khoảng trắng, gõ khoảng trắng bên trong dấu nháy.
+Mỗi **câu lệnh** (statement) kết thúc bằng dấu chấm phẩy `;`, như câu văn kết thúc bằng dấu chấm. Đổi chỗ hai lệnh là đổi kết quả.
 
-Để viết ký tự đặc biệt trong chuỗi, dùng cách viết thay thế (escape sequence). `\n` xuống dòng, `\t` nhảy đến mốc tab, `\"` tạo một dấu nháy kép và `\\` tạo một dấu gạch ngược.
-:::
+Ngoặc nhọn `{ }` gom nhiều lệnh thành một **khối** (block), luôn đi theo cặp. Mỗi khi vào một khối, thụt vào 4 dấu cách. Máy không cần thụt lề, nhưng mắt người cần: thụt đúng thì nhìn là biết thiếu ngoặc ở đâu.
 
-## 4. Sau khi lưu, làm gì tiếp?
+Java phân biệt chữ hoa và chữ thường: `System` khác `system`, `main` khác `Main`.
 
-:::definition Sau khi lưu, làm gì tiếp?
-Ở thư mục chứa tệp, dùng `javac Main.java` để dịch mã nguồn (compile). Nếu không có lỗi, chạy `java Main` để thực hiện chương trình (run). Nếu đổi tên lớp thành `Demo`, hãy đổi tên tệp và cả hai lệnh cho khớp.
+## 3. print và println
 
-Khi máy báo lỗi, đọc dòng đầu tiên và kiểm tra cả dòng ngay phía trên. Thiếu dấu kết thúc ở dòng trước có thể làm Java thắc mắc ở dòng kế tiếp. Sửa, lưu và dịch lại trước khi chạy.
-:::
+- `println` in xong thì **xuống dòng** (ln = line).
+- `print` in xong thì **đứng yên**, lần in sau nối tiếp.
 
-## Quy tắc và vì sao đúng
+```java run
+public class Main {
 
-:::theorem Thứ tự lệnh trong khối main
-**Điều kiện.** Một luồng, không nhánh/lặp; mỗi lệnh trước hoàn tất bình thường, không ném ngoại lệ.
+    public static void main(String[] args) {
+        System.out.print("Ca phe");
+        System.out.print(" sua");
+        System.out.println(" da");
+        System.out.println("Dong moi");
+        System.out.println();
+        System.out.println("Sau mot dong trong");
+    }
+}
+```
 
-**Kết luận.** Các lệnh thực hiện theo thứ tự viết. Ghép những gì mỗi lệnh in theo thứ tự ấy, kể cả khoảng trắng và ký tự xuống dòng.
+```text
+Ca phe sua da
+Dong moi
 
-**Nếu bỏ điều kiện.** Nếu lệnh trước ném ngoại lệ, lệnh sau có thể không được chạy. Khi có rẽ nhánh, phải theo đường điều khiển chứ không chỉ đọc từ trên xuống.
-:::
-:::proof Giải thích quy tắc
-Mỗi lần in xong, máy đi tiếp từ đúng vị trí mà lần in trước để lại. Đây là lý do bạn cần theo dõi cả chỗ xuống dòng.
-:::
+Sau mot dong trong
+```
+
+Để ý dấu cách trong `" sua"`. Máy không tự thêm dấu cách, muốn có thì phải tự gõ vào trong nháy.
+
 :::figure v1-1-3-h3
 Theo dõi con trỏ để thấy kết quả là AB rồi C ở dòng mới.
 :::
 
-## Quy trình áp dụng
+## 4. Ghép chữ với số
 
-:::strategy Các bước
-1. Lưu Demo.java UTF-8 và khung main chuẩn.
-2. Mỗi câu lệnh làm một việc; dùng ngoặc và thụt lề rõ.
-3. Dự đoán kết quả trên giấy, ghi cả dấu cách và xuống dòng.
-4. Biên dịch, sửa lỗi đầu tiên rồi biên dịch lại.
-5. Chạy tên lớp, so kết quả mong đợi với thực tế và lưu nguồn, lệnh, kết quả.
+Chữ nằm trong nháy kép được in **nguyên văn**. Không có nháy thì máy **tính** rồi mới in:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("3 + 4");
+        System.out.println(3 + 4);
+        System.out.println("Ket qua: " + (3 + 4));
+        System.out.println("Ket qua: " + 3 + 4);
+    }
+}
+```
+
+```text
+3 + 4
+7
+Ket qua: 7
+Ket qua: 34
+```
+
+Dấu `+` cạnh một chuỗi có nghĩa là **nối**. Dòng cuối nối từ trái sang: `"Ket qua: " + 3` thành chữ, rồi nối tiếp `4`. Muốn cộng trước thì thêm ngoặc.
+
+## 5. Ký tự đặc biệt
+
+Muốn in dấu nháy kép, không thể viết `"Anh noi "xin chao""` vì máy tưởng chuỗi kết thúc ở nháy thứ hai. Dùng dấu `\` phía trước:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Anh noi \"xin chao\"");
+        System.out.println("Dong 1\nDong 2");
+        System.out.println("Ten\tDiem");
+        System.out.println("C:\\ppj101\\Main.java");
+    }
+}
+```
+
+```text
+Anh noi "xin chao"
+Dong 1
+Dong 2
+Ten	Diem
+C:\ppj101\Main.java
+```
+
+| Viết | In ra |
+|---|---|
+| `\"` | dấu nháy kép |
+| `\n` | xuống dòng |
+| `\t` | cách ra một cột |
+| `\\` | một dấu gạch ngược |
+
+## 6. Ghi chú cho người đọc
+
+```java run
+    public class Main {
+
+        public static void main(String[] args) {
+            // Ghi chú một dòng: máy bỏ qua
+            /* Ghi chú
+nhiều dòng */
+            int minutes = 90; // thời lượng phim
+            System.out.println(minutes);
+            // System.out.println("Dong nay bi tat");
+        }
+    }
+```
+
+```text
+90
+```
+
+Thêm `//` trước một lệnh để **tắt tạm** nó khi thử nghiệm.
+
+## 7. Đọc thông báo lỗi đầu tiên của bạn
+
+```java bad
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Dong 1") System.out.println("Dong 2");
+    }
+}
+```
+
+```text
+Main.java:3: error: ';' expected
+        System.out.println("Dong 1") System.out.println("Dong 2");
+                                    ^
+1 error
+```
+
+Tập đọc theo thứ tự:
+
+1. `Main.java:3`: file nào, **dòng số mấy**.
+2. `';' expected`: máy cần gì. Ở đây là dấu chấm phẩy.
+3. Dấu `^` chỉ đúng vị trí.
+
+Một lỗi nữa cũng rất hay gặp:
+
+```java bad
+public class Main {
+
+    public static void main(String[] args) {
+        system.out.println("Xin chao");
+    }
+}
+```
+
+```text
+Main.java:4: error: package system does not exist
+        system.out.println("Xin chao");
+              ^
+1 error
+```
+
+`package system does not exist` nghe khó hiểu, nhưng nguyên nhân chỉ là viết thường chữ `S`.
+
+:::remember
+Nhiều lỗi cùng lúc thì **chỉ sửa lỗi đầu tiên** rồi dịch lại. Một dấu ngoặc thiếu có thể kéo theo cả chục lỗi giả phía sau. Dòng được báo có vẻ đúng thì nhìn lên **dòng ngay phía trên**.
 :::
+
 :::figure v1-1-3-h4
 Đánh giá kết quả sau khi nguồn mới đã biên dịch thành công.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+:::warning Cách sai và cách đúng
+- **Sai:** Dùng nháy cong “ ” trong mã. **Đúng:** Dùng ký tự nháy thẳng hợp cú pháp Java.
+- **Sai:** Sửa code rồi chạy lại bản dịch cũ. **Đúng:** Lưu tệp, dịch lại rồi mới chạy.
+- **Sai:** Nghĩ println tự thêm dấu cách trước chữ. **Đúng:** Nó thêm kết thúc dòng sau giá trị.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| .java / .class | Nguồn / bytecode. |
+| Compiler diagnostic / program kết quả | Thông báo quá trình biên dịch / kết quả lúc chạy. |
+| print / println | Không tự xuống dòng / thêm kết thúc dòng. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Lời chào {level=1 dang=D1}
 In một dòng Chao PPJ.
 
-```java
-System.out.println("Chao PPJ");
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Chao PPJ");
+    }
+}
 ```
 
 :::solution
+```text
+Chao PPJ
+```
+
 **Nhận dạng.** Bạn cần in trọn lời chào rồi xuống dòng.
 
 **Giải.**
@@ -160,18 +330,27 @@ System.out.println("Chao PPJ");
 :::
 
 :::
+
 :::example Ví dụ 2 — Hai lệnh cùng dòng {level=2 dang=D2}
 Dự đoán kết quả khi print rồi println.
 
-```java
-System.out.print("A");
+```java run
+public class Main {
 
-System.out.println("B");
-
-System.out.print("C");
+    public static void main(String[] args) {
+        System.out.print("A");
+        System.out.println("B");
+        System.out.print("C");
+    }
+}
 ```
 
 :::solution
+```text
+AB
+C
+```
+
 **Nhận dạng.** Ba lần in có thể tạo ít hơn ba dòng chữ.
 
 **Giải.**
@@ -185,16 +364,25 @@ System.out.print("C");
 :::
 
 :::
+
 :::example Ví dụ 3 — Dấu cách có chủ ý {level=2 dang=D3}
 Tạo hai từ cách nhau đúng một dấu cách.
 
-```java
-System.out.print("Java ");
+```java run
+public class Main {
 
-System.out.print("21");
+    public static void main(String[] args) {
+        System.out.print("Java ");
+        System.out.print("21");
+    }
+}
 ```
 
 :::solution
+```text
+Java 21
+```
+
 **Nhận dạng.** Khoảng trắng cũng là một ký tự.
 
 **Giải.**
@@ -208,16 +396,26 @@ System.out.print("21");
 :::
 
 :::
+
 :::example Ví dụ 4 — In nháy kép và gạch ngược {level=2 dang=D4}
 In lời trích và một đường dẫn Windows.
 
-```java
-System.out.println("\"Hi\"");
+```java run
+public class Main {
 
-System.out.print("C:\\Java");
+    public static void main(String[] args) {
+        System.out.println("\"Hi\"");
+        System.out.print("C:\\Java");
+    }
+}
 ```
 
 :::solution
+```text
+"Hi"
+C:\Java
+```
+
 **Nhận dạng.** Dấu gạch ngược báo cho Java đọc hai ký tự trong mã thành một ký tự cần in.
 
 **Giải.**
@@ -231,14 +429,25 @@ System.out.print("C:\\Java");
 :::
 
 :::
+
 :::example Ví dụ 5 — Một chuỗi có xuống dòng {level=2 dang=D5}
 In hai hàng chỉ bằng một chuỗi có escape.
 
-```java
-System.out.print("A\n2");
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print("A\n2");
+    }
+}
 ```
 
 :::solution
+```text
+A
+2
+```
+
 **Nhận dạng.** Trong chuỗi đã có lệnh xuống dòng viết bằng `\n`.
 
 **Giải.**
@@ -252,14 +461,26 @@ System.out.print("A\n2");
 :::
 
 :::
+
 :::example Ví dụ 6 — Thiếu dấu chấm phẩy {level=2 dang=D6}
 Đoạn sau có biên dịch được không?
 
-```java
-System.out.println("X")
+```java bad
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("X")
+    }
+}
 ```
 
 :::solution
+```text
+Main.java:3: error: ';' expected
+        System.out.println("X")
+                               ^
+1 error
+```
+
 **Nhận dạng.** Đây là ví dụ cố tình viết thiếu dấu.
 
 **Giải.**
@@ -273,17 +494,26 @@ System.out.println("X")
 :::
 
 :::
+
 :::example Ví dụ 7 — Chú thích không phải kết quả {level=2 dang=D7}
 Dự đoán kết quả khi có chú thích giữa các lệnh in.
 
-```java
-// System.out.print("0");
-System.out.print("1");
+```java run
+public class Main {
 
-/* ghi chu */ System.out.print("2");
+    public static void main(String[] args) {
+        // System.out.print("0");
+        System.out.print("1");
+        /* ghi chu */ System.out.print("2");
+    }
+}
 ```
 
 :::solution
+```text
+12
+```
+
 **Nhận dạng.** Phân biệt lời nhắc cho người đọc và lệnh cho máy.
 
 **Giải.**
@@ -298,46 +528,98 @@ System.out.print("1");
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Dùng nháy cong “ ” trong mã. **Đúng:** Dùng ký tự nháy thẳng hợp cú pháp Java.
-- **Sai:** Sửa code rồi chạy lại bản dịch cũ. **Đúng:** Lưu tệp, dịch lại rồi mới chạy.
-- **Sai:** Nghĩ println tự thêm dấu cách trước chữ. **Đúng:** Nó thêm kết thúc dòng sau giá trị.
+:::strategy Các bước
+1. Lưu Demo.java UTF-8 và khung main chuẩn.
+2. Mỗi câu lệnh làm một việc; dùng ngoặc và thụt lề rõ.
+3. Dự đoán kết quả trên giấy, ghi cả dấu cách và xuống dòng.
+4. Biên dịch, sửa lỗi đầu tiên rồi biên dịch lại.
+5. Chạy tên lớp, so kết quả mong đợi với thực tế và lưu nguồn, lệnh, kết quả.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| .java / .class | Nguồn / bytecode. |
-| Compiler diagnostic / program kết quả | Thông báo quá trình biên dịch / kết quả lúc chạy. |
-| print / println | Không tự xuống dòng / thêm kết thúc dòng. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-1-4]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Danh thiếp {level=1}
+In đúng ba dòng: tên bạn, lớp, và câu `"Hoc Java that vui"` **có cả dấu nháy kép**.
+
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Nguyen Van An");
+        System.out.println("Lop SE1901");
+        System.out.println("\"Hoc Java that vui\"");
+    }
+}
+```
+
+```text
+Nguyen Van An
+Lop SE1901
+"Hoc Java that vui"
+```
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Một lệnh, ba dòng {level=1}
+Chỉ dùng **một** lệnh `print` để in ba dòng `A`, `B`, `C`.
 
-:::formulas Tra nhanh
-| Thành phần | Mẫu |
-|---|---|
-| Entry point | public static void main(String[] args) |
-| Lớp public | Demo ↔ Demo.java |
-| Biên dịch | javac -encoding UTF-8 Demo.java |
-| Chạy | java -cp . Demo |
-| In dòng | System.out.println(value); |
+:::solution
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print("A\nB\nC\n");
+    }
+}
+```
+
+```text
+A
+B
+C
+```
+:::
 :::
 
-## Thuật ngữ Anh–Việt
+:::exercise Bài 3. Tìm bốn lỗi {level=2}
+Đoạn này có bốn lỗi. Tìm bằng mắt trước:
 
-| English | Tiếng Việt |
-|---|---|
-| source code | mã nguồn |
-| bytecode | mã byte |
-| entry point | điểm vào |
-| statement | câu lệnh |
-| block | khối |
-| escape sequence | chuỗi thoát |
+```java
+public class Main {
+    public static void main(string[] args) {
+        System.out.printn("Hoa don");
+        System.out.println("Tong: + 50);
+        System.out.println("Cam on")
+    }
+}
+```
+
+:::solution
+`string` phải là `String`; `printn` phải là `println`; `"Tong: + 50` thiếu nháy đóng; dòng `Cam on` thiếu dấu `;`.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Hoa don");
+        System.out.println("Tong: " + 50);
+        System.out.println("Cam on");
+    }
+}
+```
+
+```text
+Hoa don
+Tong: 50
+Cam on
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -388,6 +670,49 @@ Gọi `println(2)` rồi `println(3)` sẽ có mấy dòng giá trị?
 Mỗi lời gọi in một giá trị rồi thêm kết thúc dòng.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Thành phần | Mẫu |
+|---|---|
+| Entry point | public static void main(String[] args) |
+| Lớp public | Demo ↔ Demo.java |
+| Biên dịch | javac -encoding UTF-8 Demo.java |
+| Chạy | java -cp . Demo |
+| In dòng | System.out.println(value); |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| source code | mã nguồn |
+| bytecode | mã byte |
+| entry point | điểm vào |
+| statement | câu lệnh |
+| block | khối |
+| escape sequence | chuỗi thoát |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Thứ tự lệnh trong khối main
+**Điều kiện.** Một luồng, không nhánh/lặp; mỗi lệnh trước hoàn tất bình thường, không ném ngoại lệ.
+
+**Kết luận.** Các lệnh thực hiện theo thứ tự viết. Ghép những gì mỗi lệnh in theo thứ tự ấy, kể cả khoảng trắng và ký tự xuống dòng.
+
+**Nếu bỏ điều kiện.** Nếu lệnh trước ném ngoại lệ, lệnh sau có thể không được chạy. Khi có rẽ nhánh, phải theo đường điều khiển chứ không chỉ đọc từ trên xuống.
+:::
+
+:::proof Giải thích quy tắc
+Mỗi lần in xong, máy đi tiếp từ đúng vị trí mà lần in trước để lại. Đây là lý do bạn cần theo dõi cả chỗ xuống dòng.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Môi trường và lệnh compile/run ở [[v1-1-2]].
 :::
 
 ## Nguồn đối chiếu

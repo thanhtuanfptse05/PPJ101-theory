@@ -50,99 +50,212 @@ Bạn trả vừa đủ. Nếu đưa ít hơn tiền vé thì sao? Phép trừ v
 :::summary Tóm tắt 1 phút
 Trước khi viết code, nói rõ máy được cho gì, phải tính gì và cần in gì. Ba câu trả lời tạo thành bảng IPO. Đừng quên đơn vị, dữ liệu được phép và cách báo khi nhập sai.
 :::
+
 :::goals Học xong làm được
 - Viết lại đề dài thành ba phần dễ kiểm tra.
 - Phân biệt dữ liệu phải nhập với con số được đề cho cố định.
 - Tự tạo ví dụ để kiểm cả lúc vừa đủ và lúc nhập sai.
 :::
-:::recall Dùng lại kiến thức
-Ôn sự khác nhau giữa chạy được và đúng yêu cầu ở [[v1-1-4]].
-:::
+
 :::intuition Bức tranh lớn
 Nếu nhờ người khác tính “tiền vé” mà không nói giá mỗi vé, số vé âm có hợp lệ không và kết quả làm tròn thế nào, họ phải đoán. IPO là cách thay những chỗ đoán bằng thông tin rõ ràng.
 :::
+
+## 1. Đọc đề bằng ba câu hỏi
+
+Trước khi viết code, trả lời ba câu, gọi tắt là **IPO**:
+
+- **Input**: cho tôi cái gì?
+- **Process**: tôi phải làm gì với nó?
+- **Output**: phải đưa ra cái gì, dạng nào?
+
+Đề: “Rạp bán vé 35 nghìn. Khách mua vài vé và đưa tiền. In tiền thừa.”
+
+| | Trả lời |
+|---|---|
+| Input | số vé (số nguyên), tiền khách đưa (nghìn đồng) |
+| Process | tiền vé = số vé × 35; tiền thừa = tiền đưa − tiền vé |
+| Output | một số: tiền thừa, tính bằng nghìn đồng |
+
+Có bảng này thì code gần như chép lại:
+
+```java run in="2 100"
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        // Input
+        Scanner sc = new Scanner(System.in);
+        int tickets = sc.nextInt();
+        int paid = sc.nextInt();
+        // Process
+        int cost = tickets * 35;
+        int change = paid - cost;
+        // Output
+        System.out.println("Tien thua: " + change);
+    }
+}
+```
+
+```text
+Tien thua: 30
+```
+
+:::remember Mẹo tìm input và output
+Tìm **động từ** trong đề: “cho”, “nhập”, “biết” báo hiệu input. “Tính”, “in”, “cho biết” báo hiệu output. Con số nằm sẵn trong đề và không đổi (giá 35) là **hằng số**, không phải input.
+:::
+
 :::figure v1-2-1-h1
 Output phải trả lời đúng yêu cầu, không chỉ là một số vừa tính được.
 :::
 
-## 1. Máy nhận gì và cần in gì?
+## 2. Đơn vị: chỗ sai âm thầm
 
-:::definition Máy nhận gì và cần in gì?
-Quầy vé nhận số vé và tiền khách đưa. Đó là **đầu vào** (input). Người thu ngân muốn biết số tiền trả lại. Đó là **đầu ra** (output). Giá 35 nghìn được đề giữ cố định nên có thể viết sẵn trong chương trình.
+Khách nhập `100` nghĩa là 100 nghìn hay 100 đồng? Ghi đơn vị vào **mọi** dòng của bảng IPO, và đưa đơn vị vào tên biến: `paidThousand`, `minutes`, `lengthCm`.
 
-Hãy ghi rõ mình tính bằng đồng hay nghìn đồng. Nếu một bạn nhập 100 và một bạn nhập 100000, máy cần biết hai bạn đang dùng đơn vị nào.
-:::
-:::figure v1-2-1-h2
-Phân biệt biên 0 với số âm trước khi đặt test.
-:::
+Đề cho độ dài bằng cm mà hỏi diện tích bằng m² thì có thêm một bước đổi:
 
-## 2. Máy cần làm những việc gì?
+```java run
+public class Main {
 
-:::definition Máy cần làm những việc gì?
-Nhân số vé với giá, sau đó lấy tiền nhận trừ tiền vé. Đó là phần **xử lý** (processing). Viết ba phần đầu vào, xử lý và đầu ra cạnh nhau, ta có IPO (Input, Processing, Output).
+    public static void main(String[] args) {
+        double lengthCm = 250;
+        double widthCm = 120;
+        double areaM2 = (lengthCm / 100) * (widthCm / 100);
+        System.out.println(areaM2 + " m2");
+    }
+}
+```
 
-Quầy chỉ bán số vé nguyên, không âm. Giới hạn như thế gọi là **ràng buộc** (constraint). Một bản mô tả đủ rõ để hai người cùng biết phải kiểm tra gì gọi là đặc tả (specification).
-:::
+```text
+3.0 m2
+```
 
-## 3. Điều gì cần đúng trước và sau khi tính?
+1 m² bằng 10 000 cm² chứ không phải 100. Đổi từng cạnh trước rồi nhân thì khó nhầm hơn.
 
-:::definition Điều gì cần đúng trước và sau khi tính?
-Đoạn tính tiền thừa giả sử khách đã đưa đủ tiền. Yêu cầu trước khi bắt đầu gọi là **tiền điều kiện** (precondition). Nếu muốn nhận cả trường hợp thiếu tiền, hãy kiểm tra và báo thiếu trước.
+## 3. Điều kiện trước và điều phải đúng sau
 
-Sau khi tính xong, tiền thừa phải không âm và cộng lại với tiền vé phải đúng bằng số khách đưa. Điều phải đúng sau khi làm xong gọi là **hậu điều kiện** (postcondition).
-:::
+Chương trình tính tiền thừa ở trên ngầm cho rằng khách đưa **đủ** tiền. Nếu không:
 
-## 4. Tự đặt một lần thử
+```java run in="3 100"
+import java.util.Scanner;
 
-:::definition Tự đặt một lần thử
-Ghi dữ liệu, kết quả bạn tính bằng tay và lý do chọn dữ liệu ấy. Đó là một ca kiểm thử (test case). Sau khi chạy mới ghi kết quả thực tế (actual) cạnh kết quả mong đợi (expected).
+public class Main {
 
-Thử lần lượt khách đưa dư, đưa vừa đủ và đưa thiếu. Trường hợp vừa đủ nằm ngay ở ranh giới giữa đủ và thiếu nên gọi là **ca biên** (boundary case).
-:::
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int tickets = sc.nextInt();
+        int paid = sc.nextInt();
+        System.out.println("Tien thua: " + (paid - tickets * 35));
+    }
+}
+```
 
-## Quy tắc và vì sao đúng
+```text
+Tien thua: -5
+```
 
-:::theorem Khi nào có thể đối chiếu hai kết quả?
-**Điều kiện.** Hai bên dùng cùng đơn vị, cùng phạm vi dữ liệu, cùng cách tính và cách in. Các số phải nằm trong khả năng lưu của kiểu dữ liệu.
+“Tiền thừa: −5” là câu vô nghĩa. Điều phải đúng **trước** khi tính gọi là **tiền điều kiện** (precondition). Ở đây: số vé ≥ 0 và tiền đưa ≥ tiền vé. Điều phải đúng **sau** khi tính gọi là **hậu điều kiện** (postcondition): tiền thừa ≥ 0, và tiền thừa + tiền vé = tiền đưa.
 
-**Kết luận.** Với dữ liệu hợp lệ, kiểm xem kết quả có đúng yêu cầu sau khi tính hay không. Với dữ liệu sai, kiểm cách báo lỗi mà đề yêu cầu.
+Khi tiền điều kiện có thể sai, phải kiểm **trước** khi tính:
 
-**Nếu bỏ điều kiện.** Lấy 3 nhân thẳng với 40 rồi ghi mét vuông là sai vì 40 đang tính bằng xentimét.
-:::
-:::proof Giải thích quy tắc
-Phép nhân chỉ thấy hai con số. Bạn phải đưa chúng về cùng đơn vị trước khi nhờ máy nhân.
-:::
+```java run in="3 100"
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int tickets = sc.nextInt();
+        int paid = sc.nextInt();
+        int cost = tickets * 35;
+        if (tickets < 0) {
+            System.out.println("So ve khong hop le");
+        } else if (paid < cost) {
+            System.out.println("Con thieu " + (cost - paid));
+        } else {
+            System.out.println("Tien thua: " + (paid - cost));
+        }
+    }
+}
+```
+
+```text
+Con thieu 5
+```
+
 :::figure v1-2-1-h3
 Tiền điều kiện phải đúng trước bước tính, không kiểm sau khi đã chia.
 :::
 
-## Quy trình áp dụng
+## 4. Đặt ca thử trước khi viết code
 
-:::strategy Các bước
-1. Gạch dưới các số đã cho và khoanh điều đề hỏi.
-2. Ghi đầu vào và đầu ra kèm đơn vị.
-3. Viết các bước tính bằng lời.
-4. Đánh dấu chỗ cần kiểm tra trước khi tính.
-5. Tính tay một ca thường, một ca sát giới hạn và một ca sai.
+Tự nghĩ dữ liệu, **tự tính** kết quả, ghi ra giấy:
+
+| Số vé | Tiền đưa | Mong đợi | Vì sao chọn |
+|---|---|---|---|
+| 2 | 100 | thừa 30 | trường hợp thường |
+| 2 | 70 | thừa 0 | **vừa đủ**: mốc giữa đủ và thiếu |
+| 2 | 69 | thiếu 1 | ngay dưới mốc |
+| 0 | 50 | thừa 50 | không mua gì |
+| −1 | 50 | báo sai | dữ liệu vô lý |
+
+Dòng 2, 3 là **ca biên** (boundary case). Nếu lỡ viết `paid <= cost` thì chỉ dòng 2 phát hiện ra.
+
+:::figure v1-2-1-h2
+Phân biệt biên 0 với số âm trước khi đặt test.
 :::
+
 :::figure v1-2-1-h4
 Tự tính một bên, để máy tính bên còn lại rồi so sánh.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## 5. Đề thiếu thông tin thì sao?
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+“Tính trung bình các điểm” chưa nói: bao nhiêu điểm? làm tròn mấy chữ số? không có điểm nào thì sao? Đừng đoán thầm. Có hai cách:
+
+1. Hỏi người ra đề.
+2. Không hỏi được thì **chọn một cách hợp lý và ghi rõ**: “Giả định: kết quả giữ 2 chữ số lẻ, không có điểm thì in `Khong co du lieu`.”
+
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Sai:** Ghi công thức vào ô đầu vào. **Đúng:** Đầu vào là dữ liệu đã có. Công thức nằm ở phần xử lý.
+- **Sai:** Bỏ đơn vị và cách làm tròn. **Đúng:** Ghi đơn vị cho từng số và số chữ số cần in sau dấu chấm.
+- **Sai:** Chép kết quả vừa chạy làm đáp án chuẩn. **Đúng:** Tính đáp án từ đề trước rồi mới chạy.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Đặc tả / thuật toán | Cần đạt gì / làm theo bước nào. |
+| Precondition / validation | Giả thiết của thao tác / mã kiểm và xử lý vi phạm. |
+| Biên / sai miền | Điểm tận cùng vẫn hợp lệ / nằm ngoài miền. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Diện tích có đơn vị {level=2 dang=D1}
 Dài 3 m, rộng 40 cm. Viết IPO và kết quả.
 
-```java
-double width = 40 / 100.0;
+```java run
+import java.util.Locale;
 
-System.out.printf(Locale.ROOT, "%.1f", 3 * width);
+public class Main {
+
+    public static void main(String[] args) {
+        double width = 40 / 100.0;
+        System.out.printf(Locale.ROOT, "%.1f", 3 * width);
+    }
+}
 ```
 
 :::solution
+```text
+1.2
+```
+
 **Nhận dạng.** Hai cạnh đang đo bằng hai đơn vị khác nhau.
 
 **Giải.**
@@ -156,16 +269,26 @@ System.out.printf(Locale.ROOT, "%.1f", 3 * width);
 :::
 
 :::
+
 :::example Ví dụ 2 — Tiền vé và biên 0 {level=2 dang=D2}
 Giá 35 nghìn/vé, nhập n nguyên 0..100. Kiểm n=0 và 4.
 
-```java
-System.out.println(35 * 0);
+```java run
+public class Main {
 
-System.out.print(35 * 4);
+    public static void main(String[] args) {
+        System.out.println(35 * 0);
+        System.out.print(35 * 4);
+    }
+}
 ```
 
 :::solution
+```text
+0
+140
+```
+
 **Nhận dạng.** Số vé bằng 0 vẫn nằm trong khoảng đề cho.
 
 **Giải.**
@@ -179,15 +302,24 @@ System.out.print(35 * 4);
 :::
 
 :::
+
 :::example Ví dụ 3 — Đổi phút thành giờ và phút {level=2 dang=D3}
 Nhập tổng phút nguyên không âm; kiểm 137.
 
-```java
-int t = 137;
-System.out.print(t / 60 + " " + t % 60);
+```java run
+public class Main {
+    public static void main(String[] args) {
+        int t = 137;
+        System.out.print(t / 60 + " " + t % 60);
+    }
+}
 ```
 
 :::solution
+```text
+2 17
+```
+
 **Nhận dạng.** Một giờ chứa 60 phút.
 
 **Giải.**
@@ -201,14 +333,26 @@ System.out.print(t / 60 + " " + t % 60);
 :::
 
 :::
+
 :::example Ví dụ 4 — Trung bình phải giữ phần lẻ {level=2 dang=D4}
 Ba điểm là 6, 7 và 9. Hãy in trung bình với hai chữ số thập phân.
 
-```java
-System.out.printf(Locale.ROOT, "%.2f", (6 + 7 + 9) / 3.0);
+```java run
+import java.util.Locale;
+
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.printf(Locale.ROOT, "%.2f", (6 + 7 + 9) / 3.0);
+    }
+}
 ```
 
 :::solution
+```text
+7.33
+```
+
 **Nhận dạng.** Điểm trung bình có thể có phần lẻ.
 
 **Giải.**
@@ -222,16 +366,25 @@ System.out.printf(Locale.ROOT, "%.2f", (6 + 7 + 9) / 3.0);
 :::
 
 :::
+
 :::example Ví dụ 5 — Báo input không hợp lệ {level=2 dang=D5}
 Điểm chỉ từ 0 đến 10. Với -1, đặc tả in INVALID.
 
-```java
-int score = -1;
+```java run
+public class Main {
 
-System.out.print(score < 0 || score > 10 ? "INVALID" : "VALID");
+    public static void main(String[] args) {
+        int score = -1;
+        System.out.print(score < 0 || score > 10 ? "INVALID" : "VALID");
+    }
+}
 ```
 
 :::solution
+```text
+INVALID
+```
+
 **Nhận dạng.** Kiểm tra cả hai đầu của khoảng cho phép.
 
 **Giải.**
@@ -245,14 +398,26 @@ System.out.print(score < 0 || score > 10 ? "INVALID" : "VALID");
 :::
 
 :::
+
 :::example Ví dụ 6 — Đặc tả làm tròn {level=2 dang=D6}
 Một món 125 nghìn giảm 12%, hiển thị 1 chữ số.
 
-```java
-System.out.printf(Locale.ROOT, "%.1f", 125 * (1 - .12));
+```java run
+import java.util.Locale;
+
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.printf(Locale.ROOT, "%.1f", 125 * (1 - .12));
+    }
+}
 ```
 
 :::solution
+```text
+110.0
+```
+
 **Nhận dạng.** Phân biệt số tiền giảm với số còn phải trả.
 
 **Giải.**
@@ -266,6 +431,7 @@ System.out.printf(Locale.ROOT, "%.1f", 125 * (1 - .12));
 :::
 
 :::
+
 :::example Ví dụ 7 — Thiếu dữ kiện cần ghi rõ {level=2 dang=D7}
 Đề chỉ nói “tính học phí sau ưu đãi” nhưng thiếu mức ưu đãi.
 
@@ -284,45 +450,76 @@ System.out.printf(Locale.ROOT, "%.1f", 125 * (1 - .12));
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Ghi công thức vào ô đầu vào. **Đúng:** Đầu vào là dữ liệu đã có. Công thức nằm ở phần xử lý.
-- **Sai:** Bỏ đơn vị và cách làm tròn. **Đúng:** Ghi đơn vị cho từng số và số chữ số cần in sau dấu chấm.
-- **Sai:** Chép kết quả vừa chạy làm đáp án chuẩn. **Đúng:** Tính đáp án từ đề trước rồi mới chạy.
+:::strategy Các bước
+1. Gạch dưới các số đã cho và khoanh điều đề hỏi.
+2. Ghi đầu vào và đầu ra kèm đơn vị.
+3. Viết các bước tính bằng lời.
+4. Đánh dấu chỗ cần kiểm tra trước khi tính.
+5. Tính tay một ca thường, một ca sát giới hạn và một ca sai.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Đặc tả / thuật toán | Cần đạt gì / làm theo bước nào. |
-| Precondition / validation | Giả thiết của thao tác / mã kiểm và xử lý vi phạm. |
-| Biên / sai miền | Điểm tận cùng vẫn hợp lệ / nằm ngoài miền. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-2-2]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Lập bảng IPO {level=1}
+“Một người đi xe máy, xăng tốn 2 lít cho 100 km, giá 23 nghìn một lít. Cho quãng đường, tính tiền xăng.” Ghi IPO kèm đơn vị, tính tay cho 150 km.
+
+:::solution
+- **Input**: quãng đường (km), số thực, ≥ 0. Hằng số: 2 lít/100 km, 23 nghìn/lít.
+- **Process**: lít = km × 2 / 100; tiền = lít × 23.
+- **Output**: tiền (nghìn đồng).
+- Tính tay: 150 km → 3 lít → 69.
+
+```java run
+public class Main {
+    public static void main(String[] args) {
+        double km = 150;
+        double liters = km * 2 / 100;
+        double cost = liters * 23;
+        System.out.println(cost);
+    }
+}
+```
+
+```text
+69.0
+```
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Giờ thi kết thúc {level=2}
+Cho giờ bắt đầu (giờ, phút) và thời lượng tính bằng phút. In giờ kết thúc trong cùng ngày. Lập IPO và ba ca thử, rồi viết code. Ví dụ 9 giờ 50, thi 85 phút → 11:15.
 
-:::formulas Tra nhanh
-| Bài toán | Quy tắc và điều kiện |
-|---|---|
-| Diện tích | dài×rộng cùng đơn vị, kích thước không âm theo đề |
-| Trung bình | tổng/số lượng, số lượng>0, chọn phép chia thực |
-| Chia thời gian | giờ=t div 60; phút=t mod 60, t≥0 |
-| Test | input + expected + actual + lý do chọn |
+:::hint
+Đổi hết ra phút: 9 × 60 + 50 = 590. Cộng 85 được 675. Đổi ngược lại bằng `/ 60` và `% 60`.
 :::
 
-## Thuật ngữ Anh–Việt
+:::solution
+Ca thử: 9:50 + 85 → 11:15; 7:00 + 60 → 8:00 (tròn giờ); 7:30 + 0 → 7:30.
 
-| English | Tiếng Việt |
-|---|---|
-| input | đầu vào |
-| output | đầu ra |
-| constraint | ràng buộc |
-| specification | đặc tả |
-| precondition | tiền điều kiện |
-| postcondition | hậu điều kiện |
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int hour = 9,
+            minute = 50,
+            duration = 85;
+        int total = hour * 60 + minute + duration;
+        System.out.printf("%d:%02d%n", total / 60, total % 60);
+    }
+}
+```
+
+```text
+11:15
+```
+
+`%02d` in số có ít nhất hai chữ số, nên 5 phút hiện thành `05`.
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -373,6 +570,48 @@ Muốn lấy trung bình của 2 và 3, nên chia theo cách nào?
 Tổng là 5. Chia cho `2.0` để giữ phần lẻ.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Bài toán | Quy tắc và điều kiện |
+|---|---|
+| Diện tích | dài×rộng cùng đơn vị, kích thước không âm theo đề |
+| Trung bình | tổng/số lượng, số lượng>0, chọn phép chia thực |
+| Chia thời gian | giờ=t div 60; phút=t mod 60, t≥0 |
+| Test | input + expected + actual + lý do chọn |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| input | đầu vào |
+| output | đầu ra |
+| constraint | ràng buộc |
+| specification | đặc tả |
+| precondition | tiền điều kiện |
+| postcondition | hậu điều kiện |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Khi nào có thể đối chiếu hai kết quả?
+**Điều kiện.** Hai bên dùng cùng đơn vị, cùng phạm vi dữ liệu, cùng cách tính và cách in. Các số phải nằm trong khả năng lưu của kiểu dữ liệu.
+
+**Kết luận.** Với dữ liệu hợp lệ, kiểm xem kết quả có đúng yêu cầu sau khi tính hay không. Với dữ liệu sai, kiểm cách báo lỗi mà đề yêu cầu.
+
+**Nếu bỏ điều kiện.** Lấy 3 nhân thẳng với 40 rồi ghi mét vuông là sai vì 40 đang tính bằng xentimét.
+:::
+
+:::proof Giải thích quy tắc
+Phép nhân chỉ thấy hai con số. Bạn phải đưa chúng về cùng đơn vị trước khi nhờ máy nhân.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn sự khác nhau giữa chạy được và đúng yêu cầu ở [[v1-1-4]].
 :::
 
 ## Nguồn đối chiếu

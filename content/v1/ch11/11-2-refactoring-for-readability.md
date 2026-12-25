@@ -51,109 +51,284 @@ base bằng 0, phần cộng thêm cũng bằng 0, nên tổng bằng 0. Bài n�
 :::summary Bài này giúp bạn làm được gì?
 Mã đã chạy đúng vẫn có thể khó đọc. Bạn có thể đổi tên biến, tách một việc thành hàm riêng hoặc gom một quy tắc đang bị lặp. Mục tiêu là người khác đọc dễ hơn nhưng chương trình vẫn cho kết quả và tác dụng như trước.
 :::
+
 :::goals Sau bài này, bạn có thể
 - Đổi tên biến để người đọc biết nó giữ gì.
 - Tách một việc rõ ràng thành phương thức và bỏ lặp đúng chỗ.
 - Chạy lại cùng các ca thử trước và sau khi sửa; ghi rõ mình đã đổi gì.
 :::
-:::recall Nhớ lại một chút
-Hàm có đầu vào, kết quả và điều kiện ở [[v1-6-3]]. Cách chọn ca thử ở [[v1-10-2]] sẽ giúp bạn biết lần sắp xếp lại mã có làm hỏng phần cũ không.
-:::
+
 :::intuition Hiểu bằng một tình huống gần gũi
 Bạn đổi nhãn “x” thành “tổng số phút” trên một hộp đựng, nhưng không đổi vật bên trong. Đổi tên biến cũng giống vậy. Nếu vừa đổi tên vừa thay công thức tính tiền, bạn đã làm hai việc; khi sai sẽ khó biết lỗi từ đâu.
 :::
+
+## 1. Refactor: đổi cách viết, giữ nguyên kết quả
+
+Code chạy đúng mà không ai đọc nổi thì lần sửa sau rất dễ hỏng. **Refactor** là sắp xếp lại code cho dễ đọc trong khi **mọi kết quả vẫn y như cũ**.
+
+Hai đoạn này cho cùng kết quả. Bạn muốn nhận đoạn nào để sửa tiếp?
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int[] a = { 4, 8, 11, 6 };
+        int x = 0;
+        int y = 0;
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] >= 0 && a[i] <= 10) {
+                x = x + a[i];
+                y = y + 1;
+            }
+        }
+        System.out.println((double) x / y);
+    }
+}
+```
+
+```text
+6.0
+```
+
+```java run
+public class Main {
+
+    static boolean isValidScore(int score) {
+        return score >= 0 && score <= 10;
+    }
+
+    static double averageOfValid(int[] scores) {
+        int sum = 0;
+        int count = 0;
+        for (int score : scores) {
+            if (isValidScore(score)) {
+                sum += score;
+                count++;
+            }
+        }
+        return (double) sum / count;
+    }
+
+    public static void main(String[] args) {
+        int[] scores = { 4, 8, 11, 6 };
+        System.out.println(averageOfValid(scores));
+    }
+}
+```
+
+```text
+6.0
+```
+
+Bản sau dài hơn nhưng không cần đoán: nó nói rõ đang tính trung bình của những điểm hợp lệ.
+
+:::remember
+Sửa lỗi và refactor là **hai việc khác nhau**. Làm riêng từng việc. Gộp chung thì khi kết quả thay đổi, bạn không biết do sửa đúng hay do làm hỏng.
+:::
+
 :::figure v1-11-2-h1
 Bắt đầu từ một bản đã kiểm, đổi một việc rồi chạy lại cùng các ca. Nếu sai, bạn biết cần xem bước vừa đổi.
 :::
 
-## 1. Trước và sau phải giống nhau ở điều gì?
+## 2. Bốn kỹ thuật dùng hằng ngày
 
-:::definition Trước và sau phải giống nhau ở điều gì?
-Giả sử một hàm nhận số lượng và trả tiền. Khi chỉ sắp xếp lại mã, cùng số lượng phải cho cùng tiền. Nếu hàm có in thông báo, sửa mảng hoặc ném ngoại lệ, những điều đó cũng là phần người dùng quan sát được.
+**Đặt lại tên.** Tên phải trả lời “đây là cái gì, đơn vị gì”.
 
-Cải tiến cấu trúc mã (refactoring) là thay cách viết bên trong mà giữ hành vi đã cam kết. Sửa một lỗi tính tiền là đổi hành vi có chủ ý, nên ghi thành việc riêng. Nếu yêu cầu có cả giới hạn thời gian chạy, bạn cũng cần kiểm yêu cầu ấy.
-:::
+| Trước | Sau |
+|---|---|
+| `t` | `totalMinutes` |
+| `flag` | `isPaid` |
+| `calc()` | `calculateShippingFee()` |
+| `list2` | `passedStudents` |
+
+Dùng chức năng **Rename** của IDE (Shift+F6 trong IntelliJ) để đổi mọi chỗ cùng lúc. Tìm và thay thế bằng tay dễ sửa nhầm.
+
+**Thay số trần bằng hằng có tên.** Đọc `if (x > 48)` không ai hiểu 48 là gì:
+
+```java run
+public class Main {
+
+    static final int SESSIONS = 60;
+
+    static final int MIN_ATTEND_PERCENT = 80;
+
+    static boolean canTakeExam(int attended) {
+        return attended * 100 >= SESSIONS * MIN_ATTEND_PERCENT;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(canTakeExam(47) + " " + canTakeExam(48));
+    }
+}
+```
+
+```text
+false true
+```
+
+**Tách phương thức.** Hễ định viết ghi chú `// tính phí giao` cho một đoạn, hãy tách đoạn đó thành phương thức `shippingFee(...)`. Tên thay cho ghi chú.
+
+**Giảm lồng nhau** bằng cách thoát sớm:
+
+```java run
+public class Main {
+
+    static String rankNested(int score) {
+        String r;
+        if (score >= 0 && score <= 10) {
+            if (score >= 8) {
+                r = "Gioi";
+            } else {
+                if (score >= 5) {
+                    r = "Dat";
+                } else {
+                    r = "Truot";
+                }
+            }
+        } else {
+            r = "Sai";
+        }
+        return r;
+    }
+
+    static String rank(int score) {
+        if (score < 0 || score > 10) return "Sai";
+        if (score >= 8) return "Gioi";
+        if (score >= 5) return "Dat";
+        return "Truot";
+    }
+
+    public static void main(String[] args) {
+        int[] tests = { -1, 0, 4, 5, 7, 8, 10, 11 };
+        for (int s : tests) {
+            String a = rankNested(s);
+            String b = rank(s);
+            System.out.println(
+                s + " " + b + (a.equals(b) ? "" : "  KHAC NHAU: " + a)
+            );
+        }
+    }
+}
+```
+
+```text
+-1 Sai
+0 Truot
+4 Truot
+5 Dat
+7 Dat
+8 Gioi
+10 Gioi
+11 Sai
+```
+
+`main` ở trên chạy **cả hai bản trên cùng dữ liệu** rồi so. Đây là cách chắc nhất để biết refactor không làm hỏng gì.
+
 :::figure v1-11-2-h2
 Khi tách hàm, biến được đọc thành đầu vào; giá trị tạo ra thành kết quả trả về. Đừng dùng biến chung để né việc này.
 :::
 
-## 2. Đặt tên để khỏi phải đoán
+## 3. Bỏ code lặp, nhưng đừng gộp nhầm
 
-:::definition Đặt tên để khỏi phải đoán
-Tên totalMinutes cho biết cả việc “tổng” lẫn đơn vị “phút”, rõ hơn tên x. Tên biến và hàm thường dùng lowerCamelCase; tên lớp dùng UpperCamelCase; hằng số thường dùng UPPER_SNAKE_CASE. Đây là cách giúp người đọc nhận ra vai trò, không phải mọi lỗi kiểu chữ đều là lỗi biên dịch.
+Cùng một quy tắc viết ở hai nơi, sửa một nơi quên nơi kia là lỗi. Gom lại một chỗ:
 
-Khi dùng tính năng Rename của IDE, công cụ tìm đúng biến hoặc hàm rồi sửa các nơi dùng nó. Thay chữ hàng loạt có thể sửa nhầm chuỗi hoặc một biến cùng tên ở phạm vi khác. Dù dùng công cụ, bạn vẫn phải biên dịch và chạy lại. Đổi tên hàm public còn có thể khiến mã đang gọi nó không biên dịch.
+```java run
+public class Main {
+    static int applyDiscount(int amount) {
+        return amount >= 200 ? amount * 90 / 100 : amount;
+    }
+    public static void main(String[] args) {
+        int online = applyDiscount(250);
+        int atStore = applyDiscount(180);
+        System.out.println(online + " " + atStore);
+    }
+}
+```
+
+```text
+225 180
+```
+
+Nhưng **giống nhau về chữ** chưa chắc giống nhau về **ý nghĩa**. Điểm từ 0–10 và số sao đánh giá từ 0–10 tình cờ cùng khoảng, mai mốt đổi số sao thành 0–5 thì điểm không đổi theo. Những thứ thay đổi vì lý do khác nhau thì để riêng.
+
+:::wrong Gộp hai lần đọc
+```java run in="3 5"
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int x = sc.nextInt();
+        int area = x * x;
+        System.out.println(area);
+    }
+}
+```
+
+```text
+9
+```
+Đoạn gốc là `sc.nextInt() * sc.nextInt()`, đọc **hai số khác nhau** (3 × 5 = 15). “Bỏ lặp” thành một lần đọc thì ra 9. Lời gọi có tác dụng phụ (đọc, in, sửa dữ liệu) không được gộp tùy tiện.
 :::
 
-## 3. Tách một việc thành hàm riêng
-
-:::definition Tách một việc thành hàm riêng
-Nếu một đoạn chỉ kiểm điểm có nằm trong 0..10 không, ta có thể đặt nó trong validScore(score). Hàm nhận đúng dữ liệu nó cần và trả true hoặc false; phần còn lại của chương trình dùng câu trả lời ấy.
-
-Trước khi tách phương thức (extract method), xem đoạn mã đọc biến nào, sửa biến nào và có return, break, continue hay không. Giữ thứ tự thực hiện. Đừng chuyển mọi biến thành static field chỉ để đỡ truyền tham số: bạn sẽ tạo thêm trạng thái dùng chung khó theo dõi.
-:::
-
-## 4. Gom quy tắc lặp, nhưng đừng gom nhầm
-
-:::definition Gom quy tắc lặp, nhưng đừng gom nhầm
-Nếu hai nơi đều kiểm cùng miền điểm 0..10, dùng một hàm chung giúp tránh sửa một nơi mà quên nơi kia. Đó là bỏ lặp (remove duplication). Nhưng hai đoạn nhìn giống nhau chưa chắc cùng ý nghĩa hoặc cùng lý do thay đổi.
-
-Đặc biệt, đọc dữ liệu đầu vào không phải phép tính đứng yên. Hai lần nextInt() đọc hai số khác nhau; thay chúng bằng một lần đọc rồi dùng lại biến sẽ làm chương trình khác đi. Khi gom biểu thức, giữ kiểu, thời điểm tính và các tác động như đọc dữ liệu hoặc tăng biến.
-:::
-
-## 5. Đổi từng chút rồi chạy lại
-
-:::definition Đổi từng chút rồi chạy lại
-Đầu tiên, lưu bản mã đang có và chạy các ca thử. Mỗi ca cần kết quả đúng được tính từ yêu cầu, không lấy chính kết quả đang chạy làm đáp án. Sau đó chỉ sửa một việc nhỏ, biên dịch và chạy lại cùng đầu vào.
-
-Nếu một ca sai, tìm nguyên nhân trước khi sửa đáp án dự kiến. Nhiều ca đều đạt vẫn chưa chứng minh mọi đầu vào đều đúng; bạn còn cần đọc điều kiện và giải thích cách làm. Nhật ký thay đổi ghi: đổi chỗ nào, vì sao, ai đổi và đã kiểm bằng ca nào.
-:::
-
-## Quy tắc và vì sao đúng
-
-:::theorem Đặt tên cho một phép tính không được đổi việc đang làm
-**Khi nào dùng được?** Biểu thức không đọc dữ liệu hay sửa trạng thái, được tính cùng thời điểm và biến mới có kiểu phù hợp, không che khuất tên đang dùng.
-
-**Điều bạn có thể kết luận.** Bạn có thể tính biểu thức ấy một lần, đặt vào biến có tên rõ rồi dùng lại mà giữ kết quả và trạng thái quan sát được.
-
-**Thử bỏ một điều kiện xem sao.** Hai nextInt() đọc hai token. Thay bằng một lần đọc rồi nhân đôi sẽ cho kết quả khác, đồng thời để lại một token chưa đọc. Đổi int sang double cũng có thể làm phép chia khác đi.
-:::
-:::proof Vì sao cách này đúng?
-Với một phép tính thuần như n*price, cùng n và price sẽ cho cùng giá trị. Đặt tên base cho giá trị ấy không sửa dữ liệu khác. Nhưng đọc dữ liệu đầu vào hoặc tăng biến có tác động riêng, nên giảm số lần làm việc đó không còn chỉ là đổi cách trình bày mã.
-:::
 :::figure v1-11-2-h3
 n*price không đọc thêm dữ liệu đầu vào; nextInt() có làm vị trí đọc đổi. Hãy nhìn cả giá trị lẫn tác động.
 :::
 
-## Quy trình áp dụng
+## 4. Quy trình an toàn
 
-:::strategy Làm theo thứ tự này
-1. Ghi lại hàm đang hứa điều gì và chạy các ca thử trước khi sửa.
-2. Chọn đúng một việc: đổi tên, tách hàm hoặc gom một quy tắc.
-3. Sửa nhỏ và giữ kiểu dữ liệu, thứ tự thực hiện, tác động lên dữ liệu.
-4. Biên dịch rồi chạy lại cùng đầu vào; xem cả kết quả, mảng bị sửa và ngoại lệ.
-5. Ghi thay đổi cùng ca đã chạy, rồi mới chuyển sang việc tiếp theo.
-:::
+1. Có sẵn **bộ ca thử đang đạt**. Chưa có thì viết trước.
+2. Đổi **một thứ nhỏ**: chỉ đổi tên, hoặc chỉ tách một phương thức.
+3. Biên dịch, chạy lại mọi ca.
+4. Đạt thì làm bước tiếp. Trượt thì **hoàn tác** bước vừa rồi, đừng cố vá.
+
+Ba thứ phải giữ nguyên: giá trị trả về, nội dung in ra, và những gì bị sửa bên ngoài (kể cả loại ngoại lệ được ném).
+
 :::figure v1-11-2-h4
 Phần mã thay đổi, bảng kết quả thử và nhật ký cần nói về cùng một lần sửa.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
+
+:::warning Dễ nhầm ở đâu?
+- **Cách dễ sai:** Vừa sắp xếp lại mã vừa đổi công thức.
+  **Cách nên làm:** Làm thành hai việc riêng để biết lỗi từ đâu.
+- **Cách dễ sai:** Ca thử sai thì đổi luôn đáp án cho khớp.
+  **Cách nên làm:** Đọc lại yêu cầu và tìm nguyên nhân trước.
+- **Cách dễ sai:** Hai đoạn giống chữ nên gom ngay.
+  **Cách nên làm:** Chỉ gom khi chúng thực sự cùng quy tắc và cần thay đổi cùng nhau.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Refactor / fix | Giữ hành vi / sửa hành vi sai có chủ ý. |
+| Rename / find-replace | Thao tác theo symbol / thay chữ mù có thể đụng phạm vi khác. |
+| Test xanh / chứng minh | Đạt tập ca / lập luận cho miền đặc tả. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Đặt tên có đơn vị {level=1 dang=D1}
 Ta muốn đổi 4 giờ thành phút và lưu kết quả dưới tên dễ đọc.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+```java run
+public class Main {
 
-```java
-int h = 4;
-
-int totalMinutes = h * 60;
-
-System.out.print(totalMinutes);
+    public static void main(String[] args) {
+        int h = 4;
+        int totalMinutes = h * 60;
+        System.out.print(totalMinutes);
+    }
+}
 ```
 
 :::solution
+```text
+240
+```
+
 **Cùng đọc mã.** Tên biến mới phải nói rõ con số là phút, không phải giờ.
 
 1. h giữ số 4.
@@ -166,28 +341,34 @@ System.out.print(totalMinutes);
 :::
 
 :::
+
 :::example Ví dụ 2 — Đặt tên cho phép tính bị lặp {level=2 dang=D2}
 Hai phiên bản đều tính tiền gốc rồi cộng 10%; ta kiểm chúng có cho cùng kết quả không.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
-
-```java
-static int oldPrice(int n) {
-    return n * 1200 + n * 1200 / 10;
+```java run
+public class Main {
+    static int oldPrice(int n) {
+        return n * 1200 + n * 1200 / 10;
+    }
+    static int newPrice(int n) {
+        int base = n * 1200;
+        return base + base / 10;
+    }
+    public static void main(String[] args) {
+        for (int n : new int[] {
+            0, 1, 3
+        }) System.out.println(oldPrice(n) + ":" + newPrice(n));
+    }
 }
-static int newPrice(int n) {
-    int base = n * 1200;
-    return base + base / 10;
-}
-```
-
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-for (int n : new int[] { 0, 1, 3 }) System.out.println(oldPrice(n) + ":" + newPrice(n));
 ```
 
 :::solution
+```text
+0:0
+1320:1320
+3960:3960
+```
+
 **Cùng đọc mã.** Giữ nguyên công thức và phép chia int, chỉ làm rõ bước tính tiền gốc.
 
 1. Với n=0, hai phiên bản đều cho 0.
@@ -200,28 +381,30 @@ for (int n : new int[] { 0, 1, 3 }) System.out.println(oldPrice(n) + ":" + newPr
 :::
 
 :::
+
 :::example Ví dụ 3 — Tách việc kiểm điểm {level=2 dang=D3}
 Đếm những số hợp lệ trong -1,0,7,10,11 bằng hàm validScore.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+public class Main {
 
-```java
-static boolean validScore(int x) {
-    return x >= 0 && x <= 10;
+    static boolean validScore(int x) {
+        return x >= 0 && x <= 10;
+    }
+
+    public static void main(String[] args) {
+        int count = 0;
+        for (int x : new int[] { -1, 0, 7, 10, 11 }) if (validScore(x)) count++;
+        System.out.print(count);
+    }
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-int count = 0;
-
-for (int x : new int[] { -1, 0, 7, 10, 11 }) if (validScore(x)) count++;
-
-System.out.print(count);
+:::solution
+```text
+3
 ```
 
-:::solution
 **Cùng đọc mã.** Một hàm nhỏ có thể trả lời câu hỏi “điểm này được chấp nhận không?”.
 
 1. validScore trả true khi x>=0 và x<=10.
@@ -234,26 +417,30 @@ System.out.print(count);
 :::
 
 :::
+
 :::example Ví dụ 4 — Dùng chung một quy tắc ở biên {level=2 dang=D4}
 Ta gọi cùng hàm để kiểm điểm 0 và điểm 10.
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+public class Main {
 
-```java
-static boolean validScore(int x) {
-    return x >= 0 && x <= 10;
+    static boolean validScore(int x) {
+        return x >= 0 && x <= 10;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(validScore(0));
+        System.out.print(validScore(10));
+    }
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-System.out.println(validScore(0));
-
-System.out.print(validScore(10));
+:::solution
+```text
+true
+true
 ```
 
-:::solution
 **Cùng đọc mã.** Cả hai đều nằm trong miền đóng từ 0 đến 10.
 
 1. validScore(0) thỏa điều kiện dưới và trên.
@@ -265,30 +452,35 @@ System.out.print(validScore(10));
 :::
 
 :::
+
 :::example Ví dụ 5 — Tại sao không được gom hai lần đọc? {level=3 dang=D5}
 Hai token đầu vào là 2 và 9. So cách đọc cả hai với cách chỉ đọc token đầu rồi dùng lại.
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
+```java run
+import java.util.Scanner;
 
-```java
-Scanner a = new Scanner("2 9");
+public class Main {
 
-int original = a.nextInt() + a.nextInt();
-
-Scanner b = new Scanner("2 9");
-
-int first = b.nextInt();
-
-int changed = first + first;
-
-System.out.println(original);
-
-System.out.println(changed);
-
-System.out.print(b.nextInt());
+    public static void main(String[] args) {
+        Scanner a = new Scanner("2 9");
+        int original = a.nextInt() + a.nextInt();
+        Scanner b = new Scanner("2 9");
+        int first = b.nextInt();
+        int changed = first + first;
+        System.out.println(original);
+        System.out.println(changed);
+        System.out.print(b.nextInt());
+    }
+}
 ```
 
 :::solution
+```text
+11
+4
+9
+```
+
 **Cùng đọc mã.** Đọc số làm con trỏ dữ liệu đầu vào di chuyển, không phải một phép tính có thể lặp lại tùy ý.
 
 1. Bản đầu đọc 2 rồi 9, nên cộng thành 11.
@@ -301,28 +493,32 @@ System.out.print(b.nextInt());
 :::
 
 :::
+
 :::example Ví dụ 6 — Tách hàm vẫn phải giữ việc sửa mảng {level=2 dang=D6}
 Hàm tăng từng phần tử của mảng [2,4]. Người gọi sẽ thấy mảng nào?
 
-Thành viên đặt trong lớp `Demo`, ngoài `main`:
+```java run
+import java.util.Arrays;
 
-```java
-static void incrementAll(int[] a) {
-    for (int i = 0; i < a.length; i++) a[i]++;
+public class Main {
+
+    static void incrementAll(int[] a) {
+        for (int i = 0; i < a.length; i++) a[i]++;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 2, 4 };
+        incrementAll(a);
+        System.out.print(Arrays.toString(a));
+    }
 }
 ```
 
-Đặt các lệnh sau trong `main` (có `import java.util.*;` nếu dùng tiện ích):
-
-```java
-int[] a = { 2, 4 };
-
-incrementAll(a);
-
-System.out.print(Arrays.toString(a));
+:::solution
+```text
+[3, 5]
 ```
 
-:::solution
 **Cùng đọc mã.** Tham số chứa bản sao tham chiếu, nhưng vẫn đi tới cùng một mảng.
 
 1. Vòng lặp tới ô 0 và tăng 2 thành 3.
@@ -335,6 +531,7 @@ System.out.print(Arrays.toString(a));
 :::
 
 :::
+
 :::example Ví dụ 7 — Ghi một nhật ký người khác kiểm lại được {level=2 dang=D7}
 Bạn đã đổi tên biến và tách hàm kiểm điểm; cần ghi thế nào?
 
@@ -361,49 +558,138 @@ Không đổi giao thức input/output; không bổ sung tính năng.
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Dễ nhầm ở đâu?
-- **Cách dễ sai:** Vừa sắp xếp lại mã vừa đổi công thức.
-  **Cách nên làm:** Làm thành hai việc riêng để biết lỗi từ đâu.
-- **Cách dễ sai:** Ca thử sai thì đổi luôn đáp án cho khớp.
-  **Cách nên làm:** Đọc lại yêu cầu và tìm nguyên nhân trước.
-- **Cách dễ sai:** Hai đoạn giống chữ nên gom ngay.
-  **Cách nên làm:** Chỉ gom khi chúng thực sự cùng quy tắc và cần thay đổi cùng nhau.
+:::strategy Làm theo thứ tự này
+1. Ghi lại hàm đang hứa điều gì và chạy các ca thử trước khi sửa.
+2. Chọn đúng một việc: đổi tên, tách hàm hoặc gom một quy tắc.
+3. Sửa nhỏ và giữ kiểu dữ liệu, thứ tự thực hiện, tác động lên dữ liệu.
+4. Biên dịch rồi chạy lại cùng đầu vào; xem cả kết quả, mảng bị sửa và ngoại lệ.
+5. Ghi thay đổi cùng ca đã chạy, rồi mới chuyển sang việc tiếp theo.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Refactor / fix | Giữ hành vi / sửa hành vi sai có chủ ý. |
-| Rename / find-replace | Thao tác theo symbol / thay chữ mù có thể đụng phạm vi khác. |
-| Test xanh / chứng minh | Đạt tập ca / lập luận cho miền đặc tả. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-11-3]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Đặt lại tên {level=1}
+Đoạn này làm gì? Đặt lại tên mọi thứ cho rõ.
+
+```java
+static int f(int[] a, int b) {
+    int c = 0;
+    for (int d : a) {
+        if (d >= b) c++;
+    }
+    return c;
+}
+```
+
+:::solution
+```java run
+public class Main {
+
+    static int countAtLeast(int[] scores, int minScore) {
+        int count = 0;
+        for (int score : scores) {
+            if (score >= minScore) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countAtLeast(new int[] { 4, 7, 5, 9 }, 5));
+    }
+}
+```
+
+```text
+3
+```
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Refactor có kiểm chứng {level=3}
+Viết lại hàm này bằng thoát sớm và hằng có tên. Sau đó chạy cả hai bản với `km` từ −1 đến 12 để chứng minh kết quả giống nhau.
 
-:::formulas Tra nhanh
-| Kỹ thuật | Kiểm cần giữ |
-|---|---|
-| Rename | Mọi nơi dùng đúng symbol, API khách vẫn biên dịch |
-| Extract method | Tham số, return, scope, thứ tự tác dụng phụ |
-| Remove duplication | Cùng quy tắc, không bớt lần đọc/gọi cần thiết |
-| Hồi quy | Cùng dữ liệu đầu vào, cùng kết quả dự kiến, cùng trạng thái và lỗi |
-| nhật ký thay đổi | Thay đổi + lý do + test + kết quả |
+```java
+static int p(int k) {
+    int r = 0;
+    if (k > 0) {
+        if (k <= 2) {
+            r = 12;
+        } else {
+            if (k <= 10) {
+                r = 12 + (k - 2) * 4;
+            } else {
+                r = 12 + 8 * 4 + (k - 10) * 3;
+            }
+        }
+    }
+    return r;
+}
+```
+
+:::solution
+```java run
+public class Main {
+
+    static final int BASE_FEE = 12;
+
+    static final int BASE_KM = 2;
+
+    static final int NEAR_KM = 10;
+
+    static final int NEAR_RATE = 4;
+
+    static final int FAR_RATE = 3;
+
+    static int p(int k) {
+        int r = 0;
+        if (k > 0) {
+            if (k <= 2) {
+                r = 12;
+            } else {
+                if (k <= 10) {
+                    r = 12 + (k - 2) * 4;
+                } else {
+                    r = 12 + 8 * 4 + (k - 10) * 3;
+                }
+            }
+        }
+        return r;
+    }
+
+    static int taxiFee(int km) {
+        if (km <= 0) return 0;
+        if (km <= BASE_KM) return BASE_FEE;
+        if (km <= NEAR_KM) return BASE_FEE + (km - BASE_KM) * NEAR_RATE;
+        int nearFee = (NEAR_KM - BASE_KM) * NEAR_RATE;
+        return BASE_FEE + nearFee + (km - NEAR_KM) * FAR_RATE;
+    }
+
+    public static void main(String[] args) {
+        int different = 0;
+        for (int km = -1; km <= 12; km++) {
+            if (p(km) != taxiFee(km)) {
+                different++;
+                System.out.println("Khac tai " + km);
+            }
+        }
+        System.out.println("So cho khac: " + different);
+        System.out.println("12 km: " + taxiFee(12));
+    }
+}
+```
+
+```text
+So cho khac: 0
+12 km: 50
+```
 :::
-
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| refactoring | cải tiến cấu trúc mã |
-| rename | đổi tên |
-| extract method | tách phương thức |
-| duplication | lặp mã |
-| kiểm thử lại phần cũ test | kiểm thử hồi quy |
-| side effect | tác dụng phụ |
+:::
 
 ## Tự kiểm tra
 
@@ -442,6 +728,49 @@ Nhật ký chỉ ghi “clean code” có đủ không?
 :::answer Chưa đủ
 Chưa đủ. Người khác chưa biết bạn đổi gì, vì sao và đã kiểm những ca nào.
 :::
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Kỹ thuật | Kiểm cần giữ |
+|---|---|
+| Rename | Mọi nơi dùng đúng symbol, API khách vẫn biên dịch |
+| Extract method | Tham số, return, scope, thứ tự tác dụng phụ |
+| Remove duplication | Cùng quy tắc, không bớt lần đọc/gọi cần thiết |
+| Hồi quy | Cùng dữ liệu đầu vào, cùng kết quả dự kiến, cùng trạng thái và lỗi |
+| nhật ký thay đổi | Thay đổi + lý do + test + kết quả |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| refactoring | cải tiến cấu trúc mã |
+| rename | đổi tên |
+| extract method | tách phương thức |
+| duplication | lặp mã |
+| kiểm thử lại phần cũ test | kiểm thử hồi quy |
+| side effect | tác dụng phụ |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Đặt tên cho một phép tính không được đổi việc đang làm
+**Khi nào dùng được?** Biểu thức không đọc dữ liệu hay sửa trạng thái, được tính cùng thời điểm và biến mới có kiểu phù hợp, không che khuất tên đang dùng.
+
+**Điều bạn có thể kết luận.** Bạn có thể tính biểu thức ấy một lần, đặt vào biến có tên rõ rồi dùng lại mà giữ kết quả và trạng thái quan sát được.
+
+**Thử bỏ một điều kiện xem sao.** Hai nextInt() đọc hai token. Thay bằng một lần đọc rồi nhân đôi sẽ cho kết quả khác, đồng thời để lại một token chưa đọc. Đổi int sang double cũng có thể làm phép chia khác đi.
+:::
+
+:::proof Vì sao cách này đúng?
+Với một phép tính thuần như n*price, cùng n và price sẽ cho cùng giá trị. Đặt tên base cho giá trị ấy không sửa dữ liệu khác. Nhưng đọc dữ liệu đầu vào hoặc tăng biến có tác động riêng, nên giảm số lần làm việc đó không còn chỉ là đổi cách trình bày mã.
+:::
+:::
+
+:::recall Nhớ lại một chút
+Hàm có đầu vào, kết quả và điều kiện ở [[v1-6-3]]. Cách chọn ca thử ở [[v1-10-2]] sẽ giúp bạn biết lần sắp xếp lại mã có làm hỏng phần cũ không.
 :::
 
 ## Nguồn đối chiếu

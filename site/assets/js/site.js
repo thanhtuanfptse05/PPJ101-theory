@@ -23,7 +23,7 @@
       setTimeout(function () { copy.textContent = 'Sao chép'; }, 2500);
     });
     bar.appendChild(copy);
-    if (block.closest('.practice') && source.classList.contains('language-java')) {
+    if ((block.closest('.practice') || block.dataset.run) && source.classList.contains('language-java')) {
       const link = document.createElement('a');
       link.download = 'Main.java';
       link.textContent = 'Tải tệp';
@@ -32,6 +32,99 @@
     }
   });
   var root = document.body.getAttribute('data-root') || '';
+
+  /* ---------- Chạy từng dòng. Vết đã ghi từ JVM thật lúc soạn bài, trình duyệt chỉ phát lại ---------- */
+  var runsTag = document.getElementById('runs');
+  var RUNS = runsTag ? JSON.parse(runsTag.textContent) : {};
+  document.querySelectorAll('.code-block[data-run]').forEach(function (block) {
+    var run = RUNS[block.dataset.run];
+    if (!run) return;
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'step-open';
+    open.textContent = '▶ Chạy từng dòng';
+    var bar = block.querySelector('.code-language');
+    bar.insertBefore(open, bar.querySelector('button'));
+    var panel = null;
+    open.addEventListener('click', function () {
+      if (!panel) { panel = stepper(block, run); return; }
+      panel.hidden = !panel.hidden;
+      block.querySelector('.now').hidden = panel.hidden;
+    });
+  });
+  function stepper(block, run) {
+    var code = block.querySelector('code');
+    var pre = block.querySelector('pre');
+    var src = code.textContent.split('\n');
+    var cut = run.steps[run.steps.length - 1] === null;
+    var steps = run.steps.filter(Boolean);
+    var end = [0, run.out.length, steps[steps.length - 1][2].slice(0, 1)];
+    if (!cut) steps = steps.concat([end]);
+    var now = document.createElement('div');
+    now.className = 'now';
+    pre.appendChild(now);
+    var el = document.createElement('div');
+    el.className = 'stepper';
+    el.innerHTML = '<div class="stepper-bar"><button type="button" class="first">Về đầu</button>' +
+      '<button type="button" class="prev">◀ Lùi</button><button type="button" class="next">Chạy dòng này ▶</button>' +
+      '<span class="count"></span></div><p class="say" aria-live="polite"></p>' +
+      '<div class="stepper-grid"><div><h4>Biến trong bộ nhớ</h4><div class="mem"></div></div>' +
+      '<div><h4>Màn hình</h4><pre class="screen"></pre></div></div>';
+    block.appendChild(el);
+    var $ = function (q) { return el.querySelector(q); };
+    var i = 0;
+    function tick(line) { var c = document.createElement('code'); c.textContent = src[line - 1].trim(); return c.outerHTML; }
+    function values(step, depth) {
+      var map = {};
+      (step[2][depth] ? step[2][depth][1] : []).forEach(function (v) { map[v[0]] = v[1]; });
+      return map;
+    }
+    function text(s) { var d = document.createElement('i'); d.textContent = s; return d.innerHTML; }
+    // Kể lại dòng vừa chạy bằng cách so hai thời điểm liền nhau.
+    function story(a, b) {
+      var line = src[a[0] - 1].trim(), parts = [], da = a[2].length, db = b[2].length;
+      if (db > da) return 'Dòng ' + a[0] + ' gọi <b>' + text(b[2][db - 1][0]) + '</b>. Máy mở một khung mới và nhảy vào trong.';
+      if (db < da) parts.push('<b>' + text(a[2][da - 1][0]) + '</b> xong, khung của nó biến mất, quay về nơi gọi');
+      else {
+        var fresh = values(b, db - 1), old = values(a, da - 1);
+        var loops = /^(\} else )?(if|while|for) ?\(.*\{$/.test(line), tail = /^\} while/.test(line);
+        if (loops) parts.push(b[0] === a[0] + 1 ? 'Điều kiện <b>đúng</b>, đi vào trong' : 'Điều kiện <b>sai</b>, bỏ qua phần trong ngoặc');
+        if (tail) parts.push(b[0] < a[0] ? 'Điều kiện <b>đúng</b>, quay lại đầu vòng' : 'Điều kiện <b>sai</b>, ra khỏi vòng');
+        Object.keys(fresh).forEach(function (k) {
+          if (!(k in old)) parts.push('Có thêm <b>' + text(k) + '</b> = ' + text(fresh[k]));
+          else if (old[k] !== fresh[k]) parts.push('<b>' + text(k) + '</b> đổi từ ' + text(old[k]) + ' thành ' + text(fresh[k]));
+        });
+      }
+      if (b[1] > a[1]) parts.push('Màn hình có thêm “' + text(run.out.slice(a[1], b[1]).replace(/\n$/, '')) + '”');
+      return 'Vừa chạy dòng ' + a[0] + '. ' + (parts.length ? parts.join('. ') + '.' : '');
+    }
+    function paint() {
+      var s = steps[i], prev = steps[i - 1];
+      var h = code.getBoundingClientRect().height / src.length;
+      now.hidden = !s[0];
+      if (s[0]) { now.style.top = code.offsetTop + h * (s[0] - 1) + 'px'; now.style.height = h + 'px'; }
+      $('.count').textContent = 'Bước ' + i + ' / ' + (steps.length - 1) + (cut ? ' (chỉ ghi phần đầu)' : '');
+      $('.say').innerHTML = (prev ? story(prev, s) + '<br>' : '') +
+        (s[0] ? 'Sắp chạy dòng ' + s[0] + ': ' + tick(s[0]) : 'Chương trình kết thúc.');
+      $('.mem').innerHTML = s[2].map(function (f, d) {
+        var old = prev && prev[2][d] && prev[2][d][0] === f[0] ? values(prev, d) : {};
+        return '<div class="frame' + (d === s[2].length - 1 ? ' top' : '') + '"><b>' + text(f[0]) + '</b><dl>' +
+          (f[1].length ? f[1].map(function (v) {
+            return '<dt>' + text(v[0]) + '</dt><dd' + (prev && old[v[0]] !== v[1] ? ' class="changed"' : '') + '>' + text(v[1]) + '</dd>';
+          }).join('') : '<dt>chưa có biến nào</dt><dd></dd>') + '</dl></div>';
+      }).reverse().join('');
+      $('.screen').textContent = run.out.slice(0, s[1]);
+      $('.first').disabled = $('.prev').disabled = i === 0;
+      $('.next').disabled = i === steps.length - 1;
+    }
+    function go(n) { i = Math.max(0, Math.min(steps.length - 1, n)); paint(); }
+    $('.first').addEventListener('click', function () { go(0); });
+    $('.prev').addEventListener('click', function () { go(i - 1); });
+    $('.next').addEventListener('click', function () { go(i + 1); });
+    paint();
+    return el;
+  }
+
   // Optional prediction exercise. Compare with the tested stdout, never evaluate input.
   document.querySelectorAll('.practice-result').forEach(function (answer, index) {
     const expected = answer.querySelector('.language-plaintext').textContent;

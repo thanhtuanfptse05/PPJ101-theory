@@ -62,90 +62,161 @@ B1 đã có nên chương trình báo Trùng mã và không gọi add. Danh sác
 :::summary Bài này giúp bạn làm gì?
 Bản đề xuất giúp nhóm thống nhất sẽ làm gì, chia việc ra sao và dùng bằng chứng nào để biết đã xong. Bạn sẽ viết từ một bài toán console nhỏ, đưa ra ca thử cụ thể rồi chia các mốc có sản phẩm. Các mẫu trong bài là tự biên soạn, chưa thay thế đề và tiêu chí chấm điểm của giảng viên.
 :::
+
 :::goals Học xong, bạn tự làm được
 - Viết rõ đầu vào, đầu ra, giới hạn và điều kiện chấp nhận.
 - Chia chức năng, lớp, người làm và người kiểm tra chéo.
 - Giữ bằng chứng đóng góp, test, thay đổi và khai báo AI.
 :::
-:::recall Dùng lại kiến thức
-Ôn [[v1-9-2]].
-:::
+
 :::intuition Hình dung trước khi đọc tên gọi
 Nếu mỗi người tưởng dự án phải làm một việc khác nhau thì viết mã nhanh cũng khó ghép. Một bản đề xuất giống tờ kế hoạch chung: cần đến đâu, đi từng chặng nào và ai chịu trách nhiệm. Nó được cập nhật khi có thông tin mới.
 :::
-:::figure v1-9-3-h1
-Một yêu cầu phải đi đến hành vi quan sát được, không chỉ một tên method.
-:::
 
-## 1. Vấn đề và phạm vi có thể kiểm
+## 1. Chốt phạm vi trước
 
-:::definition Vấn đề và phạm vi có thể kiểm
-Với dự án quản lý sách, hãy viết người dùng cần thêm, tìm, liệt kê hay thống kê điều gì. Ghi đầu vào, đầu ra và giới hạn: id không trống, duy nhất, dữ liệu chỉ giữ trong bộ nhớ. Đây là phạm vi (scope). Bạn có thể ghi rõ chưa làm đăng nhập, mạng hoặc cơ sở dữ liệu để tập trung luồng console; đừng tự biến kiến thức ngoài môn thành yêu cầu bắt buộc.
-:::
+Đề tài mẫu dùng trong bài: **ứng dụng console quản lý sách**. Nhóm hay thất bại vì hứa quá nhiều. Hãy viết ba danh sách:
+
+| Phải có | Nên có nếu kịp | Không làm |
+|---|---|---|
+| Thêm sách | Sắp theo tên | Đăng nhập |
+| Tìm theo mã | Thống kê theo tác giả | Lưu cơ sở dữ liệu |
+| Liệt kê, xóa | | Giao diện đồ họa |
+
+Danh sách “không làm” quan trọng không kém. Nó cắt đứt câu “hay mình thêm…” ở tuần cuối.
+
 :::figure v1-9-3-h2
 Ngoài phạm vi giúp tập trung, không tự biến thành tính năng bắt buộc.
 :::
 
-## 2. Tiêu chí chấp nhận và test plan
+## 2. Yêu cầu phải kiểm được
 
-:::definition Tiêu chí chấp nhận và test plan
-Thay câu thêm sách phải tốt bằng một ca cụ thể: nhập B1 lần đầu thì thêm; nhập B1 lần nữa thì từ chối và giữ dữ liệu cũ. Một điều quan sát để chấp nhận chức năng gọi là tiêu chí chấp nhận (acceptance criterion). Mỗi chức năng nên có ca thường, ca sai và ca biên, kèm cách chạy lặp lại. Người khác phải đọc được đầu vào và tự biết kết quả nào mới đúng.
+“Thêm sách phải tốt” thì không ai biết khi nào xong. Viết lại thành **tiêu chí chấp nhận** (acceptance criterion): cho cái gì, làm gì, phải thấy gì.
+
+| Đang có | Làm | Phải thấy |
+|---|---|---|
+| danh mục rỗng | thêm B1 “Java” | báo thành công, số sách là 1 |
+| đã có B1 | thêm B1 lần nữa | báo trùng mã, số sách **vẫn** 1 |
+| đã có B1 | thêm sách có mã trống | báo lỗi, số sách vẫn 1 |
+| đã có B1 | tìm B9 | báo không tìm thấy |
+
+Mỗi dòng dịch thẳng được thành code tự kiểm:
+
+```java run
+import java.util.ArrayList;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Catalog c = new Catalog();
+        Check.equal("them B1", true, c.add("B1"));
+        Check.equal("co 1 sach", 1, c.count());
+        Check.equal("them trung B1", false, c.add("B1"));
+        Check.equal("ma trong", false, c.add("  "));
+        Check.equal("van 1 sach", 1, c.count());
+    }
+}
+
+class Catalog {
+
+    private final ArrayList<String> ids = new ArrayList<>();
+
+    boolean add(String id) {
+        if (id == null || id.isBlank() || ids.contains(id)) {
+            return false;
+        }
+        ids.add(id);
+        return true;
+    }
+
+    int count() {
+        return ids.size();
+    }
+}
+
+class Check {
+
+    static void equal(String name, Object expected, Object actual) {
+        System.out.println((expected.equals(actual) ? "DAT   " : "TRUOT ") + name);
+    }
+}
+```
+
+```text
+DAT   them B1
+DAT   co 1 sach
+DAT   them trung B1
+DAT   ma trong
+DAT   van 1 sach
+```
+
+:::figure v1-9-3-h1
+Một yêu cầu phải đi đến hành vi quan sát được, không chỉ một tên method.
 :::
 
-## 3. Mô hình lớp và trách nhiệm
+## 3. Chia lớp theo trách nhiệm
 
-:::definition Mô hình lớp và trách nhiệm
-Khi đã biết cần làm gì, mới chọn lớp giữ từng trách nhiệm. Book giữ id/title và kiểm dữ liệu sách, Catalog quản lý danh sách, ConsoleUI đọc và in. Sơ đồ ghi trường quan trọng, phương thức gọi từ ngoài và quan hệ. Chốt tìm không thấy trả gì, mã trùng xử lý thế nào. Đây là bản thiết kế ban đầu; được sửa theo kết quả kiểm, không phải hình vẽ bất biến.
-:::
+| Lớp | Lo việc gì | Không làm |
+|---|---|---|
+| `Book` | giữ và kiểm dữ liệu một cuốn sách | không biết có danh sách |
+| `Catalog` | thêm, tìm, xóa, không trùng mã | không in, không đọc bàn phím |
+| `ConsoleUI` | menu, nhập, in | không chứa quy tắc |
+| `Main` | tạo các phần và chạy | gần như trống |
 
-## 4. Milestone và chia việc
+Thống nhất sớm các **chữ ký phương thức** giữa các phần, ví dụ `boolean add(Book b)`, `Book findById(String id)` trả `null` nếu không có. Có chữ ký rồi thì hai người làm song song được mà không chờ nhau.
 
-:::definition Milestone và chia việc
-Một mốc sản phẩm (milestone) cần có thứ để đưa cho người khác xem: bản đặc tả và test, phần xử lý chạy được, giao diện đã ghép, bộ hồi quy và tài liệu. Giao việc có người phụ trách, người review và điều kiện hoàn thành. Không chỉ chia mỗi người vài slide. Nếu một việc quá lớn để kiểm riêng, hãy chia tiếp theo chức năng hoặc trách nhiệm.
-:::
+## 4. Chia việc và mốc
 
-## 5. Bằng chứng và thay đổi
+Chia theo **chức năng chạy được**, không chia “bạn viết code, bạn làm slide”. Ai cũng sẽ bị hỏi về code ở buổi vấn đáp.
 
-:::definition Bằng chứng và thay đổi
-Ghi ai sửa gì, vì sao và đã thử ca nào trong nhật ký thay đổi (change log); dùng lịch sử phiên bản khi có. Số dòng không phản ánh hết đóng góp. README nói JDK, cách build/run, test và giới hạn. Nếu được phép dùng AI, ghi công cụ, mục đích, phần bị ảnh hưởng, kiểm gì và đã sửa gì; người nộp vẫn cần giải thích được mã.
-:::
+| Mốc | Phải đưa ra xem được | Xong khi |
+|---|---|---|
+| 1 | Bảng tiêu chí, sơ đồ lớp, chữ ký | cả nhóm đồng ý |
+| 2 | `Book`, `Catalog` chạy với bảng kiểm | mọi ca đạt |
+| 3 | Menu nối vào `Catalog` | thêm, tìm, xóa được bằng tay |
+| 4 | README, sửa lỗi, tập trình bày | người ngoài nhóm chạy được theo README |
 
-## 6. Rủi ro và lịch trình
+Mỗi việc ghi: **ai làm, ai kiểm, xong khi nào**. Người kiểm không phải người viết.
 
-:::definition Rủi ro và lịch trình
-Đừng chỉ ghi có thể trễ. Nêu rủi ro cụ thể như UI chưa nối được với phần xử lý, dấu hiệu nhận ra và cách giảm phạm vi để giữ luồng thêm/tìm chạy được. Syllabus ghi 30 phút thuyết trình mỗi nhóm trong bảng đánh giá, nhưng lịch demo S57–58 nêu 10–12 phút. Ghi giả định trong kế hoạch và theo lịch giảng viên chốt, không tự lấy một số làm chắc chắn.
-:::
-
-## Cách làm này đúng khi nào?
-
-:::theorem Cùng kiểm lại cách làm
-**Khi nào dùng được?** Mỗi chức năng trong phạm vi có tiêu chí, người làm, test và bằng chứng nối với nhau; thay đổi cũng được cập nhật.
-
-**Điều bạn có thể tin vào.** Nhóm chỉ ra được phần nào đã xong và dựa vào ca nào để kết luận.
-
-**Nếu làm sai điều kiện.** Nói đã làm 90% mà không có chức năng và test đi kèm khiến người đọc không biết còn thiếu gì.
-:::
-:::proof Giải thích bằng những bước bạn vừa làm
-Chọn một yêu cầu, lần theo tới lớp/mã rồi tới test và kết quả. Mỗi mắt xích có câu trả lời thì bạn kiểm được từng mục. Không cần đoán từ số trang báo cáo hay cảm giác của nhóm.
-:::
 :::figure v1-9-3-h3
 Mỗi mốc có sản phẩm để review, không chỉ một ngày trong lịch.
 :::
 
-## Khi tự làm bài, bắt đầu ở đâu?
+## 5. Rủi ro và nhật ký
 
-:::strategy Làm lần lượt, đừng đoán
-1. Chọn bài toán console nhỏ dùng được kiến thức của môn.
-2. Ghi đầu vào, đầu ra, quy tắc, trong và ngoài phạm vi.
-3. Viết ca chấp nhận với kết quả mong đợi trước khi giao việc.
-4. Chọn lớp và chia mốc có sản phẩm, tác giả, người kiểm.
-5. Thêm rủi ro, lịch, nguồn và khai báo AI; cập nhật khi đổi thiết kế.
-:::
+Rủi ro phải cụ thể, kèm dấu hiệu và cách xử lý:
+
+| Rủi ro | Dấu hiệu | Cách xử lý |
+|---|---|---|
+| Ghép muộn, không khớp | hết mốc 2 mà chưa ai chạy chung | ghép phần “thêm sách” ngay từ mốc 2 |
+| Một bạn ôm hết | nhật ký chỉ có một tên | chia lại, đổi vai kiểm |
+| Trễ | mốc 3 chưa xong trước hạn 2 ngày | bỏ hết cột “nên có” |
+
+Ghi **nhật ký** ngắn mỗi lần làm: ngày, ai, sửa gì, vì sao, đã thử ca nào. Có dùng AI thì ghi thêm: công cụ, nhờ việc gì, giữ hay bỏ gợi ý nào, kiểm lại ra sao.
+
+Về thời gian trình bày, bảng đánh giá trong đề cương ghi 30 phút mỗi nhóm nhưng lịch demo ghi 10–12 phút. Hỏi giảng viên để chốt.
+
 :::figure v1-9-3-h4
 Đóng góp cá nhân cần quan sát được trong quá trình, không chỉ ở slide cuối.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
+
+:::warning Những chỗ người mới hay vấp
+- **Dễ viết nhầm:** Hứa thêm mạng/cơ sở dữ liệu dù luồng console chưa có. **Hãy sửa thế này:** Khoanh phần cần làm và phần chưa làm để hoàn thành việc cốt lõi.
+- **Dễ viết nhầm:** Báo phần trăm xong theo cảm giác hoặc số dòng. **Hãy sửa thế này:** Đối chiếu từng chức năng với điều kiện chấp nhận và test.
+- **Dễ viết nhầm:** Bài nhóm nên không cần ghi ai làm. **Hãy sửa thế này:** Giữ bằng chứng cá nhân vì còn kiểm tra đóng góp và vấn đáp.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Feature / lớp | Hành vi người dùng / đơn vị thiết kế; không luôn 1–1. |
+| Milestone / task | Mốc có sản phẩm / công việc để đạt mốc. |
+| Done / có code | Đạt tiêu chí + test + tài liệu / mới chỉ có triển khai. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Viết IPO cho Catalog {level=2 dang=D1}
 Nhóm muốn quản lý sách nhưng chưa biết bắt đầu từ đâu.
@@ -157,6 +228,7 @@ Bắt đầu từ dữ liệu người dùng đưa vào: lệnh add/find/list, i
 :::
 
 :::
+
 :::example Ví dụ 2 — Chuyển yêu cầu mơ hồ thành test {level=2 dang=D2}
 Yêu cầu cũ: “thêm sách phải hoạt động tốt”.
 
@@ -167,6 +239,7 @@ Câu hoạt động tốt chưa cho ai biết cách kiểm. Thay bằng ba tình
 :::
 
 :::
+
 :::example Ví dụ 3 — Chọn lớp theo trách nhiệm {level=2 dang=D3}
 Mã cũ đặt mọi thứ trong Main với nhiều biến song song.
 
@@ -177,6 +250,7 @@ Các biến song song trong Main dễ mất đồng bộ. Book giữ một bộ 
 :::
 
 :::
+
 :::example Ví dụ 4 — Chia nhiệm vụ có review {level=2 dang=D4}
 Hai thành viên cùng sửa toàn bộ Main rồi khó tích hợp.
 
@@ -187,6 +261,7 @@ Hai thành viên cùng sửa toàn bộ Main rồi khó tích hợp.
 :::
 
 :::
+
 :::example Ví dụ 5 — Mốc triển khai và rủi ro {level=2 dang=D5}
 Gần demo, UI đẹp nhưng add/find chưa nối dữ liệu thật.
 
@@ -197,11 +272,24 @@ UI đẹp chưa chứng minh các yêu cầu cốt lõi chạy. Ưu tiên add/fi
 :::
 
 :::
-:::example Ví dụ 6 — Minh chứng tiêu chí tìm kiếm {level=2 dang=D6}
-Đặt phần lớp hoặc phương thức phụ này trong lớp `Demo`, bên ngoài phương thức `main`.
 
-```java
-static class Catalog {
+:::example Ví dụ 6 — Minh chứng tiêu chí tìm kiếm {level=2 dang=D6}
+Chương trình in gì? Đoán trước khi mở lời giải.
+
+```java run
+import java.util.ArrayList;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Catalog c = new Catalog();
+        c.add("B1");
+        System.out.println(c.has("B1"));
+        System.out.print(c.has("B9"));
+    }
+}
+
+class Catalog {
 
     private ArrayList<String> ids = new ArrayList<>();
 
@@ -218,25 +306,19 @@ static class Catalog {
 }
 ```
 
-Các lệnh dưới đây đặt trong `main`. Nếu dùng Scanner, ArrayList, List hoặc Arrays, thêm `import java.util.*;` ở đầu file.
-
-```java
-Catalog c = new Catalog();
-
-c.add("B1");
-
-System.out.println(c.has("B1"));
-
-System.out.print(c.has("B9"));
+:::solution
+```text
+true
+false
 ```
 
-:::solution
 Catalog ban đầu rỗng rồi thêm B1. has(B1) phải true, has(B9) phải false. Hai câu hỏi thể hiện một yêu cầu tìm kiểm được, thay vì chỉ nói hàm tìm đã có mã.
 
 **Kết quả để đối chiếu.** Chương trình in: `true` rồi `false`.
 :::
 
 :::
+
 :::example Ví dụ 7 — Hồ sơ AI và đóng góp {level=2 dang=D7}
 Nhóm dùng AI gợi ý find nhưng chưa ghi lại và chưa thử khóa không có.
 
@@ -248,47 +330,39 @@ Ghi AI dùng để gợi ý phần tìm, file/phương thức bị ảnh hưởn
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Những chỗ người mới hay vấp
-- **Dễ viết nhầm:** Hứa thêm mạng/cơ sở dữ liệu dù luồng console chưa có. **Hãy sửa thế này:** Khoanh phần cần làm và phần chưa làm để hoàn thành việc cốt lõi.
-- **Dễ viết nhầm:** Báo phần trăm xong theo cảm giác hoặc số dòng. **Hãy sửa thế này:** Đối chiếu từng chức năng với điều kiện chấp nhận và test.
-- **Dễ viết nhầm:** Bài nhóm nên không cần ghi ai làm. **Hãy sửa thế này:** Giữ bằng chứng cá nhân vì còn kiểm tra đóng góp và vấn đáp.
+:::strategy Làm lần lượt, đừng đoán
+1. Chọn bài toán console nhỏ dùng được kiến thức của môn.
+2. Ghi đầu vào, đầu ra, quy tắc, trong và ngoài phạm vi.
+3. Viết ca chấp nhận với kết quả mong đợi trước khi giao việc.
+4. Chọn lớp và chia mốc có sản phẩm, tác giả, người kiểm.
+5. Thêm rủi ro, lịch, nguồn và khai báo AI; cập nhật khi đổi thiết kế.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Feature / lớp | Hành vi người dùng / đơn vị thiết kế; không luôn 1–1. |
-| Milestone / task | Mốc có sản phẩm / công việc để đạt mốc. |
-| Done / có code | Đạt tiêu chí + test + tài liệu / mới chỉ có triển khai. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-10-1]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Sửa yêu cầu mơ hồ {level=1}
+Viết lại thành tiêu chí kiểm được: (a) “Tìm kiếm nhanh.” (b) “Xóa sách an toàn.” (c) “Báo lỗi rõ ràng.”
+
+:::solution
+Ví dụ: (a) “Có B1, B2. Tìm `B2` → hiện tên sách B2. Tìm `B9` → in `Khong tim thay`.” (b) “Có B1, B2. Xóa B1 → còn đúng B2. Xóa B1 lần nữa → báo không có, vẫn còn B2.” (c) “Nhập `abc` ở menu → in `Hay nhap so` và hiện lại menu, chương trình không dừng.”
+:::
 :::
 
-## Mở lại khi quên cú pháp
+:::exercise Bài 2. Lập kế hoạch cho đề tài của bạn {level=3}
+Chọn một đề tài (quản lý chi tiêu, danh bạ, đặt sân bóng...). Viết: 3 việc phải có, 2 việc không làm, 4 tiêu chí (ít nhất 2 tiêu chí về dữ liệu sai), bảng lớp và trách nhiệm.
 
-:::formulas Mở lại khi bạn quên cú pháp
-| Mục trong đề xuất | Cần viết cụ thể |
-|---|---|
-| Bài toán | Người dùng, đầu vào, đầu ra, ràng buộc |
-| Phạm vi | Làm gì, chưa làm gì, giả định |
-| Thiết kế | Lớp, trách nhiệm, quan hệ, hợp đồng |
-| Kế hoạch | Mốc sản phẩm, người làm, người review |
-| Kiểm chứng | Ca thường/sai/biên, expected, cách chạy |
-| Minh bạch | Nguồn, đóng góp, thay đổi và AI |
+:::hint
+Bắt đầu bằng một đối tượng trung tâm (một khoản chi, một liên hệ). Lớp quản lý danh sách gần như luôn giống `Catalog`.
 :::
 
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| proposal | đề xuất dự án |
-| scope | phạm vi |
-| milestone | mốc sản phẩm |
-| acceptance criterion | tiêu chí chấp nhận |
-| traceability | khả năng truy vết |
-| contribution evidence | bằng chứng đóng góp |
+:::solution
+Mẫu với **quản lý chi tiêu**. Phải có: thêm khoản chi, xem danh sách, tính tổng theo loại. Không làm: đồng bộ mạng, biểu đồ. Tiêu chí: thêm 50 loại “an” → tổng “an” là 50; thêm số tiền −5 → báo lỗi, tổng không đổi; thêm loại trống → báo lỗi; xem khi chưa có gì → in “Chua co khoan nao”. Lớp: `Expense` (loại, số tiền, kiểm tiền > 0), `ExpenseBook` (danh sách, thêm, tổng theo loại), `ConsoleUI`, `Main`.
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -333,6 +407,50 @@ Có thể coi ví dụ ở bài này là project brief chính thức không?
 :::answer Không
 Không. Đây là bài mẫu tự đặt; brief/tiêu chí chấm điểm giảng viên chưa được đính kèm.
 :::
+:::
+
+## Bảng tra nhanh
+
+:::formulas Mở lại khi bạn quên cú pháp
+| Mục trong đề xuất | Cần viết cụ thể |
+|---|---|
+| Bài toán | Người dùng, đầu vào, đầu ra, ràng buộc |
+| Phạm vi | Làm gì, chưa làm gì, giả định |
+| Thiết kế | Lớp, trách nhiệm, quan hệ, hợp đồng |
+| Kế hoạch | Mốc sản phẩm, người làm, người review |
+| Kiểm chứng | Ca thường/sai/biên, expected, cách chạy |
+| Minh bạch | Nguồn, đóng góp, thay đổi và AI |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| proposal | đề xuất dự án |
+| scope | phạm vi |
+| milestone | mốc sản phẩm |
+| acceptance criterion | tiêu chí chấp nhận |
+| traceability | khả năng truy vết |
+| contribution evidence | bằng chứng đóng góp |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Cùng kiểm lại cách làm
+**Khi nào dùng được?** Mỗi chức năng trong phạm vi có tiêu chí, người làm, test và bằng chứng nối với nhau; thay đổi cũng được cập nhật.
+
+**Điều bạn có thể tin vào.** Nhóm chỉ ra được phần nào đã xong và dựa vào ca nào để kết luận.
+
+**Nếu làm sai điều kiện.** Nói đã làm 90% mà không có chức năng và test đi kèm khiến người đọc không biết còn thiếu gì.
+:::
+
+:::proof Giải thích bằng những bước bạn vừa làm
+Chọn một yêu cầu, lần theo tới lớp/mã rồi tới test và kết quả. Mỗi mắt xích có câu trả lời thì bạn kiểm được từng mục. Không cần đoán từ số trang báo cáo hay cảm giác của nhóm.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn [[v1-9-2]].
 :::
 
 ## Nguồn đối chiếu

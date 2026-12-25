@@ -57,103 +57,271 @@ Lần hoàn tiền đến sau lần in đầu. Vì vậy chỉ dòng thứ hai t
 :::summary Tóm tắt 1 phút
 Mỗi lần máy đi qua một lệnh, hãy ghi số mới vào đúng cột. Giữ nguyên các cột chưa thay đổi. Bạn vừa lập bảng theo dõi quá trình chạy, còn gọi là bảng vết.
 :::
+
 :::goals Học xong làm được
 - Tính vế phải trước khi thay số cũ.
 - Theo dõi cả dòng đã in lẫn số còn trong biến.
 - Đếm số lần kiểm tra kể cả lần dừng vòng.
 :::
-:::recall Dùng lại kiến thức
-Mã giả và luồng ở [[v1-2-3]].
-:::
+
 :::intuition Bức tranh lớn
 Bảng vết giống ảnh chụp sau mỗi nước cờ. Ghi đúng thời điểm giúp bạn thấy biến nào đã đổi và biến nào vẫn giữ giá trị cũ; trộn ảnh trước và sau một lệnh sẽ dẫn đến dự đoán sai.
 :::
+
+## 1. Đóng vai máy tính
+
+**Bảng vết** (trace table) là bảng ghi giá trị của mọi biến sau **từng dòng** code. Đây là kỹ năng quan trọng nhất chương này: đề trắc nghiệm hỏi “in ra gì?” và lúc code chạy sai đều cần tới nó.
+
+Cách lập: mỗi biến một cột, mỗi dòng code chạy qua là một hàng.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int wallet = 80;
+        int price = 25;
+        wallet = wallet - price;
+        price = 10;
+        System.out.println(wallet);
+    }
+}
+```
+
+```text
+55
+```
+
+| Vừa chạy xong | wallet | price | In ra |
+|---|---|---|---|
+| `int wallet = 80;` | 80 | | |
+| `int price = 25;` | 80 | 25 | |
+| `wallet = wallet - price;` | **55** | 25 | |
+| `price = 10;` | 55 | **10** | |
+| `println(wallet)` | 55 | 10 | 55 |
+
+Đổi giá thành 10 sau khi đã trả tiền thì ví **không** tự tính lại. Mỗi lệnh chỉ chạy một lần, vào đúng lúc của nó.
+
+Lập bảng ra giấy trước, rồi bấm **Chạy từng dòng** để đối chiếu. Phần “Biến trong bộ nhớ” chính là một hàng của bảng vết.
+
 :::figure v1-2-4-h1
 Chỉ x đổi; y không bị tính lại từ quan hệ nào khác.
 :::
 
-## 1. Chụp lại từng thời điểm
+## 2. Dấu bằng: tính bên phải trước
 
-:::definition Chụp lại từng thời điểm
-Số tiền hiện có và những gì đã in cho biết **trạng thái** (state) tại một thời điểm. Ghi những ảnh chụp ấy thành các hàng liên tiếp, ta được **bảng vết** (trace table).
+`wallet = wallet - price` trong toán là vô lý. Trong Java nó gồm hai bước: tính **vế phải** với giá trị hiện tại (80 − 25), rồi mới ghi kết quả vào **vế trái**.
 
-Thống nhất ngay từ đầu mỗi hàng ghi **sau** một lệnh. Ghi tên lệnh ở cột đầu để bạn khác có thể làm lại.
-:::
 :::figure v1-2-4-h2
 Không ghi kết quả vế trái trước khi đánh giá xong vế phải.
 :::
 
-## 2. Cùng một tên ở hai phía của dấu bằng
+Thứ tự dòng tạo ra khác biệt. So hai đoạn định đổi chỗ `a` và `b`:
 
-:::definition Cùng một tên ở hai phía của dấu bằng
-`wallet = wallet - 25` là lệnh gán (assignment). Dùng số 80 hiện có để tính 80 trừ 25. Tính xong mới ghi 55 thay cho 80. Dấu bằng trong câu lệnh này có nghĩa là lưu kết quả.
+```java run
+public class Main {
 
-Cẩn thận với `i++`. Biểu thức cho ra giá trị cũ, đồng thời tăng `i` lên một. Với `++i`, giá trị dùng được là giá trị đã tăng.
-:::
+    public static void main(String[] args) {
+        int a = 1,
+            b = 2;
+        a = b;
+        b = a;
+        System.out.println("Thieu bien tam: " + a + " " + b);
+        a = 1;
+        b = 2;
+        int temp = a;
+        a = b;
+        b = temp;
+        System.out.println("Co bien tam   : " + a + " " + b);
+    }
+}
+```
 
-## 3. Khi nào cần thêm hàng?
+```text
+Thieu bien tam: 2 2
+Co bien tam   : 2 1
+```
 
-:::definition Khi nào cần thêm hàng?
-Gặp `if`, ghi câu trả lời đúng hay sai và đi theo đúng nhánh đó. Gặp `while`, thêm một hàng cho mỗi lần kiểm tra, kể cả lần cuối khi điều kiện sai.
+| Đoạn 1 | a | b |
+|---|---|---|
+| đầu | 1 | 2 |
+| `a = b;` | 2 | 2 |
+| `b = a;` | 2 | 2 |
 
-Khi in, ghi riêng chữ thực sự xuất hiện ở cột kết quả. Đổi biến về sau không sửa được chữ đã in lúc trước.
-:::
+Số 1 bị ghi đè ngay ở bước đầu và mất vĩnh viễn.
 
-## 4. Dùng bảng để tìm lỗi
+## 3. Vết qua if
 
-:::definition Dùng bảng để tìm lỗi
-Nếu bạn dự đoán ví còn 60 nhưng máy in khác, hãy so từ hàng đầu tiên. Hàng đầu lệch nhau giúp khoanh vùng lệnh cần xem lại.
+Ghi thêm cột cho **câu trả lời** của điều kiện:
 
-Một bảng chỉ cho biết chuyện xảy ra với những số đã chọn. Muốn kết luận cho mọi đầu vào, cần giải thích điều gì luôn đúng ở mỗi bước và khi nào chương trình dừng.
-:::
+```java run
+public class Main {
 
-## Quy tắc và vì sao đúng
+    public static void main(String[] args) {
+        int score = 6;
+        String result = "?";
+        if (score >= 8) {
+            result = "Gioi";
+        } else if (score >= 5) {
+            result = "Dat";
+        } else {
+            result = "Truot";
+        }
+        System.out.println(result);
+    }
+}
+```
 
-:::theorem Khi nào chỉ cần đổi một ô?
-**Điều kiện.** Trong lệnh gán `x = E`, phần E chỉ đọc dữ liệu, không làm thay đổi biến nào và tính xong bình thường.
+```text
+Dat
+```
 
-**Kết luận.** Ô x nhận kết quả tính bằng số liệu ở hàng trước. Các ô biến khác giữ nguyên.
+| Bước | score | Điều kiện | result |
+|---|---|---|---|
+| khởi tạo | 6 | | ? |
+| `score >= 8` | 6 | sai | ? |
+| `score >= 5` | 6 | **đúng** | ? |
+| gán | 6 | | Dat |
 
-**Nếu bỏ điều kiện.** Với `x = i++`, chính biểu thức bên phải còn làm tăng i. Bạn phải cập nhật cả hai cột.
-:::
-:::proof Giải thích quy tắc
-Máy cần có kết quả trước khi lưu. Trong lúc tính, nếu các biến không bị thay đổi thì mọi giá trị cần dùng đều có sẵn ở hàng trước.
-:::
+Nhánh cuối không có hàng nào, vì máy không đi qua.
+
+## 4. Vết qua vòng lặp
+
+Mỗi lượt là một nhóm hàng. Viết gọn: mỗi hàng là một lần máy đứng ở câu hỏi của vòng lặp.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int i = 1;
+        int sum = 0;
+        while (i <= 3) {
+            sum = sum + i;
+            i = i + 1;
+        }
+        System.out.println("sum " + sum + ", i " + i);
+    }
+}
+```
+
+```text
+sum 6, i 4
+```
+
+| Lần hỏi | i | sum | i <= 3? | Làm trong thân |
+|---|---|---|---|---|
+| 1 | 1 | 0 | đúng | sum = 1, i = 2 |
+| 2 | 2 | 1 | đúng | sum = 3, i = 3 |
+| 3 | 3 | 3 | đúng | sum = 6, i = 4 |
+| 4 | 4 | 6 | **sai** | thoát |
+
+Hai điều người mới hay ghi sai: quên hàng cuối cùng (lần hỏi nhận câu trả lời sai), và tưởng `i` kết thúc bằng 3 trong khi nó là **4**.
+
 :::figure v1-2-4-h3
 Có 3 lượt thân nhưng 4 lần kiểm, nếu thân kết thúc bình thường.
 :::
 
-## Quy trình áp dụng
+## 5. Dùng bảng vết để tìm lỗi
 
-:::strategy Các bước
-1. Viết tên biến ở đầu từng cột.
-2. Ghi các giá trị ban đầu.
-3. Làm đúng một lệnh rồi ghi hàng mới.
-4. Thêm hàng khi kiểm tra điều kiện và ghi riêng phần đã in.
-5. So với màn hình, tìm hàng đầu tiên bị lệch.
-:::
+Đoạn này định tính 1 + 2 + 3 + 4 = 10 nhưng ra 6:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int sum = 0;
+        int i = 1;
+        while (i < 4) {
+            sum = sum + i;
+            i++;
+        }
+        System.out.println(sum);
+    }
+}
+```
+
+```text
+6
+```
+
+| i | sum | i < 4? |
+|---|---|---|
+| 1 | 0 | đúng |
+| 2 | 1 | đúng |
+| 3 | 3 | đúng |
+| 4 | 6 | sai, **số 4 chưa được cộng** |
+
+Hàng **đầu tiên** khác với điều bạn mong đợi chỉ ra chỗ sai: đáng lẽ `i = 4` vẫn phải vào vòng. Sửa `<` thành `<=`.
+
+Chữ đã in ra màn hình thì không thu lại được. In `x` lúc nó bằng 5 rồi đổi `x` thành 9, màn hình vẫn là 5.
+
 :::figure v1-2-4-h4
 Sửa ở nguồn gây sai, không chỉ thay output cuối cho giống ca mẫu.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## 6. Cẩn thận với i++ nằm trong lệnh khác
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int i = 5;
+        int a = i++;
+        int b = ++i;
+        System.out.println(i + " " + a + " " + b);
+    }
+}
+```
+
+```text
+7 5 7
+```
+
+| Bước | i | a | b |
+|---|---|---|---|
+| `int i = 5;` | 5 | | |
+| `int a = i++;` | 6 | 5 | |
+| `int b = ++i;` | 7 | 5 | 7 |
+
+`i++` đưa giá trị **cũ** ra rồi mới tăng. `++i` tăng rồi mới đưa ra.
+
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Sai:** Biến chưa gán mặc định 0. **Đúng:** Biến cục bộ cần gán trước khi đọc trong Java.
+- **Sai:** Một hàng ghi lẫn trước/sau. **Đúng:** Ghi rõ thời điểm và giữ nhất quán.
+- **Sai:** Chỉ ghi những lần điều kiện đúng. **Đúng:** Ghi thêm lần điều kiện sai khiến máy thoát vòng.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Biến / output | Giá trị hiện tại / lịch sử đãin. |
+| Số lượt / số lần kiểm | Có thể khác 1 với while hoàn tất bình thường. |
+| Vết / chứng minh | Một đầu vào cụ thể / lập luận toàn miền. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Gán và cập nhật {level=2 dang=D1}
 Theo dõi hai biến qua ba lần gán sau.
 
-```java
-int a = 4;
+```java run
+public class Main {
 
-int b = a + 3;
-
-a = b - 2;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 4;
+        int b = a + 3;
+        a = b - 2;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+5 7
+```
+
 **Nhận dạng.** Cập nhật lần lượt theo hàng.
 
 **Giải.**
@@ -167,21 +335,28 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 2 — Sai khi đổi chỗ {level=2 dang=D2}
 Hai lệnh gán có đổi được chỗ của 2 và 9 không?
 
-```java
-int a = 2,
-    b = 9;
+```java run
+public class Main {
 
-a = b;
-
-b = a;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 2,
+            b = 9;
+        a = b;
+        b = a;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+9 9
+```
+
 **Nhận dạng.** Có một lần ghi đè quá sớm.
 
 **Giải.**
@@ -195,23 +370,29 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 3 — Swap có biến tạm {level=2 dang=D3}
 Dùng temp để đổi 2 và 9.
 
-```java
-int a = 2,
-    b = 9;
+```java run
+public class Main {
 
-int temp = a;
-
-a = b;
-
-b = temp;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 2,
+            b = 9;
+        int temp = a;
+        a = b;
+        b = temp;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+9 2
+```
+
 **Nhận dạng.** Cần chỗ cất số sắp bị ghi đè.
 
 **Giải.**
@@ -225,18 +406,26 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 4 — Vết nhánh ở biên {level=2 dang=D4}
 Điểm đúng bằng 5. Chương trình sẽ chọn 1 hay 0?
 
-```java
-int x = 5;
+```java run
+public class Main {
 
-int y = x >= 5 ? 1 : 0;
-
-System.out.print(y);
+    public static void main(String[] args) {
+        int x = 5;
+        int y = x >= 5 ? 1 : 0;
+        System.out.print(y);
+    }
+}
 ```
 
 :::solution
+```text
+1
+```
+
 **Nhận dạng.** Số cần xét bằng đúng ngưỡng.
 
 **Giải.**
@@ -250,22 +439,26 @@ System.out.print(y);
 :::
 
 :::
+
 :::example Ví dụ 5 — Vết tổng lặp {level=2 dang=D5}
 Tính tổng từ 1 đến 3. Điều kiện được kiểm tra mấy lần?
 
-```java
-int sum = 0,
-    i = 1,
-    checks = 0;
+```java run
+public class Main {
 
-while (true) {
-    checks++;
-    if (!(i <= 3)) break;
-    sum += i;
-    i++;
+    public static void main(String[] args) {
+        int sum = 0,
+            i = 1,
+            checks = 0;
+        while (true) {
+            checks++;
+            if (!(i <= 3)) break;
+            sum += i;
+            i++;
+        }
+        System.out.print(sum + " " + checks);
+    }
 }
-
-System.out.print(sum + " " + checks);
 ```
 
 | Sau bước | i | sum |
@@ -277,6 +470,10 @@ System.out.print(sum + " " + checks);
 | Kiểm cuối |4|6|
 
 :::solution
+```text
+6 4
+```
+
 **Nhận dạng.** Mỗi lần vào kiểm tra, `checks` tăng trước khi biết có cộng tiếp hay không.
 
 **Giải.**
@@ -290,20 +487,28 @@ System.out.print(sum + " " + checks);
 :::
 
 :::
+
 :::example Ví dụ 6 — Output không đổi theo biến {level=2 dang=D6}
 Dự đoán hai dòng được in.
 
-```java
-int x = 3;
+```java run
+public class Main {
 
-System.out.println(x);
-
-x = 8;
-
-System.out.print(x);
+    public static void main(String[] args) {
+        int x = 3;
+        System.out.println(x);
+        x = 8;
+        System.out.print(x);
+    }
+}
 ```
 
 :::solution
+```text
+3
+8
+```
+
 **Nhận dạng.** Hai lệnh in ở hai thời điểm khác nhau.
 
 **Giải.**
@@ -317,18 +522,26 @@ System.out.print(x);
 :::
 
 :::
+
 :::example Ví dụ 7 — Hiệu ứng hậu tố {level=3 dang=D7}
 Dấu tăng đứng sau tên biến. Hai số in ra có bằng nhau không?
 
-```java
-int i = 2;
+```java run
+public class Main {
 
-int x = i++;
-
-System.out.print(x + " " + i);
+    public static void main(String[] args) {
+        int i = 2;
+        int x = i++;
+        System.out.print(x + " " + i);
+    }
+}
 ```
 
 :::solution
+```text
+2 3
+```
+
 **Nhận dạng.** Dấu tăng nằm sau tên biến.
 
 **Giải.**
@@ -343,44 +556,115 @@ System.out.print(x + " " + i);
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Biến chưa gán mặc định 0. **Đúng:** Biến cục bộ cần gán trước khi đọc trong Java.
-- **Sai:** Một hàng ghi lẫn trước/sau. **Đúng:** Ghi rõ thời điểm và giữ nhất quán.
-- **Sai:** Chỉ ghi những lần điều kiện đúng. **Đúng:** Ghi thêm lần điều kiện sai khiến máy thoát vòng.
+:::strategy Các bước
+1. Viết tên biến ở đầu từng cột.
+2. Ghi các giá trị ban đầu.
+3. Làm đúng một lệnh rồi ghi hàng mới.
+4. Thêm hàng khi kiểm tra điều kiện và ghi riêng phần đã in.
+5. So với màn hình, tìm hàng đầu tiên bị lệch.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Biến / output | Giá trị hiện tại / lịch sử đãin. |
-| Số lượt / số lần kiểm | Có thể khác 1 với while hoàn tất bình thường. |
-| Vết / chứng minh | Một đầu vào cụ thể / lập luận toàn miền. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-2-5]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Lập bảng {level=1}
+Lập bảng vết rồi cho biết kết quả:
+
+```java
+int x = 4;
+
+int y = x * 2;
+
+x = y - x;
+
+y = y + x;
+
+System.out.println(x + " " + y);
+```
+
+:::solution
+| Sau dòng | x | y |
+|---|---|---|
+| `int x = 4;` | 4 | |
+| `int y = x * 2;` | 4 | 8 |
+| `x = y - x;` | 4 | 8 |
+| `y = y + x;` | 4 | 12 |
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int x = 4;
+        int y = x * 2;
+        x = y - x;
+        y = y + x;
+        System.out.println(x + " " + y);
+    }
+}
+```
+
+```text
+4 12
+```
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Vết vòng lặp {level=2}
+In ra gì? Vòng chạy mấy lượt?
 
-:::formulas Tra nhanh
-| Thao tác | Cách vết |
-|---|---|
-| x←E | Tính E cũ rồi cập nhập x |
-| IF | GhiBoolean, chỉ theo nhánh được chọn |
-| WHILE | Ghi cả kiểm cuối false |
-| OUTPUT | Nối kết quả in tại thời điểm lệnh |
+```java
+int n = 13;
+
+int count = 0;
+
+while (n > 1) {
+    if (n % 2 == 0) {
+        n = n / 2;
+    } else {
+        n = n - 1;
+    }
+    count++;
+}
+
+System.out.println(count);
+```
+
+:::solution
+| Lượt | n trước | chẵn? | n sau | count |
+|---|---|---|---|---|
+| 1 | 13 | không | 12 | 1 |
+| 2 | 12 | có | 6 | 2 |
+| 3 | 6 | có | 3 | 3 |
+| 4 | 3 | không | 2 | 4 |
+| 5 | 2 | có | 1 | 5 |
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 13;
+        int count = 0;
+        while (n > 1) {
+            if (n % 2 == 0) {
+                n = n / 2;
+            } else {
+                n = n - 1;
+            }
+            count++;
+        }
+        System.out.println(count);
+    }
+}
+```
+
+```text
+5
+```
 :::
-
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| state | trạng thái |
-| trace table | bảng vết |
-| assignment | phép gán |
-| dry run | chạy tay |
-| side effect | hiệu ứng phụ |
+:::
 
 ## Tự kiểm tra
 
@@ -431,6 +715,47 @@ Một bảng vết đủ chứng minh đúng cho mọi dữ liệu không?
 Bạn mới lần theo một lần chạy cụ thể.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Thao tác | Cách vết |
+|---|---|
+| x←E | Tính E cũ rồi cập nhập x |
+| IF | GhiBoolean, chỉ theo nhánh được chọn |
+| WHILE | Ghi cả kiểm cuối false |
+| OUTPUT | Nối kết quả in tại thời điểm lệnh |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| state | trạng thái |
+| trace table | bảng vết |
+| assignment | phép gán |
+| dry run | chạy tay |
+| side effect | hiệu ứng phụ |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Khi nào chỉ cần đổi một ô?
+**Điều kiện.** Trong lệnh gán `x = E`, phần E chỉ đọc dữ liệu, không làm thay đổi biến nào và tính xong bình thường.
+
+**Kết luận.** Ô x nhận kết quả tính bằng số liệu ở hàng trước. Các ô biến khác giữ nguyên.
+
+**Nếu bỏ điều kiện.** Với `x = i++`, chính biểu thức bên phải còn làm tăng i. Bạn phải cập nhật cả hai cột.
+:::
+
+:::proof Giải thích quy tắc
+Máy cần có kết quả trước khi lưu. Trong lúc tính, nếu các biến không bị thay đổi thì mọi giá trị cần dùng đều có sẵn ở hàng trước.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Mã giả và luồng ở [[v1-2-3]].
 :::
 
 ## Nguồn đối chiếu

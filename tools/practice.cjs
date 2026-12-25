@@ -27,7 +27,7 @@ function practice(source) {
 function renderPractice(p, md) {
     const code = (text, label, changed = false) => {
         const html = renderCode({ text, lang: 'java' })
-            .replace('>Java</div>', '>' + label + '</div>');
+            .replace(/<span>Java[^<]*<\/span>/, '<span>' + label + '</span>');
         if (!changed) return html;
         return html.replace(/(<code class="hljs language-java">)([\s\S]*?)(<\/code>)/,
             (_, tag, content, end) => {
@@ -36,7 +36,7 @@ function renderPractice(p, md) {
                 return tag + lines.join('\n') + end;
             });
     };
-    const output = (text) => renderCode({ text, lang: 'text' }).replace('Văn bản / kết quả', 'Màn hình sẽ in');
+    const output = (text) => renderCode({ text, lang: 'text' }).replace(/Văn bản \/ kết quả|Màn hình in ra/, 'Màn hình sẽ in');
     return '<section class="practice">' + md(p.question) +
         code(p.java, 'Main.java') + md(p.between) +
         '<details class="practice-result"><summary>Xem kết quả và giải thích từng bước</summary>' +

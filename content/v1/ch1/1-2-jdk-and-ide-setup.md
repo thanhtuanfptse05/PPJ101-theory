@@ -47,110 +47,174 @@ Nếu bạn vẫn thấy tên Lan, hãy lưu tệp và kiểm tra đường dẫ
 :::summary Tóm tắt 1 phút
 Bạn cần bộ công cụ JDK 21 để làm bài. Có thể chạy chương trình từ cửa sổ lệnh hoặc từ phần mềm viết code. Hãy bắt đầu bằng cách in một dòng chữ và tự thay đổi nó.
 :::
+
 :::goals Học xong làm được
 - Kiểm tra máy đang dùng Java phiên bản nào.
 - Chạy được tệp vừa viết cả bằng lệnh lẫn nút Run.
 - Tìm đúng chỗ cần sửa khi máy báo không thấy lệnh hoặc lớp.
 :::
-:::recall Dùng lại kiến thức
-Ôn bản đồ học ở [[v1-1-1]]. Chưa cần biết hết cú pháp để chạy chương trình mẫu.
-:::
+
 :::intuition Bức tranh lớn
 Bạn có thể cài nhiều phiên bản Java cùng lúc. Gõ lệnh trong PowerShell và bấm Run trong IDE có thể gọi hai phiên bản khác nhau. Hãy kiểm tra cả hai nơi.
 :::
+
+## 1. Ba chữ viết tắt cần phân biệt
+
+- **JDK** (Java Development Kit): bộ đồ nghề đầy đủ để **viết** Java. Đây là thứ bạn cài.
+- **JVM** (Java Virtual Machine): bộ máy **chạy** chương trình, nằm sẵn trong JDK.
+- **IDE** (IntelliJ, VS Code, NetBeans...): phần mềm **soạn thảo** tiện lợi. Nó gọi JDK giúp bạn chứ không thay thế JDK.
+
+Trong JDK có hai lệnh dùng hằng ngày:
+
+| Lệnh | Việc | Ví như |
+|---|---|---|
+| `javac Main.java` | dịch file bạn viết thành `Main.class` | người phiên dịch |
+| `java Main` | chạy chương trình đã dịch | người thực hiện |
+
 :::figure v1-1-2-h1
 IDE dùng bộ công cụ; JVM thực hiện bytecode trong môi trường runtime.
 :::
 
-## 1. Cần cài gì để chạy Java?
+## 2. Cài và kiểm tra
 
-:::definition Cần cài gì để chạy Java?
-**JDK** (Java Development Kit) là bộ công cụ để viết và chạy Java. Trong đó, `javac` dịch tệp bạn viết thành tệp `.class`, còn `java` khởi động chương trình. Máy ảo Java (JVM) thực hiện các lệnh đã dịch. Môi trường chạy (runtime) gồm máy ảo và các thư viện cần thiết.
-
-Bạn có thể dùng `java Main.java` cho ví dụ một tệp. Khi làm bài lớn hơn, hãy tập tách hai bước để dễ tìm lỗi.
-:::
-:::figure v1-1-2-h2
-Terminal và IDE phải được kiểm riêng; các ô không phải một đường chạy tuần tự.
-:::
-
-## 2. Kiểm tra phiên bản nào đang được dùng
-
-:::definition Kiểm tra phiên bản nào đang được dùng
-Sau khi cài JDK 21, mở cửa sổ PowerShell **mới**. Gõ lần lượt các lệnh dưới đây. Cả hai dòng phiên bản cần bắt đầu bằng 21.
+1. Tải JDK **21** từ [adoptium.net](https://adoptium.net/) hoặc trang của Oracle, chọn bản cài (.msi) cho Windows.
+2. Khi cài, bật mục thêm vào **PATH** nếu có.
+3. **Mở cửa sổ PowerShell mới** (cửa sổ cũ chưa biết có JDK).
+4. Gõ:
 
 ```powershell
 java -version
 javac -version
-Get-Command java
-Get-Command javac
 ```
 
-Xem cột `Source` để biết máy chọn tệp nào. `PATH` là danh sách thư mục máy tìm khi bạn gõ lệnh. Nếu chọn nhầm bản, kiểm tra vị trí thư mục `bin` của JDK 21 trong danh sách. Chỉ đặt `JAVA_HOME` chưa chắc đã đổi lệnh được tìm thấy.
+Cả hai phải bắt đầu bằng `21`. Chương trình sau tự khai báo phiên bản đang chạy nó:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Java " + Runtime.version().feature());
+    }
+}
+```
+
+```text
+Java 21
+```
+
+**PATH** là danh sách thư mục mà Windows đi tìm khi bạn gõ một lệnh. “Không nhận ra lệnh `javac`” nghĩa là thư mục `bin` của JDK không có trong danh sách đó.
+
+| Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
+|---|---|---|
+| `javac is not recognized` | PATH thiếu thư mục `bin` của JDK | thêm vào PATH, **mở lại** cửa sổ |
+| `java` ra 21, `javac` ra 17 | máy có nhiều JDK | gõ `Get-Command javac` xem đang dùng bản nào |
+| Vẫn báo thiếu sau khi cài | cửa sổ lệnh mở từ trước | đóng, mở lại |
+
+:::figure v1-1-2-h2
+Terminal và IDE phải được kiểm riêng; các ô không phải một đường chạy tuần tự.
 :::
 
-## 3. Lưu tệp ở đâu và chạy ở đâu?
+## 3. Chạy chương trình đầu tiên bằng tay
 
-:::definition Lưu tệp ở đâu và chạy ở đâu?
-Tạo một thư mục riêng cho bài tập (project). Mở PowerShell tại đó rồi dùng `Get-Location` để xem mình đang ở đâu và `Get-ChildItem` để xem có tệp `Main.java` hay chưa.
+Tạo thư mục `D:\ppj101`, trong đó tạo file `Main.java`:
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("May cua toi da san sang");
+    }
+}
+```
+
+```text
+May cua toi da san sang
+```
+
+Mở PowerShell rồi gõ từng lệnh:
 
 ```powershell
-javac -encoding UTF-8 Main.java
-java -cp . Main
+cd D:\ppj101
+dir
+javac Main.java
+java Main
 ```
 
-Dòng đầu tạo `Main.class`. Dòng sau bảo Java tìm lớp `Main` ở thư mục hiện tại, ký hiệu bằng dấu chấm. Danh sách nơi tìm lớp gọi là **classpath**. Với bài có khai báo gói (package), đường dẫn phải bắt đầu từ thư mục chứa gói ngoài cùng.
+- `cd` đi tới thư mục. `dir` xem có đúng `Main.java` trong đó không.
+- `javac Main.java`: **có** đuôi `.java`. Không hiện gì là **thành công**.
+- `java Main`: **không** có đuôi. Bạn đưa tên **lớp**, không phải tên file.
+
+Chỉ có một file thì gộp hai bước được: `java Main.java`.
+
+:::wrong Ba lỗi hay gặp ở bước này
+- `error: file not found: Main.java`: đang đứng sai thư mục, hoặc file tên là `Main.java.txt` (Windows giấu đuôi). Bật “File name extensions” trong File Explorer.
+- `Could not find or load main class Main.class`: gõ thừa đuôi. Viết `java Main`.
+- `class Main is public, should be declared in a file named Main.java`: tên lớp và tên file phải giống nhau, kể cả chữ hoa.
 :::
 
-## 4. Nút Run làm gì?
+Thư mục Java tìm các file `.class` gọi là **classpath**. Mặc định là thư mục hiện tại. Khi cần chỉ rõ: `java -cp . Main`, dấu chấm nghĩa là “ở đây”.
 
-:::definition Nút Run làm gì?
-Môi trường phát triển tích hợp (IDE) cho phép soạn code, chạy và dừng ở từng dòng để tìm lỗi. Tạo dự án Java, đặt **Project SDK** và mức ngôn ngữ về 21, tạo lớp `Main` trong thư mục mã nguồn rồi chạy `main`.
-
-Nếu IDE và cửa sổ lệnh in hai kết quả khác nhau, hãy so tên lớp, tệp đã lưu và phiên bản Java dùng để chạy. Lưu lại lệnh, đường dẫn và thông báo đầy đủ khi cần nhờ bạn kiểm tra.
-:::
-
-## Quy tắc và vì sao đúng
-
-:::theorem Tên lớp, đường dẫn và phiên bản phải khớp
-**Điều kiện.** Bạn đã viết đúng code, dùng JDK 21 cho cả hai lệnh và có hàm `main` chuẩn. Java tìm được thư mục gốc chứa lớp.
-
-**Kết luận.** Sau khi biên dịch, chạy bằng tên lớp không có đuôi `.class` sẽ cho launcher tìm đúng điểm vào nếu các đường dẫn và phiên bản đều phù hợp.
-
-**Nếu bỏ điều kiện.** Có Demo.class nhưng chạy `java Demo.class` không phải lệnh gọi tên lớp chuẩn. Runtime Java 17 có thể không chạy được class được javac 21 biên dịch mặc định, gây UnsupportedClassVersionError.
-:::
-:::proof Giải thích quy tắc
-Java tìm lớp theo tên và kiểm tra định dạng tệp trước khi gọi `main`. Vì vậy một tệp có sẵn vẫn có thể không chạy được.
-:::
 :::figure v1-1-2-h3
 `PATH` giúp máy tìm lệnh. `-cp` giúp Java tìm lớp. Hai loại đường dẫn có vai trò khác nhau.
 :::
 
-## Quy trình áp dụng
+## 4. Sửa file rồi phải dịch lại
 
-:::strategy Các bước
-1. Cài JDK 21 theo hướng dẫn chính thức cho hệ điều hành.
-2. Mở PowerShell mới, kiểm phiên bản của cả hai lệnh và xem đường dẫn bằng `Get-Command`.
-3. Tạo thư mục học có quyền ghi, lưu Demo.java bằng UTF-8.
-4. Biên dịch bằng `javac -encoding UTF-8 Demo.java`.
-5. Chạy `java -cp . Demo`; cấu hình IDE dùng cùng JDK.
-6. Lưu tệp, lệnh, kết quả và cách cài đặt. Kiểm tra máy đã chạy đúng tệp trước khi sửa cách tính.
-:::
+Đây là hiểu lầm khiến nhiều bạn mất cả buổi: sửa `Main.java` xong gõ `java Main`, kết quả **vẫn như cũ**. Vì `java Main` chạy file `Main.class`, bản dịch cũ. Chu trình đúng luôn là:
+
+**Sửa → Lưu (Ctrl+S) → `javac` → `java`**
+
+IDE tự làm các bước này khi bạn bấm Run, nên lúc đầu dùng IDE thấy dễ. Nhưng hiểu bước tay giúp bạn xử lý khi IDE báo lỗi lạ.
+
+## 5. Dùng IDE
+
+1. Tạo **New Project**, chọn Java, **Project SDK** là 21.
+2. Trong thư mục `src`, tạo lớp `Main`.
+3. Viết `main`, bấm nút ▶ màu xanh.
+
+Tính năng đáng học sớm nhất là **debug**: bấm vào lề trái cạnh số dòng để đặt chấm đỏ (breakpoint), rồi bấm nút hình con bọ. Chương trình dừng ở dòng đó, bạn đi từng dòng và nhìn giá trị biến. Nút **Chạy từng dòng** trên trang này cho cảm giác tương tự.
+
+Nếu IDE và PowerShell cho kết quả khác nhau, kiểm ba thứ: đã lưu file chưa, có cùng phiên bản Java không, có đang chạy đúng lớp không.
+
 :::figure v1-1-2-h4
 Ba hiện tượng cần ba phép kiểm khác nhau, không sửa mã một cách ngẫu nhiên.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+:::warning Cách sai và cách đúng
+- **Sai:** Chỉ cài IDE là đủ. **Đúng:** Hãy kiểm tra dự án và trình dịch đều đang dùng JDK 21.
+- **Sai:** JAVA_HOME trỏ tới bin. **Đúng:** Trỏ tới gốc JDK; PATH thường thêm thư mục bin.
+- **Sai:** Chạy java Demo.class. **Đúng:** Chạy java -cp . Demo.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| PATH / classpath | Đường tìm chương trình / đường tìm lớp và thư viện. |
+| javac / java | Biên dịch / khởi động và thực thi. |
+| Source / project SDK | Nội dung chương trình / công cụ và mức ngôn ngữ dùng để xử lý nguồn. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Kiểm phiên bản chính {level=2 dang=D1}
 Trong Java 21, thuộc tính java.specification.version có giá trị gì?
 
-```java
-System.out.print(System.getProperty("java.specification.version"));
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print(System.getProperty("java.specification.version"));
+    }
+}
 ```
 
 :::solution
+```text
+21
+```
+
 **Nhận dạng.** Đọc phiên bản chính của Java đang chạy.
 
 **Giải.**
@@ -164,6 +228,7 @@ System.out.print(System.getProperty("java.specification.version"));
 :::
 
 :::
+
 :::example Ví dụ 2 — Đường dẫn chứa khoảng trắng {level=2 dang=D2}
 Đi tới D:\Lop Java\buoi2 trong PowerShell.
 
@@ -185,6 +250,7 @@ Set-Location -LiteralPath "D:\Lop Java\buoi2"
 :::
 
 :::
+
 :::example Ví dụ 3 — Biên dịch và chạy {level=2 dang=D3}
 Demo.java chứa main in READY. Chọn hai lệnh đúng.
 
@@ -211,6 +277,7 @@ java -cp . Demo
 :::
 
 :::
+
 :::example Ví dụ 4 — Không nhận javac {level=2 dang=D4}
 java chạy được nhưng javac không được nhận diện.
 
@@ -228,6 +295,7 @@ java chạy được nhưng javac không được nhận diện.
 :::
 
 :::
+
 :::example Ví dụ 5 — Không tìm thấy lớp {level=2 dang=D5}
 Demo.class nằm trong out nhưng bạn chạy java Demo từ thư mục cha.
 
@@ -245,6 +313,7 @@ Demo.class nằm trong out nhưng bạn chạy java Demo từ thư mục cha.
 :::
 
 :::
+
 :::example Ví dụ 6 — IDE chọn JDK khác {level=2 dang=D6}
 Terminal là 21 nhưng project language level thấp hơn.
 
@@ -262,6 +331,7 @@ Terminal là 21 nhưng project language level thấp hơn.
 :::
 
 :::
+
 :::example Ví dụ 7 — Minh chứng cài đặt {level=2 dang=D7}
 Chọn bộ minh chứng đủ để người khác kiểm lại môi trường.
 
@@ -280,46 +350,38 @@ Chọn bộ minh chứng đủ để người khác kiểm lại môi trường.
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Chỉ cài IDE là đủ. **Đúng:** Hãy kiểm tra dự án và trình dịch đều đang dùng JDK 21.
-- **Sai:** JAVA_HOME trỏ tới bin. **Đúng:** Trỏ tới gốc JDK; PATH thường thêm thư mục bin.
-- **Sai:** Chạy java Demo.class. **Đúng:** Chạy java -cp . Demo.
+:::strategy Các bước
+1. Cài JDK 21 theo hướng dẫn chính thức cho hệ điều hành.
+2. Mở PowerShell mới, kiểm phiên bản của cả hai lệnh và xem đường dẫn bằng `Get-Command`.
+3. Tạo thư mục học có quyền ghi, lưu Demo.java bằng UTF-8.
+4. Biên dịch bằng `javac -encoding UTF-8 Demo.java`.
+5. Chạy `java -cp . Demo`; cấu hình IDE dùng cùng JDK.
+6. Lưu tệp, lệnh, kết quả và cách cài đặt. Kiểm tra máy đã chạy đúng tệp trước khi sửa cách tính.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| PATH / classpath | Đường tìm chương trình / đường tìm lớp và thư viện. |
-| javac / java | Biên dịch / khởi động và thực thi. |
-| Source / project SDK | Nội dung chương trình / công cụ và mức ngôn ngữ dùng để xử lý nguồn. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-1-3]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Tự kiểm tra máy {level=1}
+Mở PowerShell mới, gõ bốn lệnh `java -version`, `javac -version`, `Get-Command java`, `Get-Command javac`. Ghi lại phiên bản và đường dẫn.
+
+:::solution
+Hai phiên bản phải cùng là 21 và hai đường dẫn cùng nằm trong một thư mục `bin` của JDK 21. Nếu khác nhau, máy đang có nhiều bản Java. Đưa thư mục `bin` của JDK 21 lên đầu PATH rồi mở lại cửa sổ.
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Cố tình làm hỏng {level=2}
+Với `Main.java` đang chạy tốt, thử lần lượt và ghi lại thông báo: (a) đổi tên lớp thành `Hello` mà giữ tên file; (b) xóa `Main.class` rồi gõ `java Main`; (c) sửa dòng in, lưu, rồi gõ `java Main` mà không `javac`.
 
-:::formulas Tra nhanh
-| Cần kiểm | Lệnh hoặc thao tác |
-|---|---|
-| Runtime | java -version |
-| Compiler | javac -version |
-| Tìm nơi chứa lệnh chạy | `Get-Command java` |
-| Tìm nơi chứa trình dịch | `Get-Command javac` |
-| Biên dịch | javac -encoding UTF-8 Demo.java |
-| Chạy | java -cp . Demo |
+:::solution
+(a) `javac` báo lớp public `Hello` phải nằm trong file `Hello.java`. (b) `Could not find or load main class Main`. (c) In ra nội dung **cũ**.
+
+Thấy trước những thông báo này lúc bình tĩnh thì khi thi gặp lại sẽ nhận ra ngay.
 :::
-
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| development kit | bộ công cụ phát triển |
-| working directory | thư mục làm việc |
-| classpath | đường dẫn tìm lớp |
-| launcher | trình khởi động |
-| IDE | môi trường phát triển tích hợp |
+:::
 
 ## Tự kiểm tra
 
@@ -370,6 +432,49 @@ Khi ví dụ 1 in ra 21, ta biết điều gì?
 Đó không phải số bản vá 21.0.x; xem java -version để biết chi tiết.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Cần kiểm | Lệnh hoặc thao tác |
+|---|---|
+| Runtime | java -version |
+| Compiler | javac -version |
+| Tìm nơi chứa lệnh chạy | `Get-Command java` |
+| Tìm nơi chứa trình dịch | `Get-Command javac` |
+| Biên dịch | javac -encoding UTF-8 Demo.java |
+| Chạy | java -cp . Demo |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| development kit | bộ công cụ phát triển |
+| working directory | thư mục làm việc |
+| classpath | đường dẫn tìm lớp |
+| launcher | trình khởi động |
+| IDE | môi trường phát triển tích hợp |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Tên lớp, đường dẫn và phiên bản phải khớp
+**Điều kiện.** Bạn đã viết đúng code, dùng JDK 21 cho cả hai lệnh và có hàm `main` chuẩn. Java tìm được thư mục gốc chứa lớp.
+
+**Kết luận.** Sau khi biên dịch, chạy bằng tên lớp không có đuôi `.class` sẽ cho launcher tìm đúng điểm vào nếu các đường dẫn và phiên bản đều phù hợp.
+
+**Nếu bỏ điều kiện.** Có Demo.class nhưng chạy `java Demo.class` không phải lệnh gọi tên lớp chuẩn. Runtime Java 17 có thể không chạy được class được javac 21 biên dịch mặc định, gây UnsupportedClassVersionError.
+:::
+
+:::proof Giải thích quy tắc
+Java tìm lớp theo tên và kiểm tra định dạng tệp trước khi gọi `main`. Vì vậy một tệp có sẵn vẫn có thể không chạy được.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Ôn bản đồ học ở [[v1-1-1]]. Chưa cần biết hết cú pháp để chạy chương trình mẫu.
 :::
 
 ## Nguồn đối chiếu

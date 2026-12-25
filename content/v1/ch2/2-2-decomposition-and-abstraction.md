@@ -52,96 +52,194 @@ Tiền món ban đầu vẫn giữ nguyên. Khoản giảm tăng thêm 10 nghìn
 :::summary Tóm tắt 1 phút
 Gặp đề dài, hãy đặt tên cho từng kết quả nhỏ. Xong một việc, lấy kết quả đó làm nguyên liệu cho việc sau. Đọc từ trên xuống để kiểm tra xem các bước có khớp nhau không.
 :::
+
 :::goals Học xong làm được
 - Chia bài toán thành những việc có thể kiểm riêng.
 - Nhận ra thông tin nào ảnh hưởng tới đáp án.
 - Tìm chỗ hai phần dùng sai đơn vị khi ghép lại.
 :::
-:::recall Dùng lại kiến thức
-IPO và hợp đồng ở [[v1-2-1]].
-:::
+
 :::intuition Bức tranh lớn
 Đặt món ăn có thể tách thành nhận yêu cầu, tính tiền và xuất hóa đơn. Mỗi phần giải quyết một câu hỏi. Người tính tiền không cần biết bàn phím nhập ra sao, nhưng cần biết số lượng đã hợp lệ và đơn giá cùng đơn vị.
 :::
+
+## 1. Việc lớn chia thành việc nhỏ
+
+“Tính tiền đơn hàng có mã giảm giá và phí giao” nghe rối. Nhưng nó chỉ là bốn câu hỏi nhỏ, câu nào cũng dễ:
+
+1. Tiền hàng là bao nhiêu? → số lượng × đơn giá
+2. Được giảm bao nhiêu? → 10% nếu từ 200 trở lên
+3. Phí giao bao nhiêu? → 15, miễn phí nếu còn từ 150 trở lên
+4. Tổng phải trả? → (1) − (2) + (3)
+
+Chia nhỏ như vậy gọi là **phân rã** (decomposition). Mỗi câu hỏi thành một phần tự kiểm tra được:
+
+```java run
+public class Main {
+    static int subtotal(int quantity, int price) {
+        return quantity * price;
+    }
+    static int discount(int amount) {
+        return amount >= 200 ? amount * 10 / 100 : 0;
+    }
+    static int shipping(int amount) {
+        return amount >= 150 ? 0 : 15;
+    }
+    public static void main(String[] args) {
+        int goods = subtotal(3, 80);
+        int off = discount(goods);
+        int ship = shipping(goods - off);
+        System.out.println("Tien hang " + goods);
+        System.out.println("Giam " + off);
+        System.out.println("Phi giao " + ship);
+        System.out.println("Phai tra " +(goods - off + ship));
+    }
+}
+```
+
+```text
+Tien hang 240
+Giam 24
+Phi giao 0
+Phai tra 216
+```
+
+Ba khối `static int ...` là **phương thức**, học kỹ ở chương 6. Lúc này chỉ cần thấy: mỗi việc có tên riêng, và phần dưới đọc như một danh sách việc cần làm.
+
 :::figure v1-2-2-h1
 Đọc từ nhiệm vụ chung đến chi tiết, không nhầm cây thiết kế với thứ tự mọi nhánh chạy.
 :::
 
-## 1. Chia việc theo câu hỏi
-
-:::definition Chia việc theo câu hỏi
-Tiền món là bao nhiêu? Sau giảm còn bao nhiêu? Cộng phí giao thành bao nhiêu? Mỗi câu hỏi tương ứng với một phần có thể tự thử. Cách chia này gọi là **phân rã** (decomposition).
+:::remember Chia tới đâu thì dừng?
+Dừng khi mỗi phần viết được trong vài dòng code và bạn **tính tay được** kết quả của nó.
 :::
+
+## 2. Bỏ qua chi tiết không cần
+
+Đề: “Cô Lan, 45 tuổi, mua 3 hộp cơm **màu xanh** giá 80 nghìn vào **chiều thứ Hai**.” Muốn tính tiền thì tuổi, màu sắc và ngày không liên quan. Giữ lại phần cần thiết, bỏ phần còn lại gọi là **trừu tượng hóa** (abstraction).
+
+Cái nào cần còn tùy câu hỏi. Nếu đề thêm “thứ Hai giảm 5%” thì ngày trở thành quan trọng.
+
+Trừu tượng hóa còn có nghĩa thứ hai: khi dùng một phần đã làm xong, chỉ cần biết **nó làm gì**, không cần nhớ **nó làm thế nào**. Bạn dùng `Math.sqrt(16)` mà không biết công thức bên trong, và điều đó hoàn toàn ổn.
+
 :::figure v1-2-2-h2
 Người gọi cần hiểu hợp đồng, không phải mọi biến trung gian.
 :::
 
-## 2. Giữ lại thông tin nào?
+## 3. Làm rõ dần từng bước
 
-:::definition Giữ lại thông tin nào?
-Để tính tổng, cần số phần cơm và đơn giá. Màu hộp không ảnh hưởng phép tính. Chọn thông tin cần thiết, tạm bỏ qua chi tiết khác là **trừu tượng hóa** (abstraction).
+Bắt đầu bằng câu chung chung, rồi viết rõ hơn từng câu, cho tới khi dịch thẳng được sang code. Cách này gọi là **tinh chỉnh từng bước** (stepwise refinement).
 
-Bạn cũng có thể gọi một việc là “tính phí giao” và chỉ cần biết nó nhận gì, trả gì khi dùng ở bước tính tổng. Chi tiết tính phí nằm ở phần riêng.
-:::
+Đề: “In số lớn nhất trong ba số.”
 
-## 3. Làm rõ từng bước
+| Lần 1 | Lần 2 | Lần 3 |
+|---|---|---|
+| Đọc ba số | Đọc a, b, c | `a`, `b`, `c` có sẵn |
+| Tìm số lớn nhất | Coi `a` là lớn nhất | `max = a` |
+| | So với b, lớn hơn thì thay | nếu `b > max` thì `max = b` |
+| | So với c, lớn hơn thì thay | nếu `c > max` thì `max = c` |
+| In ra | In số lớn nhất | in `max` |
 
-:::definition Làm rõ từng bước
-“Tính tiền” vẫn còn chung chung. Tách thành nhân số lượng với giá, trừ khoản giảm rồi cộng phí giao. Tiếp tục làm rõ cho đến khi có thể viết từng lệnh. Cách làm này gọi là tinh chỉnh từng bước (stepwise refinement).
-:::
+```java run
+public class Main {
 
-## 4. Ghép hai việc lại với nhau
+    public static void main(String[] args) {
+        int a = 7,
+            b = 12,
+            c = 9;
+        int max = a;
+        if (b > max) {
+            max = b;
+        }
+        if (c > max) {
+            max = c;
+        }
+        System.out.println("Lon nhat: " + max);
+    }
+}
+```
 
-:::definition Ghép hai việc lại với nhau
-Nếu phần tính phí giao trả về đồng, phần tính tổng phải đổi nó sang nghìn đồng trước khi cộng. Thỏa thuận về thứ nhận vào và thứ trả ra là **hợp đồng** (contract) giữa các phần.
+```text
+Lon nhat: 12
+```
 
-Số tiền sau giảm là kết quả trung gian. Ghi nó ra giấy để kiểm xem lỗi nằm trước hay sau bước cộng phí.
-:::
+## 4. Các phần nói chuyện với nhau thế nào
 
-## Quy tắc và vì sao đúng
+Hai phần ghép được khi thứ phần trước **đưa ra** đúng là thứ phần sau **cần nhận**: cùng ý nghĩa, cùng kiểu, cùng **đơn vị**. Thỏa thuận này gọi là **hợp đồng** giữa hai phần.
 
-:::theorem Khi nào có thể nối bước A với bước B?
-**Điều kiện.** A nhận đúng dữ liệu ban đầu (P) và làm xong sẽ cho đúng thứ B cần (R). Từ R, B làm xong sẽ cho kết quả mong muốn (Q). Không có thay đổi ngoài dự kiến phá các điều kiện đó.
+Ví dụ đo bằng phút nhưng phần sau tính theo giờ:
 
-**Kết luận.** Đi từ P qua A rồi B sẽ được Q nếu cả hai bước đều hoàn thành. Để bảo đảm luôn có kết quả, còn phải chỉ ra cả hai đều dừng.
+```java run
+public class Main {
 
-**Nếu bỏ điều kiện.** A đưa số đo bằng xentimét nhưng B lại hiểu là mét. Khi đó điều kiện ở giữa đã sai.
-:::
-:::proof Giải thích quy tắc
-A tạo ra R. Đó chính là điều kiện để dùng cách tính của B. Vì vậy sau B ta có Q.
-:::
+    public static void main(String[] args) {
+        int minutes = 90;
+        int pricePerHour = 20;
+        System.out.println("Quen doi don vi: " + minutes * pricePerHour);
+        double hours = minutes / 60.0;
+        System.out.println("Doi ra gio truoc: " + hours * pricePerHour);
+    }
+}
+```
+
+```text
+Quen doi don vi: 1800
+Doi ra gio truoc: 30.0
+```
+
+Từng phần đều “đúng”, nhưng nối sai thì ra 1800 thay vì 30. Để dễ phát hiện, hãy **in kết quả trung gian** ở mỗi chỗ nối.
+
 :::figure v1-2-2-h3
 Bước chuyển đổi tạo điều kiện trung gian đúng cho phần tính sau.
 :::
 
-## Quy trình áp dụng
+## 5. Ba lỗi khi phân rã
 
-:::strategy Các bước
-1. Viết điều cần tìm ở dòng cuối.
-2. Lần ngược xem cần những kết quả nhỏ nào.
-3. Đặt tên cho từng kết quả và ghi đơn vị.
-4. Tự thử từng phần rồi thử lại toàn bộ.
-:::
+- **Bỏ sót một phần.** Đề có “phí giao” mà không có phần nào tính. Đọc lại đề, gạch từng yêu cầu đã có phần phụ trách.
+- **Hai phần cùng làm một việc.** Cả phần giảm giá và phần tổng đều trừ tiền → trừ hai lần.
+- **Sai thứ tự phụ thuộc.** Phí giao tính trên số tiền **sau** giảm, nên phải tính giảm giá trước.
+
 :::figure v1-2-2-h4
 Khi ghép, thử lại từ đầu đến cuối để phát hiện chỗ hai phần hiểu khác nhau.
 :::
 
-## Ví dụ giải mẫu theo dạng
+## Chỗ dễ nhầm
 
-Với đoạn Java chỉ có các lệnh rời, thay phần nằm trong `main` của chương trình đầu bài. Nếu dùng `Scanner` hoặc `Locale`, thêm `import java.util.*;` trước dòng `public class Main`.
+:::warning Cách sai và cách đúng
+- **Sai:** Tách mỗi dòng thành một nhiệm vụ. **Đúng:** Mỗi phần cần làm được một việc, biết nhận gì và trả gì.
+- **Sai:** Hai phần chạy đúng riêng nên ghép chắc đúng. **Đúng:** Kiểm tra xem hai phần có dùng cùng kiểu dữ liệu và đơn vị hay không.
+- **Sai:** Trừu tượng là bỏ mọi chi tiết. **Đúng:** Giữ những chi tiết có thể làm thay đổi kết quả.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Phân rã / trừu tượng | Chia phần / chọn mức nhìn. |
+| Thiết kế / thực thi | Tinh chỉnh mô tả / chạy lệnh trên input. |
+| Hợp đồng / implementation | Cam kết quan sát được / cách thực hiện cam kết. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Hóa đơn có giảm giá {level=2 dang=D1}
 Mua 3 món 40 nghìn, giảm 10%, không thuế.
 
-```java
-double subtotal = 3 * 40;
+```java run
+public class Main {
 
-double discount = subtotal * .1;
-
-System.out.print(subtotal - discount);
+    public static void main(String[] args) {
+        double subtotal = 3 * 40;
+        double discount = subtotal * .1;
+        System.out.print(subtotal - discount);
+    }
+}
 ```
 
 :::solution
+```text
+108.0
+```
+
 **Nhận dạng.** Tách tiền trước giảm và khoản được giảm.
 
 **Giải.**
@@ -155,16 +253,25 @@ System.out.print(subtotal - discount);
 :::
 
 :::
+
 :::example Ví dụ 2 — Đổi đơn vị trước tính {level=2 dang=D2}
 Tính diện tích tấm dài 150 cm, rộng 2 m.
 
-```java
-double meters = 150 / 100.0;
+```java run
+public class Main {
 
-System.out.print(meters * 2);
+    public static void main(String[] args) {
+        double meters = 150 / 100.0;
+        System.out.print(meters * 2);
+    }
+}
 ```
 
 :::solution
+```text
+3.0
+```
+
 **Nhận dạng.** Đổi về mét rồi mới nhân.
 
 **Giải.**
@@ -178,17 +285,26 @@ System.out.print(meters * 2);
 :::
 
 :::
+
 :::example Ví dụ 3 — Tách thời gian {level=2 dang=D3}
 Đổi 3671 giây thành giờ, phút, giây.
 
-```java
-int t = 3671;
-int h = t / 3600;
-int rest = t % 3600;
-System.out.print(h + ":" + rest / 60 + ":" + rest % 60);
+```java run
+public class Main {
+    public static void main(String[] args) {
+        int t = 3671;
+        int h = t / 3600;
+        int rest = t % 3600;
+        System.out.print(h + ":" + rest / 60 + ":" + rest % 60);
+    }
+}
 ```
 
 :::solution
+```text
+1:1:11
+```
+
 **Nhận dạng.** Sau mỗi lần chia, giữ phần dư để làm tiếp.
 
 **Giải.**
@@ -202,23 +318,29 @@ System.out.print(h + ":" + rest / 60 + ":" + rest % 60);
 :::
 
 :::
+
 :::example Ví dụ 4 — Giữ input cũ khi đổi chỗ {level=2 dang=D4}
 Đổi a=4, b=9 nhưng không làm mất giá trị.
 
-```java
-int a = 4,
-    b = 9;
+```java run
+public class Main {
 
-int temp = a;
-
-a = b;
-
-b = temp;
-
-System.out.print(a + " " + b);
+    public static void main(String[] args) {
+        int a = 4,
+            b = 9;
+        int temp = a;
+        a = b;
+        b = temp;
+        System.out.print(a + " " + b);
+    }
+}
 ```
 
 :::solution
+```text
+9 4
+```
+
 **Nhận dạng.** Giữ số cũ trước khi ghi đè.
 
 **Giải.**
@@ -232,14 +354,24 @@ System.out.print(a + " " + b);
 :::
 
 :::
+
 :::example Ví dụ 5 — Trừu tượng vừa đủ {level=2 dang=D5}
 Tính trung bình điểm 8,6; danh sách còn tên và màu áo.
 
-```java
-System.out.print((8 + 6) / 2.0);
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.print((8 + 6) / 2.0);
+    }
+}
 ```
 
 :::solution
+```text
+7.0
+```
+
 **Nhận dạng.** Xác định dữ liệu mà phép tính thực sự dùng.
 
 **Giải.**
@@ -253,17 +385,27 @@ System.out.print((8 + 6) / 2.0);
 :::
 
 :::
+
 :::example Ví dụ 6 — Hai cách làm cùng hợp đồng {level=3 dang=D6}
 Tổng 1..5 bằng cộng trực tiếp và công thức.
 
-```java
-int sum = 0;
-for (int i = 1; i <= 5; i++) sum += i;
-System.out.println(sum);
-System.out.print(5 * 6 / 2);
+```java run
+public class Main {
+    public static void main(String[] args) {
+        int sum = 0;
+        for (int i = 1; i <= 5; i++) sum += i;
+        System.out.println(sum);
+        System.out.print(5 * 6 / 2);
+    }
+}
 ```
 
 :::solution
+```text
+15
+15
+```
+
 **Nhận dạng.** Hai cách có thể thực hiện cùng một việc.
 
 **Giải.**
@@ -277,16 +419,26 @@ System.out.print(5 * 6 / 2);
 :::
 
 :::
+
 :::example Ví dụ 7 — Chẩn đoán giao tiếp sai {level=2 dang=D7}
 Bước A trả phần trăm 10 nhưng B nhân trực tiếp như tỉ lệ.
 
-```java
-System.out.println(200 * 10);
+```java run
+public class Main {
 
-System.out.print(200 * (10 / 100.0));
+    public static void main(String[] args) {
+        System.out.println(200 * 10);
+        System.out.print(200 * (10 / 100.0));
+    }
+}
 ```
 
 :::solution
+```text
+2000
+20.0
+```
+
 **Nhận dạng.** Hai phần đang hiểu khác nhau về 10%.
 
 **Giải.**
@@ -301,44 +453,59 @@ System.out.print(200 * (10 / 100.0));
 
 :::
 
-## Bẫy thường gặp và đối chiếu
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Sai:** Tách mỗi dòng thành một nhiệm vụ. **Đúng:** Mỗi phần cần làm được một việc, biết nhận gì và trả gì.
-- **Sai:** Hai phần chạy đúng riêng nên ghép chắc đúng. **Đúng:** Kiểm tra xem hai phần có dùng cùng kiểu dữ liệu và đơn vị hay không.
-- **Sai:** Trừu tượng là bỏ mọi chi tiết. **Đúng:** Giữ những chi tiết có thể làm thay đổi kết quả.
+:::strategy Các bước
+1. Viết điều cần tìm ở dòng cuối.
+2. Lần ngược xem cần những kết quả nhỏ nào.
+3. Đặt tên cho từng kết quả và ghi đơn vị.
+4. Tự thử từng phần rồi thử lại toàn bộ.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Phân rã / trừu tượng | Chia phần / chọn mức nhìn. |
-| Thiết kế / thực thi | Tinh chỉnh mô tả / chạy lệnh trên input. |
-| Hợp đồng / implementation | Cam kết quan sát được / cách thực hiện cam kết. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Dùng kiến thức này ở [[v1-2-3]].
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Chia việc {level=1}
+“Tính tiền taxi: 2 km đầu 12 nghìn/km, từ km thứ 3 trở đi 10 nghìn/km, trễ giờ cộng 20 nghìn.” Liệt kê các phần nhỏ, mỗi phần nhận gì và trả gì. Tính tay cho 5 km, có trễ giờ.
+
+:::solution
+1. Tiền 2 km đầu: nhận số km → min(km, 2) × 12
+2. Tiền phần sau: nhận số km → max(km − 2, 0) × 10
+3. Phụ phí: nhận có trễ không → 20 hoặc 0
+4. Cộng ba kết quả
+
+5 km, trễ: 24 + 30 + 20 = **74**.
+
+```java run
+public class Main {
+
+    public static void main(String[] args) {
+        int km = 5;
+        boolean late = true;
+        int first = Math.min(km, 2) * 12;
+        int rest = Math.max(km - 2, 0) * 10;
+        int extra = late ? 20 : 0;
+        System.out.println(
+            first + " + " + rest + " + " + extra + " = " + (first + rest + extra)
+        );
+    }
+}
+```
+
+```text
+24 + 30 + 20 = 74
+```
+:::
 :::
 
-## Bảng quy tắc và công thức
+:::exercise Bài 2. Thông tin nào cần? {level=1}
+“Lớp SE1901 phòng 305 có 32 bạn, trong đó 14 nữ, học lúc 7 giờ 30. Chia thành nhóm 5 người thì được mấy nhóm đủ và dư mấy bạn?” Dữ liệu nào cần, dữ liệu nào bỏ?
 
-:::formulas Tra nhanh
-| Quy tắc | Điều kiện |
-|---|---|
-| A; B | Hậu điều kiện A đáp ứng tiền điều kiện B |
-| Tỉ lệ | ratio=percent/100 |
-| Đổi cm→m | meters=centimeters/100, dùng phép chia thực |
-| Đổi chỗ | temp=a; a=b; b=temp |
+:::solution
+Chỉ cần **32** và **5**. Mã lớp, phòng, số nữ, giờ học đều bỏ. 32 / 5 = 6 nhóm đủ, dư 32 % 5 = 2 bạn.
 :::
-
-## Thuật ngữ Anh–Việt
-
-| English | Tiếng Việt |
-|---|---|
-| decomposition | phân rã |
-| abstraction | trừu tượng hóa |
-| stepwise refinement | tinh chỉnh từng bước |
-| interface | giao diện/hợp đồng dùng |
-| implementation | cách cài đặt |
+:::
 
 ## Tự kiểm tra
 
@@ -389,6 +556,47 @@ Giảm 15% của 80 thì số tiền được giảm là bao nhiêu?
 Nhân 80 với 15 rồi chia cho 100.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Quy tắc | Điều kiện |
+|---|---|
+| A; B | Hậu điều kiện A đáp ứng tiền điều kiện B |
+| Tỉ lệ | ratio=percent/100 |
+| Đổi cm→m | meters=centimeters/100, dùng phép chia thực |
+| Đổi chỗ | temp=a; a=b; b=temp |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| decomposition | phân rã |
+| abstraction | trừu tượng hóa |
+| stepwise refinement | tinh chỉnh từng bước |
+| interface | giao diện/hợp đồng dùng |
+| implementation | cách cài đặt |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Khi nào có thể nối bước A với bước B?
+**Điều kiện.** A nhận đúng dữ liệu ban đầu (P) và làm xong sẽ cho đúng thứ B cần (R). Từ R, B làm xong sẽ cho kết quả mong muốn (Q). Không có thay đổi ngoài dự kiến phá các điều kiện đó.
+
+**Kết luận.** Đi từ P qua A rồi B sẽ được Q nếu cả hai bước đều hoàn thành. Để bảo đảm luôn có kết quả, còn phải chỉ ra cả hai đều dừng.
+
+**Nếu bỏ điều kiện.** A đưa số đo bằng xentimét nhưng B lại hiểu là mét. Khi đó điều kiện ở giữa đã sai.
+:::
+
+:::proof Giải thích quy tắc
+A tạo ra R. Đó chính là điều kiện để dùng cách tính của B. Vì vậy sau B ta có Q.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+IPO và hợp đồng ở [[v1-2-1]].
 :::
 
 ## Nguồn đối chiếu

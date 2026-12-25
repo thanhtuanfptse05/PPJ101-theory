@@ -1,5 +1,14 @@
 # PPJ101 — kế hoạch website lý thuyết
 
+## Viết lại lý thuyết theo ví dụ chạy được
+
+Phản hồi của người học: kiến thức sơ sài, khó hiểu, không có ví dụ rõ ràng. Các mục cũ là khối chữ nén, ví dụ là đoạn code rời dồn cuối bài.
+
+- [x] Viết lại toàn bộ phần lý thuyết 55 bài, mỗi mục có chương trình chạy được và kết quả thật.
+- [x] Chuyển ví dụ cũ từ đoạn rời thành `Main.java` đầy đủ, giữ nguyên lời giải và phép kiểm.
+- [x] Thêm trình chạy từng dòng, dữ liệu ghi từ JVM bằng JDI (`tools/tracer`, `tools/run-java.cjs`).
+- [x] Thêm bài tập tự viết code ở cả 55 bài, có gợi ý và lời giải.
+
 ## Học bằng cách sửa chương trình
 
 Phản hồi của người học cho thấy các bài cũ dùng nhiều tên khái niệm trước khi có ví dụ. Mỗi bài sẽ mở bằng một chương trình Java 21 trọn vẹn, có thể lưu ngay thành Main.java. Người học đoán kết quả, xem cách máy xử lý, thay một dòng rồi kiểm tra lại. Hai kết quả được đối chiếu với Java thật khi xây dựng website tĩnh. Giữ phần lý thuyết đầy đủ, diễn giải các điều kiện bằng tình huống cụ thể.

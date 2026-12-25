@@ -63,105 +63,256 @@ Gọi với 0 thì gặp ngay dòng return 0. Không tạo lời gọi con nào.
 - Theo kết quả trả ngược và nhận biết nguy cơ gọi quá sâu hoặc không tiến tới chỗ dừng.
 :::
 
-:::recall Dùng lại kiến thức
-Cách mỗi lời gọi có tham số riêng nằm ở [[v1-6-2]]. Cách giải thích một việc sẽ dừng đã có ở [[v1-5-1]].
-:::
-
 :::intuition Bức tranh lớn
 Tính 4! cũng có thể nhờ tính 3!,3! nhờ 2!, cho tới 0! có sẵn đáp án 1. Các lời gọi phía ngoài chưa biến mất; chúng đang giữ số của mình và chờ để nhân. Bạn có thể đặt mỗi lần gọi lên một tờ giấy để không lẫn các n.
 :::
+
+## 1. Một hàm tự gọi lại chính nó
+
+Bạn đứng cuối hàng và muốn biết mình thứ mấy. Bạn hỏi người trước: “Anh thứ mấy?”. Người đó cũng không biết nên hỏi người trước nữa. Tới người đầu hàng, anh ta trả lời ngay: “Tôi thứ 1”. Câu trả lời truyền ngược lại, mỗi người cộng thêm 1.
+
+Đó là **đệ quy** (recursion): giải bài toán lớn bằng cách nhờ **chính hàm đó** giải bài toán **nhỏ hơn một chút**.
+
+```java run
+public class Main {
+
+    static int position(int people) {
+        if (people == 1) {
+            return 1;
+        }
+        return position(people - 1) + 1;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(position(4));
+    }
+}
+```
+
+```text
+4
+```
+
+Mọi hàm đệ quy đúng đều có hai phần:
+
+1. **Trường hợp cơ sở** (base case): bài đủ nhỏ để trả lời **ngay**, không gọi tiếp. Ở đây là `people == 1`.
+2. **Bước đệ quy** (recursive case): gọi lại chính nó với bài **nhỏ hơn**, rồi dùng kết quả để hoàn thành.
 
 :::figure v1-6-4-h1
 Có đường trả ngay ở cơ sở; nếu chưa tới đó mới gọi phần nhỏ hơn.
 :::
 
-## 1. Định nghĩa đệ quy và trường hợp cơ sở
+## 2. Theo dõi từng lần gọi
 
-:::definition Định nghĩa đệ quy và trường hợp cơ sở
-Trong chương trình đầu, total gọi lại total với n −1. Đó là lời gọi đệ quy. Một chuỗi A gọi B rồi B gọi A cũng có thể tạo đệ quy gián tiếp. Chỗ n==0 trả ngay là trường hợp cơ sở (base case); chỗ gọi nhỏ hơn rồi ghép kết quả là trường hợp đệ quy (recursive case). Cần nói rõ nhỏ hơn theo số nào và số ấy tiến tới đâu; thấy n −1 chưa đủ để chắc mọi đầu vào đều dừng.
-:::
+Ví dụ kinh điển là giai thừa: 4! = 4 × 3 × 2 × 1. Nhận xét: 4! = 4 × **3!**, tức bài toán 4 chứa bài toán 3.
 
-:::figure v1-6-4-h2
-Khung fact(0) đang chạy ở trên; các khung dưới giữ n riêng và chờ kết quả.
-:::
+```java run
+public class Main {
 
-## 2. Giai đoạn gọi xuống và trả ngược
+    static int fact(int n) {
+        System.out.println("vao fact(" + n + ")");
+        if (n <= 1) {
+            return 1;
+        }
+        int smaller = fact(n - 1);
+        int result = n * smaller;
+        System.out.println(
+            "fact(" + n + ") = " + n + " * " + smaller + " = " + result
+        );
+        return result;
+    }
 
-:::definition Giai đoạn gọi xuống và trả ngược
-Khi gọi total(3), total(2),..., máy tạo các khung lời gọi riêng. Giai đoạn đi xuống tạo thêm khung và giữ việc còn chờ. Khi total(0) trả, máy quay lại khung trước để làm n+... còn thiếu. Việc đi xuống thường gọi là winding, việc trả ngược là unwinding. Với n*fact(n −1), phép nhân phải đợi lời gọi nhỏ hơn trả về trước.
-:::
+    public static void main(String[] args) {
+        System.out.println(fact(4));
+    }
+}
+```
 
-## 3. Tính dừng và miền đầu vào
+```text
+vao fact(4)
+vao fact(3)
+vao fact(2)
+vao fact(1)
+fact(2) = 2 * 1 = 2
+fact(3) = 3 * 2 = 6
+fact(4) = 4 * 6 = 24
+24
+```
 
-:::definition Tính dừng và miền đầu vào
-Nếu n bắt đầu không âm, giảm 1 sẽ đi tới 0. Nếu gửi số âm mà chỉ chờ n==0 rồi cứ giảm tiếp, bạn không còn lý do ấy; trong thực tế thường hết stack trước khi có thể đi vòng qua miền int. Vì vậy hàm giai thừa trong bài chặn n trong 0..20 để kết quả long không tràn. Dù có điểm dừng đúng trên toán học, dữ liệu quá sâu vẫn có thể vượt số khung máy giữ được.
-:::
+Đọc kỹ thứ tự in. Bốn dòng `vao` xuất hiện trước, rồi kết quả mới đi ngược lên. Có hai giai đoạn:
 
-## 4. Tính đúng theo quy nạp
-
-:::definition Tính đúng theo quy nạp
-Hãy kiểm hai việc bằng ví dụ: 0! phải bằng 1, rồi nếu đã tính đúng(n −1)! thì nhân thêm n sẽ ra n!. Cách dựa vào bài nhỏ hơn để giải thích bài lớn hơn là lập luận quy nạp. Nó còn cần việc mọi lời gọi thật sự đi tới cơ sở. Các test nhỏ giúp bắt lỗi, nhưng không thay toàn bộ lý do đúng trên mọi n trong miền đã chốt.
-:::
-
-## 5. Lỗi đệ quy và quan sát
-
-:::definition Lỗi đệ quy và quan sát
-Thiếu chỗ dừng hoặc cứ gọi lại với cùng n thường khiến lời gọi chồng lên mãi và gặp StackOverflowError. Đây là lỗi khi chạy thuộc Error, không phải compiler từ chối nguồn. Đừng chỉ bắt Error rồi coi đã sửa. Hãy xem vài khung nhỏ bằng bảng ghi hoặc visualizer, sửa chỗ dừng/tiến triển, hoặc chọn vòng lặp nếu cần xử lý quá sâu.
-:::
-
-## Điều cần nhớ khi viết mã
-
-:::theorem Đọc giai thừa từng bước trong miền an toàn
-**Cần thỏa những gì?** n nguyên từ 0 tới 20; máy đủ chỗ cho n+1 khung fact; fact(0) trả 1, còn n>0 trả n*fact(n −1).
-
-**Khi đó điều gì xảy ra?** Hàm trả n! dạng long. Nó vào fact n+1 lần tính cả lời gọi với 0; số khung fact cùng tồn tại nhiều nhất cũng là n+1.
-
-**Nếu viết khác đi.** Đổi fact(0) thành 0 sẽ làm mọi tích phía ngoài thành 0. Bỏ giới hạn 20 có thể làm long tràn từ 21!, nên số máy trả không còn bằng giai thừa toán học.
-:::
-
-:::proof Giải thích quy tắc
-Ở 0, đáp án 1 là đúng sẵn. Với n>0, ta nhờ phần n −1 nhỏ hơn rồi nhân thêm n. Số n giảm tới 0, mỗi kết quả trả ngược điền đúng phép nhân đang chờ. Điều kiện không tràn và đủ stack giúp các bước ấy thực hiện được trên máy.
-:::
+| Đi xuống: gọi và chờ | Đi lên: nhận và nhân |
+|---|---|
+| `fact(4)` cần `fact(3)`, chờ | `fact(1)` trả 1 |
+| `fact(3)` cần `fact(2)`, chờ | `fact(2)` = 2 × 1 = 2 |
+| `fact(2)` cần `fact(1)`, chờ | `fact(3)` = 3 × 2 = 6 |
+| `fact(1)` trả lời ngay | `fact(4)` = 4 × 6 = 24 |
 
 :::figure v1-6-4-h3
 Khi đi ngược lên, kết quả 1,1,2,6,24 lần lượt hoàn tất các phép nhân còn chờ.
 :::
 
-## Bắt tay vào bài mới
+Bấm **Chạy từng dòng** và nhìn các khung chồng lên nhau: lúc sâu nhất có bốn khung `fact`, mỗi khung có biến `n` **riêng** (4, 3, 2, 1). Vì vậy khi quay về, `fact(3)` vẫn nhớ `n` của mình là 3.
 
-:::strategy Các bước
-1. Viết dữ liệu hợp lệ và công thức bằng câu dễ hiểu.
-2. Tìm một trường hợp có thể trả ngay mà không nhờ lời gọi khác.
-3. Chọn cách làm dữ liệu tiến tới trường hợp ấy.
-4. Ghi mỗi lần gọi một khung, giữ riêng n và phép tính đang chờ.
-5. Trả ngược từng khung; thử 0,1, vài số lớn hơn và dữ liệu bị từ chối.
+:::figure v1-6-4-h2
+Khung fact(0) đang chạy ở trên; các khung dưới giữ n riêng và chờ kết quả.
 :::
+
+## 3. Quên điểm dừng thì tràn ngăn xếp
+
+```java run
+public class Main {
+
+    static int count = 0;
+
+    static void forever() {
+        count++;
+        forever();
+    }
+
+    public static void main(String[] args) {
+        try {
+            forever();
+        } catch (StackOverflowError e) {
+            System.out.println(
+                "Tran ngan xep, da goi hon 1000 lan: " + (count > 1000)
+            );
+        }
+    }
+}
+```
+
+```text
+Tran ngan xep, da goi hon 1000 lan: true
+```
+
+Mỗi lần gọi chiếm một khung. Không có điểm dừng thì chồng khung cao mãi cho tới khi hết chỗ: `StackOverflowError`. Hai nguyên nhân thường gặp:
+
+- **Thiếu trường hợp cơ sở.**
+- **Có, nhưng không bao giờ tới.** Ví dụ `if (n == 0) return 0;` mà gọi với số âm, hoặc gọi `f(n)` thay vì `f(n - 1)`.
+
+Vì vậy hãy chặn dữ liệu sai: `if (n < 0) throw new IllegalArgumentException(...)`.
 
 :::figure v1-6-4-h4
 Miền không âm làm lý do “giảm tới 0” có nghĩa; số âm cần bị chặn theo hợp đồng.
 :::
 
-## Cùng đọc và chạy thêm ví dụ
+## 4. Cách nghĩ khi viết hàm đệ quy
+
+Đừng cố hình dung cả chuỗi gọi. Trả lời ba câu:
+
+1. **Bài nhỏ nhất** là gì, đáp án của nó?
+2. **Giả sử** hàm đã chạy đúng với bài nhỏ hơn, tôi dùng kết quả đó thế nào?
+3. Mỗi lần gọi, bài có **chắc chắn nhỏ đi** không?
+
+Áp dụng: tính tổng các chữ số của 4725.
+
+1. Số có một chữ số (`n < 10`) → chính nó.
+2. Giả sử đã có tổng chữ số của 472 → cộng thêm chữ số cuối 5.
+3. `n / 10` luôn nhỏ hơn `n` → có.
+
+```java run
+public class Main {
+    static int digitSum(int n) {
+        if (n < 10) {
+            return n;
+        }
+        return digitSum(n / 10) + n % 10;
+    }
+    public static void main(String[] args) {
+        System.out.println(digitSum(4725));
+    }
+}
+```
+
+```text
+18
+```
+
+Câu “giả sử nó đúng với bài nhỏ hơn” có vẻ gian lận, nhưng hợp lệ: bài nhỏ nhất đúng, nên bài kế tiếp đúng, nên bài kế nữa đúng... Trong toán, cách lập luận này là **quy nạp**.
+
+## 5. Làm trước hay sau lời gọi?
+
+Vị trí của lệnh in so với lời gọi đệ quy quyết định thứ tự:
+
+```java run
+public class Main {
+
+    static void down(int n) {
+        if (n == 0) return;
+        System.out.print(n + " ");
+        down(n - 1);
+    }
+
+    static void up(int n) {
+        if (n == 0) return;
+        up(n - 1);
+        System.out.print(n + " ");
+    }
+
+    public static void main(String[] args) {
+        down(3);
+        System.out.println();
+        up(3);
+        System.out.println();
+    }
+}
+```
+
+```text
+3 2 1 
+1 2 3
+```
+
+- `down` in **trước** khi gọi → in lúc đi xuống: 3 2 1.
+- `up` in **sau** khi gọi → in lúc quay về: 1 2 3.
+
+Câu này rất hay ra trong bài kiểm tra.
+
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Dễ viết nhầm:** Cứ thấy n −1 là bảo đảm dừng. **Nên viết:** Kiểm cả miền đầu vào và mốc cơ sở mà bước ấy sẽ tới.
+- **Dễ viết nhầm:** Cho giai thừa 0 trả 0 vì “không có gì”. **Nên viết:** 0!=1; phần tử khởi đầu của tích khác tổng.
+- **Dễ viết nhầm:** Gộp mọi n thành một ô biến. **Nên viết:** Vẽ riêng từng khung để không mất số cần nhân lúc trả ngược.
+- **Dễ viết nhầm:** Chỉ bắt StackOverflowError rồi bỏ qua. **Nên viết:** Sửa nguyên nhân hoặc dùng cách khác phù hợp độ sâu.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Winding / unwinding | Tạo lời gọi và chờ / trả kết quả và tiếp tục caller. |
+| Base / recursive case | Không gọi tiếp / gọi nhỏ hơn và ghép. |
+| Dừng toán học / chạy được | Có tiến tới cơ sở / còn phụ thuộc stack và miền kiểu. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Giai thừa 4 {level=1 dang=D1}
 Tính fact(4) với cơ sở fact(0)=1.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static long fact(int n) {
-    if (n < 0 || n > 20) throw new IllegalArgumentException();
-    if (n == 0) return 1;
-    return n * fact(n - 1);
+```java run
+public class Main {
+
+    static long fact(int n) {
+        if (n < 0 || n > 20) throw new IllegalArgumentException();
+        if (n == 0) return 1;
+        return n * fact(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.print(fact(4));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(fact(4));
-```
 :::solution
+```text
+24
+```
+
 **Đọc từng bước.**
 
 1. Các lời gọi xuống là 4,3,2,1,0. Mỗi khung giữ n của riêng nó.
@@ -177,20 +328,26 @@ Gọi thẳng fact(0). Có lời gọi con nào không?
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static long fact(int n) {
-    if (n < 0 || n > 20) throw new IllegalArgumentException();
-    if (n == 0) return 1;
-    return n * fact(n - 1);
+```java run
+public class Main {
+
+    static long fact(int n) {
+        if (n < 0 || n > 20) throw new IllegalArgumentException();
+        if (n == 0) return 1;
+        return n * fact(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.print(fact(0));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(fact(0));
-```
 :::solution
+```text
+1
+```
+
 **Đọc từng bước.**
 
 1. 0 được guard cho phép và thỏa n==0.
@@ -206,20 +363,26 @@ Xem các chữ B in trước và A in sau lời gọi con khi n=2.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void trace(int n) {
-    System.out.print("B" + n + " ");
-    if (n > 0) trace(n - 1);
-    System.out.print("A" + n + " ");
+```java run
+public class Main {
+
+    static void trace(int n) {
+        System.out.print("B" + n + " ");
+        if (n > 0) trace(n - 1);
+        System.out.print("A" + n + " ");
+    }
+
+    public static void main(String[] args) {
+        trace(2);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-trace(2);
-```
 :::solution
+```text
+B2 B1 B0 A0 A1 A2
+```
+
 **Đọc từng bước.**
 
 1. Lúc đi xuống, in B2, B1, B0 theo thứ tự các lời gọi.
@@ -235,24 +398,29 @@ Vẫn tính fact(4), nhưng mỗi lần vào hàm ta tăng calls.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int calls = 0;
+```java run
+public class Main {
 
-static long factCount(int n) {
-    calls++;
-    if (n == 0) return 1;
-    return n * factCount(n - 1);
+    static int calls = 0;
+
+    static long factCount(int n) {
+        calls++;
+        if (n == 0) return 1;
+        return n * factCount(n - 1);
+    }
+
+    public static void main(String[] args) {
+        long result = factCount(4);
+        System.out.print(result + "," + calls);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-long result = factCount(4);
-
-System.out.print(result + "," + calls);
-```
 :::solution
+```text
+24,5
+```
+
 **Đọc từng bước.**
 
 1. Năm giá trị n được đưa vào là 4,3,2,1,0, nên calls=5.
@@ -268,20 +436,26 @@ System.out.print(result + "," + calls);
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int sum(int n) {
-    if (n < 0) throw new IllegalArgumentException();
-    if (n == 0) return 0;
-    return n + sum(n - 1);
+```java run
+public class Main {
+
+    static int sum(int n) {
+        if (n < 0) throw new IllegalArgumentException();
+        if (n == 0) return 0;
+        return n + sum(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.print(sum(4));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(sum(4));
-```
 :::solution
+```text
+10
+```
+
 **Đọc từng bước.**
 
 1. sum(0)=0. Trả ngược lần lượt sum 1=1, sum 2=3, sum 3=6.
@@ -297,22 +471,28 @@ System.out.print(sum(4));
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int digits(int n) {
-    if (n < 0) throw new IllegalArgumentException();
-    if (n < 10) return 1;
-    return 1 + digits(n / 10);
+```java run
+public class Main {
+
+    static int digits(int n) {
+        if (n < 0) throw new IllegalArgumentException();
+        if (n < 10) return 1;
+        return 1 + digits(n / 10);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(digits(507));
+        System.out.print(digits(0));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.println(digits(507));
-
-System.out.print(digits(0));
-```
 :::solution
+```text
+3
+1
+```
+
 **Đọc từng bước.**
 
 1. 507/10 thành 50,50/10 thành 5. Tới một số dưới 10, trả 1 vì nó có một chữ số.
@@ -323,25 +503,33 @@ System.out.print(digits(0));
 
 :::
 
-:::example Ví dụ 7 — Từ chối miềnâm {level=3 dang=D7}
+:::example Ví dụ 7 — Từ chối miền âm {level=3 dang=D7}
 Gửi −1 vào fact để xem đường dữ liệu sai.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static long fact(int n) {
-    if (n < 0 || n > 20) throw new IllegalArgumentException();
-    if (n == 0) return 1;
-    return n * fact(n - 1);
+```java run
+public class Main {
+
+    static long fact(int n) {
+        if (n < 0 || n > 20) throw new IllegalArgumentException();
+        if (n == 0) return 1;
+        return n * fact(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.print(fact(-1));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.print(fact(-1));
-```
 :::solution
+```text
+Exception in thread "main" java.lang.IllegalArgumentException
+	at Main.fact(Main.java:4)
+	at Main.main(Main.java:10)
+```
+
 **Đọc từng bước.**
 
 1. Guard n<0||n>20 đúng ngay.
@@ -352,47 +540,111 @@ System.out.print(fact(-1));
 
 :::
 
-## Những chỗ dễ viết sai
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Dễ viết nhầm:** Cứ thấy n −1 là bảo đảm dừng. **Nên viết:** Kiểm cả miền đầu vào và mốc cơ sở mà bước ấy sẽ tới.
-- **Dễ viết nhầm:** Cho giai thừa 0 trả 0 vì “không có gì”. **Nên viết:** 0!=1; phần tử khởi đầu của tích khác tổng.
-- **Dễ viết nhầm:** Gộp mọi n thành một ô biến. **Nên viết:** Vẽ riêng từng khung để không mất số cần nhân lúc trả ngược.
-- **Dễ viết nhầm:** Chỉ bắt StackOverflowError rồi bỏ qua. **Nên viết:** Sửa nguyên nhân hoặc dùng cách khác phù hợp độ sâu.
+:::strategy Các bước
+1. Viết dữ liệu hợp lệ và công thức bằng câu dễ hiểu.
+2. Tìm một trường hợp có thể trả ngay mà không nhờ lời gọi khác.
+3. Chọn cách làm dữ liệu tiến tới trường hợp ấy.
+4. Ghi mỗi lần gọi một khung, giữ riêng n và phép tính đang chờ.
+5. Trả ngược từng khung; thử 0,1, vài số lớn hơn và dữ liệu bị từ chối.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Winding / unwinding | Tạo lời gọi và chờ / trả kết quả và tiếp tục caller. |
-| Base / recursive case | Không gọi tiếp / gọi nhỏ hơn và ghép. |
-| Dừng toán học / chạy được | Có tiến tới cơ sở / còn phụ thuộc stack và miền kiểu. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Đệ quy không phải cách duy nhất. [[v1-6-5]] sẽ tính cùng việc bằng vòng lặp để bạn so sự dễ đọc và số lời gọi.
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Tổng 1 đến n {level=1}
+Viết `static int sum(int n)` bằng đệ quy. `sum(0)` là 0, `sum(5)` là 15.
+
+:::hint
+Tổng tới 5 = tổng tới 4, cộng 5.
 :::
 
-## Bảng nhớ nhanh
+:::solution
+```java run
+public class Main {
 
-:::formulas Tra nhanh
-| Quy tắc | Điều kiện |
-|---|---|
-| 0!=1 | Cơ sở factorial |
-| n!=n*(n −1)! | n>0; giới hạn long trong bài n≤20 |
-| Calls fact(n) | n+1 với base 0, không gọi thừa |
-| sum(0)=0; sum(n)=n+sum(n −1) | n≥0, không tràn |
-| digits(n)=1 nếu n<10 | n≥0; quy ước digits 0=1 |
+    static int sum(int n) {
+        if (n == 0) {
+            return 0;
+        }
+        return sum(n - 1) + n;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(sum(0) + " " + sum(5));
+    }
+}
+```
+
+```text
+0 15
+```
+:::
 :::
 
-## Thuật ngữ Anh–Việt
+:::exercise Bài 2. Lũy thừa {level=2}
+Viết `power(int base, int exp)` với `exp >= 0`. `power(2, 10)` là 1024. Bao nhiêu lần gọi?
 
-| English | Tiếng Việt |
-|---|---|
-| recursion | đệ quy |
-| base case | trường hợp cơ sở |
-| recursive case | trường hợp đệ quy |
-| winding | giai đoạn gọi xuống |
-| unwinding | giai đoạn trả ngược |
-| stack overflow | tràn ngăn xếp |
+:::solution
+```java run
+public class Main {
+
+    static int power(int base, int exp) {
+        if (exp == 0) {
+            return 1;
+        }
+        return base * power(base, exp - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(power(2, 10));
+        System.out.println(power(5, 0));
+    }
+}
+```
+
+```text
+1024
+1
+```
+
+11 lần gọi: `exp` đi từ 10 về 0. Mọi số mũ 0 đều bằng 1, đó là trường hợp cơ sở.
+:::
+:::
+
+:::exercise Bài 3. Đảo chuỗi {level=3}
+Viết `static String reverse(String s)` bằng đệ quy. Không dùng vòng lặp.
+
+:::hint
+Bài nhỏ nhất: chuỗi rỗng. Với `"abc"`: đảo phần `"bc"` (bỏ ký tự đầu) rồi ghép `'a'` vào **cuối**.
+:::
+
+:::solution
+```java run
+public class Main {
+
+    static String reverse(String s) {
+        if (s.isEmpty()) {
+            return "";
+        }
+        return reverse(s.substring(1)) + s.charAt(0);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(reverse("java"));
+    }
+}
+```
+
+```text
+avaj
+```
+
+Đi xuống: `"java"` → `"ava"` → `"va"` → `"a"` → `""`. Quay về: `"a"`, `"av"`, `"ava"`, `"avaj"`.
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -442,6 +694,49 @@ Nếu chuyển lệnh in ra sau lời gọi con, bắt đầu 2: thứ tự?
 2. 10 nhờ 1, trường hợp 1 trả 1 chữ số; khung 10 cộng thêm 1.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Quy tắc | Điều kiện |
+|---|---|
+| 0!=1 | Cơ sở factorial |
+| n!=n*(n −1)! | n>0; giới hạn long trong bài n≤20 |
+| Calls fact(n) | n+1 với base 0, không gọi thừa |
+| sum(0)=0; sum(n)=n+sum(n −1) | n≥0, không tràn |
+| digits(n)=1 nếu n<10 | n≥0; quy ước digits 0=1 |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| recursion | đệ quy |
+| base case | trường hợp cơ sở |
+| recursive case | trường hợp đệ quy |
+| winding | giai đoạn gọi xuống |
+| unwinding | giai đoạn trả ngược |
+| stack overflow | tràn ngăn xếp |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Đọc giai thừa từng bước trong miền an toàn
+**Cần thỏa những gì?** n nguyên từ 0 tới 20; máy đủ chỗ cho n+1 khung fact; fact(0) trả 1, còn n>0 trả n*fact(n −1).
+
+**Khi đó điều gì xảy ra?** Hàm trả n! dạng long. Nó vào fact n+1 lần tính cả lời gọi với 0; số khung fact cùng tồn tại nhiều nhất cũng là n+1.
+
+**Nếu viết khác đi.** Đổi fact(0) thành 0 sẽ làm mọi tích phía ngoài thành 0. Bỏ giới hạn 20 có thể làm long tràn từ 21!, nên số máy trả không còn bằng giai thừa toán học.
+:::
+
+:::proof Giải thích quy tắc
+Ở 0, đáp án 1 là đúng sẵn. Với n>0, ta nhờ phần n −1 nhỏ hơn rồi nhân thêm n. Số n giảm tới 0, mỗi kết quả trả ngược điền đúng phép nhân đang chờ. Điều kiện không tràn và đủ stack giúp các bước ấy thực hiện được trên máy.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Cách mỗi lời gọi có tham số riêng nằm ở [[v1-6-2]]. Cách giải thích một việc sẽ dừng đã có ở [[v1-5-1]].
 :::
 
 ## Nguồn đối chiếu

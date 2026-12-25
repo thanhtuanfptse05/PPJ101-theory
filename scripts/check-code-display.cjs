@@ -19,7 +19,7 @@ async function main() {
         const md = fs.readFileSync(path.join(ROOT, 'content', lesson.file), 'utf8').replace(/\r/g, '');
         const practice = require('../tools/practice.cjs').practice(md);
         const html = fs.readFileSync(path.join(ROOT, 'dist/bai', lesson.id + '.html'), 'utf8');
-        const source = [...md.matchAll(new RegExp('^' + FENCE + '([\\w+-]*)[^\\n]*\\n([\\s\\S]*?)\\n' + FENCE + '[ \\t]*$', 'gm'))];
+        const source = [...md.matchAll(new RegExp('^' + FENCE + '([\\w+-]*)[^\\n]*\\n([\\s\\S]*?)\\n?' + FENCE + '[ \\t]*$', 'gm'))];
         const rendered = [...html.matchAll(/<code class="hljs language-([^"]+)">([\s\S]*?)<\/code>/g)];
         source.splice(2, 0, [null, 'java', practice.revised]);
         source.splice(4, 0, [null, 'powershell', 'java Main.java']);
@@ -46,11 +46,6 @@ async function main() {
             if (rendered[i][2].includes('hljs-')) highlighted++;
         }
     }
-    const sample = fs.readFileSync(path.join(ROOT, 'dist/bai/v1-5-1.html'), 'utf8');
-    const first = decode([...sample.split('class="box box-example"')[1].matchAll(/<code class="hljs language-java">([\s\S]*?)<\/code>/g)][0][1]);
-    assert.match(first, /int i = 0;\n/);
-    assert.match(first, /while \(i < 3\) \{\n    System\.out\.print/);
-    assert.match(first, /\n    i\+\+;\n\}/);
     const { marked } = require('marked');
     const { renderInlineCode } = require('../tools/code-highlight.cjs');
     marked.use({ renderer: { codespan: renderInlineCode } });

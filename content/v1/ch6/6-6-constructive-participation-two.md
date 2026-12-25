@@ -68,107 +68,219 @@ Làm theo cặp không chỉ là chia nhau gõ mã. Hai bạn cần cùng hiểu
 - Nhận góp ý có dữ liệu rõ, sửa rồi chạy lại các test cũ.
 :::
 
-:::recall Dùng lại kiến thức
-Bạn có thể mở lại cách viết phương thức [[v1-6-1]], truyền giá trị [[v1-6-2]], hợp đồng [[v1-6-3]] và đệ quy [[v1-6-4]] khi làm từng tình huống.
-:::
-
 :::intuition Bức tranh lớn
 Hãy đưa bài cho bạn ngồi cạnh rồi tạm không giải thích bằng miệng. Bạn ấy có biết cần chạy gì, nhập gì, đúng ra nhận gì không? Nếu chưa, bài còn thiếu hướng dẫn hoặc test. Nếu có thể tự chạy lại, hai bạn mới trao đổi được về một lỗi cụ thể.
 :::
+
+## 1. Buổi CP2 yêu cầu gì
+
+Bạn làm theo cặp: cùng viết một chương trình nhỏ gồm vài phương thức, rồi trao đổi với cặp khác để kiểm chéo. Hai người cần làm được ba việc:
+
+1. **Giải thích** mỗi phương thức nhận gì, trả gì, vì sao tách như vậy.
+2. **Theo dõi** các lời gọi bằng tay, kể cả đệ quy.
+3. **Chứng minh** code đúng bằng ca thử có kết quả tính trước.
+
+Hồ sơ nên có: mô tả đầu vào và đầu ra, danh sách phương thức, code chạy được, bảng ca thử, một sơ đồ lời gọi, và ghi chú lỗi đã sửa.
 
 :::figure v1-6-6-h1
 Mã, thiết kế và test trả lời những câu hỏi khác nhau; đừng chỉ nộp ảnh output.
 :::
 
-## 1. Sản phẩm và trách nhiệm cặp đôi
+## 2. Làm mẫu từ đầu tới cuối
 
-:::definition Sản phẩm và trách nhiệm cặp đôi
-Một người có thể gõ, người kia đọc yêu cầu và kiểm, rồi đổi vai. Cả hai vẫn cần hiểu phần nộp chung. Hồ sơ nhỏ nên có IPO, các phương thức và điều chúng nhận/trả, mã nguồn, test cùng expected/actual, sơ đồ lời gọi khi cần, ghi lỗi và bản sửa. Phân công không có nghĩa mỗi người chỉ biết một nửa chương trình.
-:::
+Đề luyện: “Cho mảng điểm. Tính trung bình **sau khi bỏ điểm thấp nhất**.”
 
-:::figure v1-6-6-h2
-Cặp rà đưa dữ liệu cụ thể, cặp viết sửa rồi trả lại kết quả chạy lại.
-:::
+**Bước 1. Tách việc.** Cần ba con số: tổng, nhỏ nhất, số lượng. Vậy có hàm `sum`, hàm `min`, và hàm ghép `averageDropLowest`.
 
-## 2. Năm điểm rà kiến thức
+**Bước 2. Viết hợp đồng.** Mảng có 1 phần tử thì bỏ đi là hết, không tính được trung bình. Quy định: cần ít nhất 2 điểm, nếu không thì ném lỗi.
 
-:::definition Năm điểm rà kiến thức
-Khi rà bài, kiểm năm việc: mỗi phương thức làm việc gì; kiểu đầu vào/ra có đúng không; tham số có bị hiểu nhầm là biến caller không; đệ quy có dừng và tiến triển không; test có ca thường, biên và sai không. Đây là các tiêu chí luyện trong bài, không phải chép câu hỏi chính thức. Mỗi câu trả lời nên chỉ tới một đoạn mã, một output hoặc một sơ đồ cụ thể.
-:::
+**Bước 3. Tính tay trước.** `{6, 9, 3, 8}`: bỏ 3, còn 6 + 9 + 8 = 23, chia 3 = 7.666...
 
-## 3. Kiểm chéo và phản hồi
+**Bước 4. Viết và thử.**
 
-:::definition Kiểm chéo và phản hồi
-Cặp kiểm khác chạy theo hướng dẫn, tự xem đáp án có đúng yêu cầu rồi ghi dữ liệu gây khác biệt. “Code sai” khó giúp người viết; “gửi 0 vào factorial, mong 1 nhưng nhận 0” dễ tái hiện hơn. Phân biệt lỗi mã, test chưa đủ và thiếu giải thích. Khi nhận góp ý, người viết sửa và đưa kết quả chạy lại thay vì chỉ nói đã sửa.
-:::
+```java run
+import java.util.Locale;
 
-## 4. Đánh giá kết quả và liêm chính
+public class Main {
 
-:::definition Đánh giá kết quả và liêm chính
-Theo syllabus, giảng viên kiểm định và điều chỉnh điểm đánh giá chéo. Không tự đổi số test đạt thành điểm CP chính thức. Người nộp phải giải thích, dự đoán và sửa mã khi được hỏi; nguồn hay hỗ trợ AI phải theo quy định đúng buổi. Các ví dụ ở đây là bài luyện mới, không phải đề CQ hoặc tiêu chí chấm điểm độc quyền của giảng viên.
-:::
+    static int sum(int[] a) {
+        int s = 0;
+        for (int x : a) s += x;
+        return s;
+    }
 
-## 5. Lưu bằng chứng lặp lại
+    static int min(int[] a) {
+        int m = a[0];
+        for (int x : a) {
+            if (x < m) m = x;
+        }
+        return m;
+    }
 
-:::definition Lưu bằng chứng lặp lại
-Ghi mỗi ca bằng tên, input, expected, actual, đạt/trượt và phiên bản. Sau sửa giữ lại ca từng trượt trong bộ kiểm, rồi chạy cả ca cũ. Test từng phương thức và test đường ghép dữ liệu giữa chúng. Hai chương trình chép cùng một công thức sai không tạo ra một đáp án đối chiếu độc lập; cần quay về yêu cầu hoặc tính tay.
-:::
+    static double averageDropLowest(int[] a) {
+        if (a.length < 2) {
+            throw new IllegalArgumentException("can it nhat 2 diem");
+        }
+        return (double) (sum(a) - min(a)) / (a.length - 1);
+    }
 
-## Điều cần nhớ khi viết mã
+    public static void main(String[] args) {
+        System.out.printf(
+            Locale.US,
+            "%.2f (mong 7.67)%n",
+            averageDropLowest(new int[] { 6, 9, 3, 8 })
+        );
+        System.out.printf(
+            Locale.US,
+            "%.2f (mong 5.00)%n",
+            averageDropLowest(new int[] { 5, 5 })
+        );
+        System.out.printf(
+            Locale.US,
+            "%.2f (mong 10.00)%n",
+            averageDropLowest(new int[] { 0, 10 })
+        );
+    }
+}
+```
 
-:::theorem Góp ý phải đủ rõ để chạy lại
-**Cần thỏa những gì?** Hai bên có cùng phiên bản mã, yêu cầu, expected tự xác định và hướng dẫn chạy; không đổi đầu vào hay đáp án chỉ để làm test xanh.
+```text
+7.67 (mong 7.67)
+5.00 (mong 5.00)
+10.00 (mong 10.00)
+```
 
-**Khi đó điều gì xảy ra?** Người viết có thể tái hiện lỗi, thử nguyên nhân và chứng minh bản sửa bằng việc chạy lại. Đánh dấu hết checklist vẫn chưa bảo đảm mọi lỗi đã hết.
+**Bước 5. Vẽ sơ đồ gọi.** `main → averageDropLowest → sum`, xong rồi `→ min`. Hai hàm nhỏ chạy **lần lượt**, nên lúc nhiều nhất chỉ có ba khung.
 
-**Nếu viết khác đi.** Một ảnh PASS không có input hay phiên bản không nói rõ đã kiểm mã nào. Expected lấy lại từ actual cũng không giúp biết mã đúng yêu cầu chưa.
-:::
+## 3. Kiểm bài người khác: năm câu hỏi
 
-:::proof Giải thích quy tắc
-Khi giữ nguyên dữ liệu và đáp án mà chỉ đổi mã, bạn mới so được trước/sau sửa. Người khác có thể làm lại cùng thao tác và xác nhận kết quả thay vì chỉ tin lời nói.
-:::
+| Hỏi | Cách kiểm nhanh |
+|---|---|
+| Hàm có làm đúng một việc? | mô tả bằng một câu không có chữ “và” |
+| Kiểu trả về có đủ? | trung bình mà trả `int` là mất phần lẻ |
+| Có nhầm tham số với biến bên ngoài? | tìm chỗ gọi hàm mà không nhận kết quả |
+| Đệ quy có dừng? | thử giá trị nhỏ nhất và số âm |
+| Đã thử biên chưa? | mảng rỗng, 1 phần tử, tất cả bằng nhau |
+
+Áp dụng vào đoạn dưới. Tìm lỗi trước khi đọc tiếp:
+
+```java run
+public class Main {
+
+    static int addBonus(int score) {
+        score = score + 2;
+        return score;
+    }
+
+    static int fact(int n) {
+        if (n == 0) return 0;
+        return n * fact(n - 1);
+    }
+
+    public static void main(String[] args) {
+        int score = 7;
+        addBonus(score);
+        System.out.println("diem " + score);
+        System.out.println("4! = " + fact(4));
+    }
+}
+```
+
+```text
+diem 7
+4! = 0
+```
+
+Có hai lỗi, không lỗi nào làm máy báo:
+
+1. Gọi `addBonus(score)` mà không nhận kết quả → điểm vẫn là 7. Sửa: `score = addBonus(score);`
+2. Cơ sở `return 0` làm mọi phép nhân ra 0. Sửa: `return 1`, vì 0! = 1.
 
 :::figure v1-6-6-h3
 Chưa có test khác với mã đã cho kết quả sai; góp ý rõ loại giúp sửa đúng việc.
 :::
 
-## Bắt tay vào bài mới
+## 4. Viết góp ý để người khác sửa được
 
-:::strategy Các bước
-1. Đọc hướng dẫn đúng CP buổi 31 và quy định hỗ trợ được phép.
-2. Phân tích yêu cầu, chia phương thức và viết test trước khi nhờ cặp khác kiểm.
-3. Mỗi người thử giải thích một lời gọi, không chỉ đọc to từng dòng.
-4. Người rà ghi input, expected, actual và vị trí nghi sai.
-5. Sửa theo một nguyên nhân rõ, chạy lại cả bộ rồi nộp mã cùng bằng chứng.
+| Góp ý mơ hồ | Góp ý dùng được |
+|---|---|
+| Code sai rồi | `fact(4)` trả 0, mong đợi 24 |
+| Hàm này chưa ổn | `average` trả `int` nên {7, 8} ra 7, mong 7.5 |
+| Thiếu test | Chưa thử mảng 1 phần tử, chạy thử bị chia cho 0 |
+
+Công thức: **đầu vào + kết quả nhận được + kết quả mong đợi + chỗ nghi ngờ**.
+
+Nhận góp ý xong thì sửa, chạy lại ca bị sai **và mọi ca cũ**, rồi gửi kết quả mới.
+
+:::figure v1-6-6-h2
+Cặp rà đưa dữ liệu cụ thể, cặp viết sửa rồi trả lại kết quả chạy lại.
+:::
+
+## 5. Câu hỏi hay bị hỏi trực tiếp
+
+Mỗi người phải tự trả lời được, kể cả phần bạn cùng cặp viết:
+
+- “Đổi `<` thành `<=` ở dòng này thì sao?”
+- “Hàm này sửa mảng của `main` hay tạo mảng mới?”
+- “Lúc máy đang ở dòng này, có mấy khung trên ngăn xếp?”
+- “Vì sao em chọn ca thử này?”
+
+Cách luyện: mở **Chạy từng dòng** ở ví dụ mục 2, che phần biến, đoán giá trị rồi mới bấm.
+
+:::note Lịch và quyền dùng AI
+Đề cương gọi buổi 31 là CP2 nhưng phiếu ghi nhầm CP3. Hãy theo thông báo của giảng viên về tên bài và việc được dùng AI hay không. Bài luyện ở đây tự soạn, không phải đề chính thức.
 :::
 
 :::figure v1-6-6-h4
 Giữ lại ca 0 từng làm factorial sai, đồng thời kiểm 1 và 4 sau khi sửa.
 :::
 
-## Cùng đọc và chạy thêm ví dụ
+## Chỗ dễ nhầm
+
+:::warning Cách sai và cách đúng
+- **Dễ viết nhầm:** Gọi ví dụ tự luyện là đề CQ chính thức. **Nên viết:** Phân biệt bài trên site với hướng dẫn và câu hỏi do giảng viên cung cấp.
+- **Dễ viết nhầm:** Chỉ ghi “không đúng” trong nhận xét. **Nên viết:** Đưa input, đáp án đúng, kết quả thật và phiên bản để người viết chạy lại.
+- **Dễ viết nhầm:** Đổi expected để hết màu đỏ. **Nên viết:** Quay về yêu cầu và sửa nguyên nhân ở mã hoặc lỗi hiểu yêu cầu.
+- **Dễ viết nhầm:** Đọc chữ CP3 trên worksheet rồi tự cho rằng AI được phép. **Nên viết:** Theo quy định đúng buổi vì syllabus đang có nhãn mâu thuẫn.
+:::
+
+| Dễ nhầm | Cách phân biệt |
+|---|---|
+| Peer review / chấm điểm cuối | Góp ý theo checklist / giảng viên kiểm định. |
+| Bằng chứng / khẳng định | Input và log tái hiện / lời nói “đã test”. |
+| Unit / integration | Từng method / cách ghép dữ liệu. |
+
+## Đọc thêm code có lời giải
+
+Đoán kết quả trước, rồi mở lời giải hoặc bấm **Chạy từng dòng** để kiểm.
 
 :::example Ví dụ 1 — Phân rã nhiệm vụ tính điểm {level=1 dang=D1}
 Tách câu hỏi “điểm có hợp lệ không?” thành một phương thức.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static boolean isValid(int score) {
-    return score >= 0 && score <= 10;
+```java run
+public class Main {
+
+    static boolean isValid(int score) {
+        return score >= 0 && score <= 10;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isValid(0));
+        System.out.println(isValid(10));
+        System.out.print(isValid(11));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.println(isValid(0));
-
-System.out.println(isValid(10));
-
-System.out.print(isValid(11));
-```
 :::solution
+```text
+true
+true
+false
+```
+
 **Đọc từng bước.**
 
 1. isValid chỉ cần kiểm 0<=score<=10 bằng hai so sánh.
@@ -184,22 +296,26 @@ Một bạn nghĩ reset(x) sẽ đổi luôn x của main. Dùng ví dụ này �
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static void reset(int n) {
-    n = 0;
+```java run
+public class Main {
+
+    static void reset(int n) {
+        n = 0;
+    }
+
+    public static void main(String[] args) {
+        int x = 9;
+        reset(x);
+        System.out.print(x);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int x = 9;
-
-reset(x);
-
-System.out.print(x);
-```
 :::solution
+```text
+9
+```
+
 **Đọc từng bước.**
 
 1. x=9 được sao chép vào tham số n. reset chỉ gán n=0 trong khung của nó.
@@ -215,22 +331,26 @@ Bản sửa cho reset trả kết quả và caller nhận lại.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int reset(int n) {
-    return 0;
+```java run
+public class Main {
+
+    static int reset(int n) {
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        int x = 9;
+        x = reset(x);
+        System.out.print(x);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int x = 9;
-
-x = reset(x);
-
-System.out.print(x);
-```
 :::solution
+```text
+0
+```
+
 **Đọc từng bước.**
 
 1. reset trả 0 về cho main.
@@ -246,28 +366,34 @@ Giữ cả bản factorial sai và bản sửa để kiểm cơ sở.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static long bad(int n) {
-    if (n == 0) return 0;
-    return n * bad(n - 1);
-}
+```java run
+public class Main {
 
-static long good(int n) {
-    if (n == 0) return 1;
-    return n * good(n - 1);
+    static long bad(int n) {
+        if (n == 0) return 0;
+        return n * bad(n - 1);
+    }
+
+    static long good(int n) {
+        if (n == 0) return 1;
+        return n * good(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(bad(0));
+        System.out.println(good(0));
+        System.out.print(good(4));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-System.out.println(bad(0));
-
-System.out.println(good(0));
-
-System.out.print(good(4));
-```
 :::solution
+```text
+0
+1
+24
+```
+
 **Đọc từng bước.**
 
 1. bad(0) trả 0 nhưng expected của 0! là 1, nên đó là ca chỉ ra lỗi.
@@ -283,32 +409,36 @@ Viết expected cho max hai số trước khi chạy hàm.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static int max2(int a, int b) {
-    return a > b ? a : b;
+```java run
+public class Main {
+    static int max2(int a, int b) {
+        return a > b ? a : b;
+    }
+    public static void main(String[] args) {
+        int[][] input = {
+            {
+                - 5, - 2
+            }, {
+                4, 4
+            }, {
+                9, 3
+            }
+        };
+        int[] expected = {
+            - 2, 4, 9
+        };
+        int pass = 0;
+        for (int i = 0; i < input.length; i++) if (max2(input[i][0], input[i][1]) == expected[i]) pass++;
+        System.out.print(pass);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int[][] input = {
-    {
-        - 5, - 2
-    }, {
-        4, 4
-    }, {
-        9, 3
-    }
-};
-int[] expected = {
-    - 2, 4, 9
-};
-int pass = 0;
-for (int i = 0; i < input.length; i++) if (max2(input[i][0], input[i][1]) == expected[i]) pass++;
-System.out.print(pass);
-```
 :::solution
+```text
+3
+```
+
 **Đọc từng bước.**
 
 1. −5,−2 có max −2; 4,4 có max 4; 9,3 có max 9. Ba đáp án được tự tính từ yêu cầu.
@@ -324,27 +454,32 @@ Ghép hàm tổng với hàm trung bình.
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static long sum(int[] a) {
-    long s = 0;
-    for (int x : a) s += x;
-    return s;
-}
+```java run
+public class Main {
 
-static double average(long s, int count) {
-    if (count <= 0) throw new IllegalArgumentException();
-    return (double) s / count;
+    static long sum(int[] a) {
+        long s = 0;
+        for (int x : a) s += x;
+        return s;
+    }
+
+    static double average(long s, int count) {
+        if (count <= 0) throw new IllegalArgumentException();
+        return (double) s / count;
+    }
+
+    public static void main(String[] args) {
+        int[] a = { 2, 5, 8 };
+        System.out.print(average(sum(a), a.length));
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-int[] a = { 2, 5, 8 };
-
-System.out.print(average(sum(a), a.length));
-```
 :::solution
+```text
+5.0
+```
+
 **Đọc từng bước.**
 
 1. sum của 2,5,8 là 15; a.length đếm đúng ba số đã cộng.
@@ -360,19 +495,27 @@ System.out.print(average(sum(a), a.length));
 
 Đặt phương thức sau bên trong lớp `Demo`, ở bên ngoài `main`:
 
-```java
-static double average(long s, int count) {
-    if (count <= 0) throw new IllegalArgumentException();
-    return (double) s / count;
+```java run
+public class Main {
+
+    static double average(long s, int count) {
+        if (count <= 0) throw new IllegalArgumentException();
+        return (double) s / count;
+    }
+
+    public static void main(String[] args) {
+        average(0, 0);
+    }
 }
 ```
 
-Sau đó đặt các lệnh gọi này vào `main`:
-
-```java
-average(0, 0);
-```
 :::solution
+```text
+Exception in thread "main" java.lang.IllegalArgumentException
+	at Main.average(Main.java:4)
+	at Main.main(Main.java:9)
+```
+
 **Đọc từng bước.**
 
 1. Hợp đồng average không nhận count<=0.
@@ -383,47 +526,105 @@ average(0, 0);
 
 :::
 
-## Những chỗ dễ viết sai
+## Gặp bài mới thì bắt đầu từ đâu?
 
-:::warning Cách sai và cách đúng
-- **Dễ viết nhầm:** Gọi ví dụ tự luyện là đề CQ chính thức. **Nên viết:** Phân biệt bài trên site với hướng dẫn và câu hỏi do giảng viên cung cấp.
-- **Dễ viết nhầm:** Chỉ ghi “không đúng” trong nhận xét. **Nên viết:** Đưa input, đáp án đúng, kết quả thật và phiên bản để người viết chạy lại.
-- **Dễ viết nhầm:** Đổi expected để hết màu đỏ. **Nên viết:** Quay về yêu cầu và sửa nguyên nhân ở mã hoặc lỗi hiểu yêu cầu.
-- **Dễ viết nhầm:** Đọc chữ CP3 trên worksheet rồi tự cho rằng AI được phép. **Nên viết:** Theo quy định đúng buổi vì syllabus đang có nhãn mâu thuẫn.
+:::strategy Các bước
+1. Đọc hướng dẫn đúng CP buổi 31 và quy định hỗ trợ được phép.
+2. Phân tích yêu cầu, chia phương thức và viết test trước khi nhờ cặp khác kiểm.
+3. Mỗi người thử giải thích một lời gọi, không chỉ đọc to từng dòng.
+4. Người rà ghi input, expected, actual và vị trí nghi sai.
+5. Sửa theo một nguyên nhân rõ, chạy lại cả bộ rồi nộp mã cùng bằng chứng.
 :::
 
-| Dễ nhầm | Cách phân biệt |
-|---|---|
-| Peer review / chấm điểm cuối | Góp ý theo checklist / giảng viên kiểm định. |
-| Bằng chứng / khẳng định | Input và log tái hiện / lời nói “đãtest”. |
-| Unit / integration | Từng method / cách ghép dữ liệu. |
+## Bài tập tự viết code
 
-:::note Nhìn trước
-Sau khi kiểm các phương thức nhỏ, [[v1-7-1]] giúp bạn giữ nhiều giá trị cùng loại trong một mảng để xử lý có tổ chức.
+Tự gõ và chạy trên máy trước. Bí thì mở gợi ý, cuối cùng mới xem lời giải.
+
+:::exercise Bài 1. Khoảng cách hai cực {level=1}
+Viết `range(int[] a)` trả hiệu giữa lớn nhất và nhỏ nhất, dùng lại hai hàm `max` và `min`. Tự chọn ba ca thử, ghi kết quả mong đợi trước.
+
+:::solution
+```java run
+public class Main {
+
+    static int max(int[] a) {
+        int m = a[0];
+        for (int x : a) if (x > m) m = x;
+        return m;
+    }
+
+    static int min(int[] a) {
+        int m = a[0];
+        for (int x : a) if (x < m) m = x;
+        return m;
+    }
+
+    static int range(int[] a) {
+        return max(a) - min(a);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(range(new int[] { 4, 9, 1 }) + " (mong 8)");
+        System.out.println(range(new int[] { 5 }) + " (mong 0)");
+        System.out.println(range(new int[] { -7, -2 }) + " (mong 5)");
+    }
+}
+```
+
+```text
+8 (mong 8)
+0 (mong 0)
+5 (mong 5)
+```
+:::
 :::
 
-## Bảng nhớ nhanh
+:::exercise Bài 2. Kiểm chéo {level=2}
+Bạn khác viết hàm đếm chữ số. Tìm một đầu vào làm nó sai và viết góp ý theo công thức ở mục 4.
 
-:::formulas Tra nhanh
-| Hồ sơ | Nội dung cần có |
-|---|---|
-| Test log | ID, input, expected, actual, status, version |
-| Debuglog | Giả thuyết, vịtrí, fix, rerun |
-| Frame | Tham sốcopy, locals, return |
-| Review | Nhận xét cụ thể+kết quả kiểm lại |
-| CP2 | Buổi 31 theo bảng đánh giá; worksheet có lệch nhãn |
+```java
+static int countDigits(int n) {
+    int c = 0;
+    while (n > 0) {
+        n = n / 10;
+        c++;
+    }
+    return c;
+}
+```
+
+:::hint
+Hàm chạy đúng với 4725. Thử số nhỏ nhất có thể, và số âm.
 :::
 
-## Thuật ngữ Anh–Việt
+:::solution
+Góp ý: “`countDigits(0)` trả 0, mong đợi 1. `countDigits(-25)` cũng trả 0, mong đợi 2. Vòng `while (n > 0)` không chạy lượt nào với 0 và số âm.”
 
-| English | Tiếng Việt |
-|---|---|
-| peer review | kiểm tra chéo |
-| evidence | bằng chứng |
-| reproducibility | khả năng tái hiện |
-| test plan | kế hoạch kiểm thử |
-| change log | nhật ký thay đổi |
-| academic integrity | liêm chính học thuật |
+```java run
+public class Main {
+
+    static int countDigits(int n) {
+        int c = 0;
+        do {
+            n = n / 10;
+            c++;
+        } while (n != 0);
+        return c;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(
+            countDigits(4725) + " " + countDigits(0) + " " + countDigits(-25)
+        );
+    }
+}
+```
+
+```text
+4 1 2
+```
+:::
+:::
 
 ## Tự kiểm tra
 
@@ -473,6 +674,49 @@ Average nhận tổng 6 từ 2 mục thì đáp án?
 3.0. Count 2 hợp lệ và phép chia được thực hiện ở kiểu số thực.
 :::
 
+:::
+
+## Bảng tra nhanh
+
+:::formulas Tra nhanh
+| Hồ sơ | Nội dung cần có |
+|---|---|
+| Test log | ID, input, expected, actual, status, version |
+| Debuglog | Giả thuyết, vịtrí, fix, rerun |
+| Frame | Tham số copy, locals, return |
+| Review | Nhận xét cụ thể+kết quả kiểm lại |
+| CP2 | Buổi 31 theo bảng đánh giá; worksheet có lệch nhãn |
+:::
+
+## Thuật ngữ Anh–Việt
+
+| English | Tiếng Việt |
+|---|---|
+| peer review | kiểm tra chéo |
+| evidence | bằng chứng |
+| reproducibility | khả năng tái hiện |
+| test plan | kế hoạch kiểm thử |
+| change log | nhật ký thay đổi |
+| academic integrity | liêm chính học thuật |
+
+## Tìm hiểu thêm
+
+:::deep Giải thích chặt chẽ hơn, đọc khi đã làm được bài tập
+:::theorem Góp ý phải đủ rõ để chạy lại
+**Cần thỏa những gì?** Hai bên có cùng phiên bản mã, yêu cầu, expected tự xác định và hướng dẫn chạy; không đổi đầu vào hay đáp án chỉ để làm test xanh.
+
+**Khi đó điều gì xảy ra?** Người viết có thể tái hiện lỗi, thử nguyên nhân và chứng minh bản sửa bằng việc chạy lại. Đánh dấu hết checklist vẫn chưa bảo đảm mọi lỗi đã hết.
+
+**Nếu viết khác đi.** Một ảnh PASS không có input hay phiên bản không nói rõ đã kiểm mã nào. Expected lấy lại từ actual cũng không giúp biết mã đúng yêu cầu chưa.
+:::
+
+:::proof Giải thích quy tắc
+Khi giữ nguyên dữ liệu và đáp án mà chỉ đổi mã, bạn mới so được trước/sau sửa. Người khác có thể làm lại cùng thao tác và xác nhận kết quả thay vì chỉ tin lời nói.
+:::
+:::
+
+:::recall Dùng lại kiến thức
+Bạn có thể mở lại cách viết phương thức [[v1-6-1]], truyền giá trị [[v1-6-2]], hợp đồng [[v1-6-3]] và đệ quy [[v1-6-4]] khi làm từng tình huống.
 :::
 
 ## Nguồn đối chiếu

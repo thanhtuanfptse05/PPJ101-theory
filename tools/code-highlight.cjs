@@ -12,16 +12,41 @@ const labels = {
     javascript: 'JavaScript', json: 'JSON', xml: 'HTML / XML',
     css: 'CSS', sql: 'SQL', text: 'Văn bản / kết quả'
 };
+// Kết quả chạy thật của bài đang dựng (content/_runs). build.js nạp trước khi render từng bài.
+let runs = {}, used = new Set(), last = null;
+function setRuns(data) { runs = data || {}; used = new Set(); last = null; }
+const usedRuns = () => Object.fromEntries([...used].map(k => [k, runs[k]]));
+const runKey = (code, stdin) => require('crypto').createHash('sha1').update(code.trim() + '\0' + stdin).digest('hex').slice(0, 12);
+
 function renderCode({ text, lang }) {
-    const raw = (lang || 'text').trim().split(/\s+/)[0].toLowerCase();
+    const info = (lang || 'text').trim();
+    const raw = info.split(/\s+/)[0].toLowerCase();
+    let kind = '', attrs = '', note = '';
+    if (raw === 'java' || raw === 'python') {
+        const typed = /\bin="([^"]*)"/.exec(info);
+        const key = runKey(text, typed ? typed[1].split('|').join('\n') + '\n' : '');
+        const run = runs[key];
+        if (run) last = run;
+        if (/\bbad\b/.test(info)) { kind = ' is-bad'; note = ' · cố ý viết sai'; }
+        else if (run) {
+            note = ' · chạy được';
+            if (run.steps && run.steps.length > 2) { used.add(key); attrs = ' data-run="' + key + '"'; }
+        }
+        if (typed) note += '</span><span class="typed">Bạn gõ: ' + typed[1].split('|').map(s => '<kbd>' + escapeHtml(s) + '</kbd>').join(' ');
+    } else if (raw === 'text' && last && (last.compile ?? last.out) === text) {
+        kind = last.compile ? ' is-error' : ' is-output';
+        note = last.compile ? 'javac báo lỗi, chưa chạy được' : 'Màn hình in ra';
+        last = null;
+    }
     const language = aliases[raw] || raw;
     const supported = !!hljs.getLanguage(language);
     const code = supported
         ? hljs.highlight(text, { language, ignoreIllegals: true }).value
         : escapeHtml(text);
     const label = labels[language] || 'Văn bản / kết quả';
-    return '<div class="code-block"><div class="code-language">' + label +
-        '</div><pre><code class="hljs language-' + escapeHtml(supported ? language : 'plaintext') +
+    const head = kind === ' is-output' || kind === ' is-error' ? note : label + note;
+    return '<div class="code-block' + kind + '"' + attrs + '><div class="code-language"><span>' + head +
+        '</span></div><pre><code class="hljs language-' + escapeHtml(supported ? language : 'plaintext') +
         '">' + code + '</code></pre></div>\n';
 }
 function renderInlineCode({ text }) {
@@ -34,4 +59,4 @@ function renderInlineCode({ text }) {
         : escapeHtml(text);
     return '<code class="inline-code">' + content + '</code>';
 }
-module.exports = { renderCode, renderInlineCode };
+module.exports = { renderCode, renderInlineCode, setRuns, usedRuns };
